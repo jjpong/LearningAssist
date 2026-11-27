@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>概念圖工作室</title>
+<meta name="description" content="從零畫概念圖，或填寫老師給的概念圖架構；老師可出題、產生學生連結，學生可對照參考圖。">
+<meta name="category" content="概念圖">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23d06a28'/><line x1='32' y1='17' x2='16' y2='45' stroke='white' stroke-width='3'/><line x1='32' y1='17' x2='48' y2='45' stroke='white' stroke-width='3'/><rect x='20' y='9' width='24' height='14' rx='4' fill='white'/><rect x='5' y='40' width='22' height='13' rx='4' fill='white'/><rect x='37' y='40' width='22' height='13' rx='4' fill='%23ffe3c9'/></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --bg: #f6f4ef; --panel: #fffdf9;
+  --accent: #d06a28; --accent-2: #b4561c; --blue: #2563eb; --ok: #16a34a; --bad: #dc2626; --warn: #d97706;
+  --node: #fff7ed; --node-b: #d06a28; --font: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; overscroll-behavior: none; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+button { font: inherit; cursor: pointer; }
+input, select, textarea { font: inherit; }
+
+/* ── 頂部 ── */
+header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #fff; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+header h1 span { color: var(--accent); }
+.tabs { display: flex; background: #f3f1ec; border-radius: 10px; padding: 3px; gap: 2px; }
+.tab { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.tab.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.tab small { font-weight: 500; color: var(--muted); margin-left: 4px; }
+.spacer { flex: 1; }
+.btn { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 8px; white-space: nowrap; }
+.btn:hover { background: #faf7f2; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.btn.primary:hover { background: var(--accent-2); }
+.btn:disabled { opacity: .4; cursor: default; }
+.menu { position: relative; }
+.menu-list { display: none; position: absolute; right: 0; top: calc(100% + 4px); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.12); padding: 6px; z-index: 50; min-width: 190px; }
+.menu.open .menu-list { display: block; }
+.menu-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 10px; border-radius: 6px; }
+.menu-list button:hover { background: #f6f4ef; }
+.menu-list hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+
+/* ── 焦點問題 ── */
+#focusBar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #fffaf3; border-bottom: 1px solid var(--line); }
+#focusBar b { color: var(--accent); white-space: nowrap; }
+#focusInput { flex: 1; border: 1px dashed transparent; background: transparent; padding: 4px 6px; border-radius: 6px; font-weight: 700; font-size: 15px; color: var(--ink); min-width: 0; }
+#focusInput:hover:not([readonly]), #focusInput:focus { border-color: #e7c9ae; background: #fff; outline: none; }
+#banner { display: none; padding: 6px 12px; background: #eef6ff; color: #1e40af; border-bottom: 1px solid #dbeafe; font-size: 13px; }
+
+/* ── 主畫面 ── */
+main { flex: 1; display: flex; min-height: 0; position: relative; }
+#side { width: 260px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; transition: margin .2s; }
+#side.hidden { margin-left: -260px; }
+.side-sec { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.side-sec h3 { margin: 0 0 6px; font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+.side-sec select, .side-sec input[type=text] { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { touch-action: none; user-select: none; -webkit-user-select: none; border: 1.5px solid var(--node-b); background: var(--node); color: var(--ink); border-radius: 8px; padding: 5px 9px; font-weight: 600; cursor: grab; }
+.chip.word { border-color: #94a3b8; background: #fff; border-radius: 999px; font-weight: 500; color: #334155; }
+.chip.used { opacity: .35; }
+.chip.picked { outline: 3px solid #f59e0b; outline-offset: 1px; }
+.side-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 4px 0 0; }
+.row { display: flex; gap: 6px; }
+.row > * { flex: 1; }
+
+#stage { flex: 1; position: relative; min-width: 0; background: #fff; }
+#svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; background-color: #fff;
+  background-image: radial-gradient(#e7e2d9 1px, transparent 1px); background-size: 22px 22px; }
+.node rect.box { fill: var(--node); stroke: var(--node-b); stroke-width: 2; }
+.node text { font-family: var(--font); font-weight: 700; font-size: 16px; fill: var(--ink); pointer-events: none; }
+.node { cursor: grab; }
+.node.sel rect.box { stroke: var(--blue); stroke-width: 3; }
+.node.blank rect.box { fill: #fff; stroke: #9ca3af; stroke-dasharray: 6 4; }
+.node.blank.filled rect.box { fill: #eff6ff; stroke: var(--blue); }
+.node.teach-blank rect.box { stroke: var(--warn); stroke-dasharray: 6 4; fill: #fffbeb; }
+.node.blank.ok rect.box { stroke: var(--ok); fill: #f0fdf4; stroke-dasharray: none; stroke-width: 2.5; }
+.node.blank.bad rect.box { stroke: var(--bad); fill: #fef2f2; stroke-dasharray: none; stroke-width: 2.5; }
+.node.drop rect.box { stroke: var(--blue); stroke-width: 3; fill: #dbeafe; }
+.edge { fill: none; stroke: #64748b; stroke-width: 2; }
+.edge.sel { stroke: var(--blue); stroke-width: 3; }
+.edge-hit { fill: none; stroke: transparent; stroke-width: 18; cursor: pointer; }
+.lbl rect { fill: #fff; stroke: #cbd5e1; stroke-width: 1.2; }
+.lbl text { font-family: var(--font); font-size: 14px; fill: #334155; pointer-events: none; }
+.lbl { cursor: pointer; }
+.lbl.sel rect { stroke: var(--blue); stroke-width: 2; }
+.lbl.blank rect { stroke: #9ca3af; stroke-dasharray: 5 3; }
+.lbl.blank.filled rect { fill: #eff6ff; stroke: var(--blue); }
+.lbl.teach-blank rect { stroke: var(--warn); stroke-dasharray: 5 3; fill: #fffbeb; }
+.lbl.blank.ok rect { stroke: var(--ok); fill: #f0fdf4; stroke-dasharray: none; stroke-width: 2; }
+.lbl.blank.bad rect { stroke: var(--bad); fill: #fef2f2; stroke-dasharray: none; stroke-width: 2; }
+.lbl.drop rect { stroke: var(--blue); stroke-width: 2.5; fill: #dbeafe; }
+.lbl.empty text { fill: #94a3b8; }
+.handle { cursor: crosshair; }
+.handle circle { fill: var(--blue); stroke: #fff; stroke-width: 2; }
+.handle text { fill: #fff; font-size: 16px; font-weight: 800; pointer-events: none; }
+.mark { font-size: 20px; font-weight: 800; pointer-events: none; }
+
+/* 選取時的小工具列 */
+#ctx { position: absolute; display: none; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 6px 20px rgba(0,0,0,.14); z-index: 20; }
+#ctx button { border: 0; background: none; padding: 5px 8px; border-radius: 6px; white-space: nowrap; }
+#ctx button:hover { background: #f3f1ec; }
+#ctx button.on { background: #fde7d4; color: var(--accent-2); font-weight: 700; }
+
+/* 視角控制 */
+#viewCtl { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+#viewCtl button { border: 0; background: none; padding: 5px 9px; border-radius: 6px; font-weight: 700; }
+#viewCtl button:hover { background: #f3f1ec; }
+#sideToggle { position: absolute; left: 10px; top: 10px; z-index: 5; }
+#emptyHint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: #a8a29e; text-align: center; line-height: 1.8; font-size: 15px; }
+
+/* 命題清單 */
+#props { width: 300px; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#props.hidden { display: none; }
+#props header { border: 0; padding: 10px 12px 6px; background: transparent; }
+#propList { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
+.prop { padding: 6px 8px; border-radius: 8px; margin-bottom: 4px; background: #fff; border: 1px solid var(--line); line-height: 1.5; }
+.prop b { color: var(--accent-2); }
+.prop i { font-style: normal; color: var(--blue); }
+.prop.ok { border-color: #bbf7d0; background: #f0fdf4; }
+.prop.half { border-color: #fde68a; background: #fffbeb; }
+.prop.miss { border-color: #fecaca; background: #fef2f2; }
+.prop .tag { float: right; font-size: 12px; font-weight: 700; }
+.score { padding: 8px 12px; font-weight: 700; }
+
+/* 彈出編輯框 */
+#pop { position: absolute; display: none; z-index: 40; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.18); padding: 10px; width: 290px; }
+#pop input[type=text] { width: 100%; padding: 7px 9px; border: 1px solid #d6d3d1; border-radius: 8px; margin-bottom: 8px; font-size: 15px; }
+#pop .chips { max-height: 130px; overflow-y: auto; margin-bottom: 8px; }
+#pop .dirs { display: flex; gap: 4px; margin-bottom: 8px; }
+#pop .dirs button { flex: 1; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 0; }
+#pop .dirs button.on { background: #fde7d4; border-color: var(--accent); }
+#pop .row button { padding: 6px 0; }
+
+/* 對話框 */
+#modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+#modal .card { background: #fff; border-radius: 16px; padding: 20px 22px; width: min(560px, 100%); max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,.25); }
+#modal h2 { margin: 0 0 10px; font-size: 19px; }
+#modal p, #modal li { line-height: 1.7; }
+#modal .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+#modal textarea { width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+#modal label.opt { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; cursor: pointer; }
+#modal label.opt input { margin-top: 4px; }
+
+#toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 16px); opacity: 0; background: #1f2937; color: #fff; padding: 9px 16px; border-radius: 12px; z-index: 200; pointer-events: none; transition: opacity .25s, transform .25s; max-width: 90vw; text-align: center; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#ghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 300; opacity: .9; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+
+@media (max-width: 900px) {
+  #side { position: absolute; left: 0; top: 0; bottom: 0; z-index: 30; box-shadow: 4px 0 20px rgba(0,0,0,.12); }
+  #props { position: absolute; right: 0; top: 0; bottom: 0; z-index: 30; box-shadow: -4px 0 20px rgba(0,0,0,.12); }
+  .tab small { display: none; }
+  #side:not(.hidden) ~ #stage #sideToggle { left: 270px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧭 概念圖<span>工作室</span></h1>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-mode="free" title="從零開始畫概念圖（進階）">✏️ 自由畫<small>進階</small></button>
+    <button class="tab" data-mode="fill" title="把概念和連接詞填進老師給的架構（入門）">🧩 填空<small>入門</small></button>
+    <button class="tab" data-mode="teach" title="老師畫好概念圖、挖空，產生學生連結">👩‍🏫 老師出題</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="btnUndo" title="復原（Ctrl+Z）">↶</button>
+  <button class="btn" id="btnRedo" title="重做（Ctrl+Y）">↷</button>
+  <button class="btn" id="btnCheck" style="display:none">✅ 檢查</button>
+  <button class="btn" id="btnCompare" style="display:none">🔍 對照參考圖</button>
+  <button class="btn primary" id="btnShare" style="display:none">🔗 產生學生連結</button>
+  <button class="btn" id="btnProps">📋 命題清單</button>
+  <div class="menu" id="fileMenu">
+    <button class="btn" id="btnFile">檔案 ▾</button>
+    <div class="menu-list">
+      <button data-act="new">🆕 開新的概念圖</button>
+      <button data-act="open">📂 開啟檔案（.json）</button>
+      <button data-act="save">💾 存成檔案（.json）</button>
+      <hr>
+      <button data-act="png">🖼️ 匯出 PNG（白底）</button>
+      <button data-act="pdf">📄 匯出 PDF</button>
+      <button data-act="drawio">🔷 匯出 draw.io</button>
+      <hr>
+      <button data-act="sample">📘 載入範例：化學反應</button>
+      <button data-act="help">❓ 使用說明</button>
+    </div>
+  </div>
+</header>
+<div id="banner"></div>
+<div id="focusBar"><b>焦點問題</b><input id="focusInput" placeholder="這張概念圖要回答什麼問題？（例如：化學反應發生時，什麼改變、什麼不變？）"></div>
+
+<main>
+  <aside id="side">
+    <div id="srcSec" class="side-sec">
+      <h3>概念來源</h3>
+      <select id="srcSelect">
+        <option value="builtin">內建：化學反應</option>
+        <option value="gas">線上教材庫（各章節）</option>
+        <option value="sheet">我的 Google 試算表…</option>
+        <option value="none">不使用（自己輸入）</option>
+      </select>
+      <div id="sheetRow" style="display:none">
+        <input type="text" id="sheetUrl" placeholder="貼上 Google 試算表的共用連結">
+        <button class="btn" id="btnSheet" style="width:100%">載入試算表</button>
+        <p class="hint">試算表要設成「知道連結的任何人可以檢視」。格式同原本的概念圖範本。</p>
+      </div>
+      <select id="chapterSelect" style="display:none"></select>
+    </div>
+    <div class="side-scroll">
+      <div class="side-sec">
+        <h3 id="conceptTitle">概念（拖到畫布，或點一下加入）</h3>
+        <div class="chips" id="conceptChips"></div>
+        <div class="row" id="customRow" style="margin-top:8px">
+          <input type="text" id="customConcept" placeholder="自己新增概念" style="margin:0">
+          <button class="btn" id="btnAddConcept" style="flex:0 0 auto">加入</button>
+        </div>
+      </div>
+      <div class="side-sec">
+        <h3 id="wordTitle">連接詞</h3>
+        <div class="chips" id="wordChips"></div>
+        <p class="hint" id="wordHint">連線時會跳出選單讓你選；也可以自己輸入。</p>
+      </div>
+      <div class="side-sec" id="teachSec" style="display:none">
+        <h3>干擾選項（填空時多給的選項）</h3>
+        <input type="text" id="distractConcepts" placeholder="多給的概念，用逗號分開">
+        <input type="text" id="distractWords" placeholder="多給的連接詞，用逗號分開">
+        <p class="hint">選取概念或連接詞後，按工具列的「挖空」就會變成學生要填的空格（橘色虛線）。</p>
+      </div>
+    </div>
+  </aside>
+
+  <div id="stage">
+    <button class="btn" id="sideToggle" title="收起／展開左邊面板">☰</button>
+    <svg id="svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+        <marker id="arrSel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker>
+      </defs>
+      <g id="world"><g id="gEdges"></g><g id="gNodes"></g><g id="gOver"></g></g>
+    </svg>
+    <div id="emptyHint"></div>
+    <div id="ctx"></div>
+    <div id="pop"></div>
+    <div id="viewCtl">
+      <button id="zOut" title="縮小">－</button>
+      <button id="zFit" title="整張圖放進畫面">⤢</button>
+      <button id="zIn" title="放大">＋</button>
+    </div>
+  </div>
+
+  <aside id="props" class="hidden">
+    <header><b style="flex:1">📋 命題清單</b><button class="btn" id="btnCopyProps" title="複製全部命題">複製</button><button class="btn" id="btnCloseProps">✕</button></header>
+    <div id="scoreBox" class="score" style="display:none"></div>
+    <div id="propList"></div>
+  </aside>
+</main>
+
+<div id="modal"><div class="card" id="modalCard"></div></div>
+<div id="toast"></div>
+<input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+
+<script>
+/* =====================================================================
+   概念圖工作室
+   三種模式：
+     free  自由畫（進階）：從概念庫拖概念、拉線連接、寫連接詞
+     fill  填空（入門）：老師給好架構，學生把概念／連接詞拖進空格，按「檢查」
+     teach 老師出題：畫好完整的概念圖，把要學生填的地方「挖空」，產生學生連結
+   資料：doc = { focus, nodes:[{id,text,x,y,blank}], links:[{id,from,to,label,dir,bend,blank}],
+                 extraConcepts:[], extraWords:[] }
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const FONT = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzeMh9jYxy1ga15rxAeeffLai5duISknPyPifGNZEXwgEc64qz4NyyHffhpXnsPm_7Lig/exec';
+const SHEET_TEMPLATE = 'https://docs.google.com/spreadsheets/d/1C6VlRNlXyo3KCp8egdsNKXcbm_bWVOnF_YAEArVw1Ik/edit';
+
+const BUILTIN = {
+  name: '化學反應',
+  concepts: ['化學反應', '反應物', '生成物', '質量守恆定律', '原子', '分子', '化學式', '化學方程式', '係數', '平衡方程式'],
+  words: ['包含', '轉變成', '遵守', '由…組成', '可表示為', '需要', '證明', '必須', '保持', '說明']
+};
+
+// 範例：化學反應（老師版完整圖，挖空處標 blank）
+const SAMPLE = {
+  focus: '化學反應發生時，什麼改變、什麼不變？',
+  nodes: [
+    { id: 'n1', text: '化學反應', x: 460, y: 60 },
+    { id: 'n2', text: '反應物', x: 170, y: 220 },
+    { id: 'n3', text: '生成物', x: 170, y: 470, blank: true },
+    { id: 'n4', text: '原子', x: 400, y: 350, blank: true },
+    { id: 'n5', text: '質量守恆定律', x: 700, y: 330 },
+    { id: 'n6', text: '化學方程式', x: 760, y: 170 },
+    { id: 'n7', text: '化學式', x: 960, y: 290 },
+    { id: 'n8', text: '係數', x: 900, y: 450, blank: true }
+  ],
+  links: [
+    { id: 'l1', from: 'n1', to: 'n2', label: '的原料稱為', dir: 'forward' },
+    { id: 'l2', from: 'n2', to: 'n3', label: '轉變成', dir: 'forward', blank: true },
+    { id: 'l3', from: 'n2', to: 'n4', label: '拆開成', dir: 'forward' },
+    { id: 'l4', from: 'n4', to: 'n3', label: '重新組合成', dir: 'forward' },
+    { id: 'l5', from: 'n1', to: 'n5', label: '遵守', dir: 'forward', blank: true },
+    { id: 'l6', from: 'n4', to: 'n5', label: '種類與數目不變，因此符合', dir: 'forward' },
+    { id: 'l7', from: 'n1', to: 'n6', label: '可表示為', dir: 'forward' },
+    { id: 'l8', from: 'n6', to: 'n7', label: '包含', dir: 'forward' },
+    { id: 'l9', from: 'n6', to: 'n8', label: '包含', dir: 'forward' },
+    { id: 'l10', from: 'n8', to: 'n5', label: '使方程式符合', dir: 'forward' }
+  ],
+  extraConcepts: ['分子', '催化劑'],
+  extraWords: ['產生', '不需要']
+};
+
+/* ───────── 狀態 ───────── */
+let mode = 'free';
+let doc = emptyDoc();
+let task = null;          // 從老師連結／檔案來的題目 { kind:'fill'|'free', ref, showRef }
+let selected = null;      // { type:'node'|'link', id }
+let view = { x: 40, y: 20, k: 1 };
+let undoStack = [], redoStack = [];
+let bank = { concepts: [], words: [] };   // 概念來源載入的清單
+let picked = null;        // 點選的概念／連接詞 chip（點一下再點目標）
+let checked = false;      // 填空：按過檢查
+let compareResult = null; // 自由畫：對照參考圖的結果
+
+function emptyDoc() { return { focus: '', nodes: [], links: [], extraConcepts: [], extraWords: [] }; }
+const uid = p => p + Math.random().toString(36).slice(2, 8);
+const nodeById = id => doc.nodes.find(n => n.id === id);
+const linkById = id => doc.links.find(l => l.id === id);
+const clone = o => JSON.parse(JSON.stringify(o));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ───────── 文字量測與換行 ───────── */
+const mctx = document.createElement('canvas').getContext('2d');
+function measure(t, size, weight) { mctx.font = `${weight} ${size}px ${FONT}`; return mctx.measureText(t).width; }
+function wrap(text, maxW, size, weight) {
+  const lines = []; let cur = '';
+  for (const ch of String(text)) {
+    if (measure(cur + ch, size, weight) > maxW && cur) { lines.push(cur); cur = ch; } else cur += ch;
+  }
+  if (cur || !lines.length) lines.push(cur);
+  return lines;
+}
+// 概念方塊的大小
+function nodeShape(n) {
+  const t = shownNodeText(n);
+  const lines = wrap(t || '？', 150, 16, 700);
+  const w = Math.max(84, Math.min(180, Math.max(...lines.map(l => measure(l, 16, 700))) + 28));
+  return { lines, w, h: lines.length * 21 + 18 };
+}
+// 填空模式顯示學生填的字；老師／自由畫顯示原字
+function shownNodeText(n) {
+  if (mode === 'fill' && n.blank) return n.fill || '';
+  return n.text;
+}
+function shownLabel(l) {
+  if (mode === 'fill' && l.blank) return l.fill || '';
+  return l.label;
+}
+
+/* ───────── 幾何 ───────── */
+function rectEdge(cx, cy, w, h, tx, ty) {   // 從方塊中心往 (tx,ty) 方向，交在方塊邊上的點
+  const dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return { x: cx, y: cy };
+  const s = Math.min(Math.abs((w / 2 + 3) / (dx || 1e-9)), Math.abs((h / 2 + 3) / (dy || 1e-9)));
+  return { x: cx + dx * s, y: cy + dy * s };
+}
+function linkGeom(l) {
+  const a = nodeById(l.from), b = nodeById(l.to);
+  const sa = nodeShape(a), sb = nodeShape(b);
+  const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L, ny = dx / L;
+  const bend = l.bend || 0;
+  const lp = { x: mx + nx * bend, y: my + ny * bend };          // 連接詞的位置（曲線中點）
+  const c = { x: mx + nx * bend * 2, y: my + ny * bend * 2 };   // 二次曲線控制點
+  const p1 = rectEdge(a.x, a.y, sa.w, sa.h, c.x, c.y);
+  const p2 = rectEdge(b.x, b.y, sb.w, sb.h, c.x, c.y);
+  return { p1, p2, c, lp, mid: { x: mx, y: my }, n: { x: nx, y: ny } };
+}
+
+/* ───────── 畫面 ───────── */
+const svg = $('svg'), gEdges = $('gEdges'), gNodes = $('gNodes'), gOver = $('gOver');
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function applyView() { $('world').setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); }
+
+function render() {
+  applyView();
+  gEdges.innerHTML = ''; gNodes.innerHTML = ''; gOver.innerHTML = '';
+  const res = checked ? fillResults() : null;
+  // 連線
+  doc.links.forEach(l => {
+    const a = nodeById(l.from), b = nodeById(l.to);
+    if (!a || !b) return;
+    const g = linkGeom(l);
+    const d = `M${g.p1.x},${g.p1.y} Q${g.c.x},${g.c.y} ${g.p2.x},${g.p2.y}`;
+    const isSel = selected && selected.type === 'link' && selected.id === l.id;
+    const grp = el('g', { 'data-link': l.id }, gEdges);
+    el('path', { d, class: 'edge-hit' }, grp);
+    const p = el('path', { d, class: 'edge' + (isSel ? ' sel' : '') }, grp);
+    const mk = isSel ? 'url(#arrSel)' : 'url(#arr)';
+    if (l.dir === 'forward' || l.dir === 'both') p.setAttribute('marker-end', mk);
+    if (l.dir === 'both') p.setAttribute('marker-start', mk);
+    // 連接詞
+    const text = shownLabel(l);
+    const blankFill = mode === 'fill' && l.blank;
+    const t = text || (blankFill ? '？' : '（點我寫連接詞）');
+    const lines = wrap(t, 130, 14, 400);
+    const w = Math.max(blankFill ? 70 : 30, Math.max(...lines.map(s => measure(s, 14, 400))) + 16), h = lines.length * 18 + 8;
+    let cls = 'lbl';
+    if (isSel) cls += ' sel';
+    if (blankFill) cls += ' blank' + (l.fill ? ' filled' : '');
+    if (mode === 'teach' && l.blank) cls += ' teach-blank';
+    if (!text && !blankFill) cls += ' empty';
+    if (res && l.blank) cls += res.links[l.id] ? ' ok' : ' bad';
+    const lg = el('g', { class: cls, 'data-label': l.id, transform: `translate(${g.lp.x},${g.lp.y})` }, gEdges);
+    el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 7 }, lg);
+    lines.forEach((s, i) => { const tx = el('text', { x: 0, y: -h / 2 + 4 + 14 + i * 18, 'text-anchor': 'middle' }, lg); tx.textContent = s; });
+    if (res && l.blank) badge(lg, w / 2, -h / 2, res.links[l.id]);
+  });
+  // 概念
+  doc.nodes.forEach(n => {
+    const s = nodeShape(n);
+    const isSel = selected && selected.type === 'node' && selected.id === n.id;
+    let cls = 'node';
+    if (isSel) cls += ' sel';
+    if (mode === 'fill' && n.blank) cls += ' blank' + (n.fill ? ' filled' : '');
+    if (mode === 'teach' && n.blank) cls += ' teach-blank';
+    if (res && n.blank) cls += res.nodes[n.id] ? ' ok' : ' bad';
+    const g = el('g', { class: cls, 'data-node': n.id, transform: `translate(${n.x},${n.y})` }, gNodes);
+    el('rect', { class: 'box', x: -s.w / 2, y: -s.h / 2, width: s.w, height: s.h, rx: 10 }, g);
+    const empty = mode === 'fill' && n.blank && !n.fill;
+    s.lines.forEach((line, i) => {
+      const t = el('text', { x: 0, y: -s.h / 2 + 9 + 16 + i * 21, 'text-anchor': 'middle' }, g);
+      t.textContent = empty ? '？' : line;
+      if (empty) t.setAttribute('fill', '#9ca3af');
+    });
+    if (res && n.blank) badge(g, s.w / 2, -s.h / 2, res.nodes[n.id]);
+    // 選取的概念：右下角的「＋」拉出連線
+    if (isSel && canEditStructure()) {
+      const hg = el('g', { class: 'handle', 'data-handle': n.id, transform: `translate(${s.w / 2},${s.h / 2})` }, g);
+      el('circle', { r: 12 }, hg);
+      const ht = el('text', { x: 0, y: 5.5, 'text-anchor': 'middle' }, hg); ht.textContent = '+';
+    }
+  });
+  updateEmptyHint();
+  updateCtx();
+  renderBank();
+  renderProps();
+  $('btnUndo').disabled = !undoStack.length; $('btnRedo').disabled = !redoStack.length;
+}
+
+function badge(parent, x, y, good) {   // 對／錯的小圓章
+  const b = el('g', { transform: `translate(${x},${y})`, 'pointer-events': 'none' }, parent);
+  el('circle', { r: 10, fill: good ? '#16a34a' : '#dc2626', stroke: '#fff', 'stroke-width': 2 }, b);
+  el('path', { d: good ? 'M-4.5 0 L-1.5 3.5 L4.5 -3.5' : 'M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5', stroke: '#fff', 'stroke-width': 2.4, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, b);
+}
+function updateEmptyHint() {
+  const h = $('emptyHint');
+  if (doc.nodes.length) { h.style.display = 'none'; return; }
+  h.style.display = 'flex';
+  h.innerHTML = mode === 'fill'
+    ? '還沒有填空題目。<br>請打開老師給的連結，或從「檔案」載入範例。'
+    : '從左邊把概念拖進來（或點一下加入）。<br>選取概念後，從右下角的 <b style="color:#2563eb">＋</b> 拉一條線到另一個概念。';
+}
+
+const canEditStructure = () => mode !== 'fill';
+
+/* ───────── 選取時的小工具列 ───────── */
+function updateCtx() {
+  const box = $('ctx');
+  box.innerHTML = '';
+  if (!selected || mode === 'fill') { box.style.display = 'none'; return; }
+  const add = (label, fn, on) => { const b = document.createElement('button'); b.textContent = label; if (on) b.classList.add('on'); b.onclick = e => { e.stopPropagation(); fn(); }; box.appendChild(b); };
+  let anchor;
+  if (selected.type === 'node') {
+    const n = nodeById(selected.id); if (!n) { box.style.display = 'none'; return; }
+    const s = nodeShape(n);
+    anchor = { x: n.x, y: n.y - s.h / 2 };
+    add('✏️ 改字', () => editNode(n));
+    add('🔗 連線', () => startTapConnect(n));
+    if (mode === 'teach') add(n.blank ? '取消挖空' : '⬜ 挖空', () => { pushUndo(); n.blank = !n.blank; render(); }, n.blank);
+    add('🗑 刪除', deleteSelected);
+  } else {
+    const l = linkById(selected.id); if (!l) { box.style.display = 'none'; return; }
+    const g = linkGeom(l);
+    anchor = { x: g.lp.x, y: g.lp.y - 16 };
+    add('✏️ 連接詞', () => editLink(l));
+    add('⇄ 方向', () => { pushUndo(); l.dir = l.dir === 'forward' ? 'both' : l.dir === 'both' ? 'none' : 'forward'; render(); });
+    add('↔ 反轉', () => { pushUndo(); [l.from, l.to] = [l.to, l.from]; l.bend = -(l.bend || 0); render(); });
+    if (mode === 'teach') add(l.blank ? '取消挖空' : '⬜ 挖空', () => { pushUndo(); l.blank = !l.blank; render(); }, l.blank);
+    add('🗑 刪除', deleteSelected);
+  }
+  box.style.display = 'flex';
+  const sx = anchor.x * view.k + view.x, sy = anchor.y * view.k + view.y;
+  const w = box.offsetWidth, st = $('stage').getBoundingClientRect();
+  box.style.left = Math.max(6, Math.min(st.width - w - 6, sx - w / 2)) + 'px';
+  box.style.top = Math.max(6, sy - box.offsetHeight - 10) + 'px';
+}
+
+/* ───────── 左邊：概念庫／填空選項 ───────── */
+function usedTexts() { return new Set(doc.nodes.map(n => n.text)); }
+function renderBank() {
+  const cc = $('conceptChips'), wc = $('wordChips');
+  cc.innerHTML = ''; wc.innerHTML = '';
+  let concepts, words;
+  if (mode === 'fill') {
+    // 填空：空格的答案＋干擾選項；已經填進去的就變淡
+    concepts = shuffleStable([...doc.nodes.filter(n => n.blank).map(n => n.text), ...(doc.extraConcepts || [])], 'c');
+    words = shuffleStable([...doc.links.filter(l => l.blank).map(l => l.label), ...(doc.extraWords || [])], 'w');
+    const usedC = countBag(doc.nodes.filter(n => n.blank && n.fill).map(n => n.fill));
+    const usedW = countBag(doc.links.filter(l => l.blank && l.fill).map(l => l.fill));
+    concepts.forEach(t => cc.appendChild(chip(t, 'concept', takeBag(usedC, t))));
+    words.forEach(t => wc.appendChild(chip(t, 'word', takeBag(usedW, t))));
+    $('conceptTitle').textContent = '概念選項（拖到 ？ 的方塊）';
+    $('wordTitle').textContent = '連接詞選項（拖到 ？ 的連接詞）';
+    $('wordHint').textContent = '點一下選項，再點空格也可以。點已經填好的空格可以拿回來。';
+    $('customRow').style.display = 'none';
+    $('srcSec').style.display = 'none';
+  } else {
+    const fromTask = task && task.kind === 'free';
+    concepts = fromTask ? task.concepts : bank.concepts;
+    words = fromTask ? task.words : bank.words;
+    const used = usedTexts();
+    concepts.forEach(t => cc.appendChild(chip(t, 'concept', used.has(t))));
+    words.forEach(t => wc.appendChild(chip(t, 'word', false)));
+    $('conceptTitle').textContent = '概念（拖到畫布，或點一下加入）';
+    $('wordTitle').textContent = '連接詞';
+    $('wordHint').textContent = '連線時會跳出選單讓你選；也可以自己輸入。';
+    $('customRow').style.display = 'flex';
+    $('srcSec').style.display = fromTask ? 'none' : '';
+  }
+  if (!concepts.length && mode !== 'fill') cc.innerHTML = '<p class="hint">這裡沒有預設概念，請在下面自己新增。</p>';
+  $('teachSec').style.display = mode === 'teach' ? '' : 'none';
+}
+const countBag = arr => { const m = new Map(); arr.forEach(t => m.set(t, (m.get(t) || 0) + 1)); return m; };
+const takeBag = (m, t) => { const k = m.get(t) || 0; if (k > 0) { m.set(t, k - 1); return true; } return false; };
+// 每次重畫時選項順序固定（依題目決定的亂序）
+const shuffleCache = {};
+function shuffleStable(arr, key) {
+  const sig = key + arr.slice().sort().join('|');
+  if (!shuffleCache[sig]) {
+    const a = arr.map((t, i) => ({ t, r: Math.random() }));
+    shuffleCache[sig] = a.sort((p, q) => p.r - q.r).map(o => o.t);
+  }
+  return shuffleCache[sig];
+}
+function chip(text, kind, used) {
+  const c = document.createElement('div');
+  c.className = 'chip' + (kind === 'word' ? ' word' : '') + (used ? ' used' : '');
+  c.textContent = text;
+  c.dataset.kind = kind; c.dataset.text = text;
+  if (picked && picked.text === text && picked.kind === kind && !used) c.classList.add('picked');
+  chipDrag(c);
+  return c;
+}
+
+/* ───────── 概念來源 ───────── */
+async function setSource(v) {
+  $('sheetRow').style.display = v === 'sheet' ? '' : 'none';
+  $('chapterSelect').style.display = 'none';
+  try { localStorage.setItem('cmapTool.src', v); } catch (e) {}
+  if (v === 'builtin') { bank = { concepts: BUILTIN.concepts.slice(), words: BUILTIN.words.slice() }; render(); }
+  else if (v === 'none') { bank = { concepts: [], words: [] }; render(); }
+  else if (v === 'gas') {
+    toast('正在載入線上教材庫…');
+    try {
+      const r = await fetch(GAS_URL);
+      const data = await r.json();
+      setChapters(data);
+      toast('教材庫載入完成，請選擇章節');
+    } catch (e) { toast('教材庫載入失敗，請稍後再試或改用其他來源'); }
+  } else if (v === 'sheet') {
+    let saved = ''; try { saved = localStorage.getItem('cmapTool.sheet') || ''; } catch (e) {}
+    if (saved && !$('sheetUrl').value) $('sheetUrl').value = saved;
+  }
+}
+let chapterData = null;
+function setChapters(data) {
+  chapterData = data;
+  const sel = $('chapterSelect');
+  sel.innerHTML = '<option value="">選擇章節</option>' + (data.chapters || []).map(c => `<option value="${esc(c.code)}">${esc(c.code)}　${esc(c.name)}</option>`).join('');
+  sel.style.display = '';
+  bank = { concepts: [], words: [] };
+  let last = ''; try { last = localStorage.getItem('cmapTool.chapter') || ''; } catch (e) {}
+  if (last && data.chapterData && data.chapterData[last]) { sel.value = last; pickChapter(last); } else render();
+}
+function pickChapter(code) {
+  try { localStorage.setItem('cmapTool.chapter', code); } catch (e) {}
+  const d = chapterData && chapterData.chapterData && chapterData.chapterData[code];
+  bank = d ? { concepts: [...new Set(d.concepts || [])], words: [...new Set(d.connectors || [])] } : { concepts: [], words: [] };
+  render();
+}
+// Google 試算表（gviz JSONP）：index 分頁列出章節代碼與名稱；每個章節分頁：A 概念、B 說明、C 連接詞
+function sheetId(url) { const m = String(url).match(/\/d\/([a-zA-Z0-9_-]{20,})/); return m ? m[1] : (/^[a-zA-Z0-9_-]{30,}$/.test(url) ? url : ''); }
+function gviz(id, sheet) {
+  return new Promise((resolve, reject) => {
+    const cb = '__gv' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); reject(new Error('timeout')); }, 10000);
+    function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
+    window[cb] = data => {
+      cleanup();
+      if (!data || data.status !== 'ok') return reject(new Error('sheet'));
+      const rows = (data.table.rows || []).map(r => (r.c || []).map(c => c && c.v != null ? String(c.v).trim() : ''));
+      resolve(rows);
+    };
+    s.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(sheet)}&_=${Date.now()}`;
+    s.onerror = () => { cleanup(); reject(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+async function loadSheet(url) {
+  const id = sheetId(url);
+  if (!id) { toast('這不像 Google 試算表的連結'); return; }
+  toast('正在讀取試算表…');
+  try {
+    const idx = await gviz(id, 'index');
+    const chapters = idx.filter(r => r[0] && r[1]).map(r => ({ code: r[0], name: r[1] }));
+    const rows = await Promise.all(chapters.map(c => gviz(id, c.code).catch(() => [])));   // 各章節同時讀
+    const cd = {};
+    chapters.forEach((c, i) => { cd[c.code] = { concepts: rows[i].map(r => r[0]).filter(Boolean), connectors: rows[i].map(r => r[2]).filter(Boolean) }; });
+    try { localStorage.setItem('cmapTool.sheet', url); } catch (e) {}
+    setChapters({ chapters, chapterData: cd });
+    toast(`讀到 ${chapters.length} 個章節，請選擇章節`);
+  } catch (e) { toast('讀不到試算表：請確認連結正確，且設成「知道連結的任何人可以檢視」'); }
+}
+
+/* ───────── 新增、編輯、刪除 ───────── */
+function pushUndo() {
+  undoStack.push(JSON.stringify(doc));
+  if (undoStack.length > 100) undoStack.shift();
+  redoStack = [];
+  scheduleSave();
+}
+function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(doc)); doc = JSON.parse(undoStack.pop()); selected = null; checked = false; scheduleSave(); render(); }
+function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(doc)); doc = JSON.parse(redoStack.pop()); selected = null; checked = false; scheduleSave(); render(); }
+
+function viewCenter() { const r = svg.getBoundingClientRect(); return toWorld(r.left + r.width / 2, r.top + r.height / 2); }
+function toWorld(cx, cy) { const r = svg.getBoundingClientRect(); return { x: (cx - r.left - view.x) / view.k, y: (cy - r.top - view.y) / view.k }; }
+
+function addNode(text, at) {
+  text = String(text).trim(); if (!text) return null;
+  pushUndo();
+  let p = at || viewCenter();
+  const n = { id: uid('n'), text, x: Math.round(p.x), y: Math.round(p.y) };
+  if (!at) {   // 避免疊在一起：從畫面中央往外找空位
+    const s = nodeShape(n);
+    const free = q => doc.nodes.every(m => { const t = nodeShape(m); return Math.abs(m.x - q.x) > (s.w + t.w) / 2 + 70 || Math.abs(m.y - q.y) > (s.h + t.h) / 2 + 50; });
+    outer: for (let r = 0; r < 12; r++) {
+      const steps = Math.max(1, r * 8);
+      for (let i = 0; i < steps; i++) {
+        const a = i / steps * Math.PI * 2, q = { x: p.x + Math.cos(a) * r * 90, y: p.y + Math.sin(a) * r * 60 };
+        if (free(q)) { n.x = Math.round(q.x); n.y = Math.round(q.y); break outer; }
+      }
+    }
+  }
+  doc.nodes.push(n);
+  selected = { type: 'node', id: n.id };
+  render();
+  return n;
+}
+function addLink(a, b) {
+  if (a === b) return;
+  const dup = doc.links.find(l => (l.from === a && l.to === b) || (l.from === b && l.to === a));
+  if (dup) { selected = { type: 'link', id: dup.id }; render(); editLink(dup); toast('這兩個概念已經連過了，可以改連接詞'); return; }
+  pushUndo();
+  const l = { id: uid('l'), from: a, to: b, label: '', dir: 'forward', bend: 0 };
+  doc.links.push(l);
+  selected = { type: 'link', id: l.id };
+  render();
+  editLink(l, true);
+}
+function deleteSelected() {
+  if (!selected || mode === 'fill') return;
+  pushUndo();
+  if (selected.type === 'node') {
+    doc.nodes = doc.nodes.filter(n => n.id !== selected.id);
+    doc.links = doc.links.filter(l => l.from !== selected.id && l.to !== selected.id);
+  } else doc.links = doc.links.filter(l => l.id !== selected.id);
+  selected = null; hidePop(); render();
+}
+
+/* 彈出框：改概念文字、寫連接詞 */
+function showPopAt(wx, wy) {
+  const p = $('pop'); p.style.display = 'block';
+  const sx = wx * view.k + view.x, sy = wy * view.k + view.y, st = $('stage').getBoundingClientRect();
+  p.style.left = Math.max(6, Math.min(st.width - p.offsetWidth - 6, sx - p.offsetWidth / 2)) + 'px';
+  p.style.top = Math.max(6, Math.min(st.height - p.offsetHeight - 6, sy + 24)) + 'px';
+}
+function hidePop() { $('pop').style.display = 'none'; }
+function editNode(n) {
+  const p = $('pop');
+  p.innerHTML = `<input type="text" id="popText" value="${esc(n.text)}"><div class="row"><button class="btn primary" id="popOk">確定</button><button class="btn" id="popCancel">取消</button></div>`;
+  showPopAt(n.x, n.y);
+  const inp = $('popText'); inp.focus(); inp.select();
+  const ok = () => { const v = inp.value.trim(); if (v && v !== n.text) { pushUndo(); n.text = v; } hidePop(); render(); };
+  $('popOk').onclick = ok; $('popCancel').onclick = () => { hidePop(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') hidePop(); };
+}
+function editLink(l, isNew) {
+  const p = $('pop');
+  const words = (task && task.kind === 'free') ? task.words : bank.words;
+  p.innerHTML = `<input type="text" id="popText" placeholder="連接詞（例如：包含、轉變成）" value="${esc(l.label)}">
+    <div class="chips" id="popWords">${words.map(w => `<div class="chip word" data-w="${esc(w)}">${esc(w)}</div>`).join('')}</div>
+    <div class="dirs"><button data-d="forward">A → B</button><button data-d="both">A ↔ B</button><button data-d="none">A — B</button></div>
+    <div class="row"><button class="btn primary" id="popOk">確定</button>${isNew ? '<button class="btn" id="popDel">取消連線</button>' : '<button class="btn" id="popCancel">取消</button>'}</div>`;
+  const g = linkGeom(l);
+  showPopAt(g.lp.x, g.lp.y);
+  const inp = $('popText');
+  let dir = l.dir;
+  const mark = () => p.querySelectorAll('.dirs button').forEach(b => b.classList.toggle('on', b.dataset.d === dir));
+  mark();
+  p.querySelectorAll('.dirs button').forEach(b => b.onclick = () => { dir = b.dataset.d; mark(); });
+  p.querySelectorAll('#popWords .chip').forEach(c => c.onclick = () => { inp.value = c.dataset.w; ok(); });
+  const ok = () => { if (!isNew) pushUndo(); l.label = inp.value.trim(); l.dir = dir; hidePop(); render(); scheduleSave(); };
+  $('popOk').onclick = ok;
+  if (isNew) $('popDel').onclick = () => { doc.links = doc.links.filter(x => x !== l); undoStack.pop(); selected = null; hidePop(); render(); };
+  else $('popCancel').onclick = hidePop;
+  inp.onkeydown = e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') hidePop(); };
+  setTimeout(() => inp.focus(), 0);
+}
+
+/* 點「連線」後再點另一個概念 */
+let tapConnectFrom = null;
+function startTapConnect(n) { tapConnectFrom = n.id; toast('請點要連到的概念'); }
+
+/* ───────── 畫布操作：拖曳概念、拉線、平移、縮放（滑鼠與觸控） ───────── */
+let act = null;   // 目前的操作
+const pointers = new Map();
+svg.addEventListener('pointerdown', e => {
+  hidePop();
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) {   // 兩指：縮放
+    const [p, q] = [...pointers.values()];
+    act = { type: 'pinch', d0: Math.hypot(p.x - q.x, p.y - q.y), k0: view.k, cx: (p.x + q.x) / 2, cy: (p.y + q.y) / 2, vx: view.x, vy: view.y };
+    return;
+  }
+  const t = e.target;
+  const h = t.closest('[data-handle]'), nd = t.closest('[data-node]'), lb = t.closest('[data-label]'), lk = t.closest('[data-link]');
+  const w = toWorld(e.clientX, e.clientY);
+  svg.setPointerCapture(e.pointerId);
+  if (h) { act = { type: 'connect', from: h.dataset.handle, x0: e.clientX, y0: e.clientY, moved: false }; return; }
+  if (nd) {
+    const n = nodeById(nd.dataset.node);
+    act = { type: 'node', id: n.id, dx: w.x - n.x, dy: w.y - n.y, x0: e.clientX, y0: e.clientY, moved: false };
+    return;
+  }
+  if (lb) { const l = linkById(lb.dataset.label); act = { type: 'label', id: l.id, x0: e.clientX, y0: e.clientY, moved: false }; return; }
+  if (lk) { act = { type: 'linkTap', id: lk.dataset.link }; return; }
+  act = { type: 'pan', x0: e.clientX, y0: e.clientY, vx: view.x, vy: view.y, moved: false };
+});
+svg.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (!act) return;
+  if (act.type === 'pinch' && pointers.size === 2) {
+    const [p, q] = [...pointers.values()];
+    const k = clampK(act.k0 * Math.hypot(p.x - q.x, p.y - q.y) / act.d0);
+    const r = svg.getBoundingClientRect(), ax = act.cx - r.left, ay = act.cy - r.top;
+    view.x = ax - (ax - act.vx) * (k / act.k0); view.y = ay - (ay - act.vy) * (k / act.k0); view.k = k;
+    applyView(); updateCtx(); return;
+  }
+  const far = Math.hypot(e.clientX - act.x0, e.clientY - act.y0) > 5;
+  if (act.type === 'pan') { if (far) act.moved = true; view.x = act.vx + e.clientX - act.x0; view.y = act.vy + e.clientY - act.y0; applyView(); updateCtx(); return; }
+  if (act.type === 'node') {
+    if (!act.moved && !far) return;
+    if (!act.moved) { act.moved = true; pushUndo(); }
+    const w = toWorld(e.clientX, e.clientY), n = nodeById(act.id);
+    n.x = Math.round(w.x - act.dx); n.y = Math.round(w.y - act.dy);
+    render(); return;
+  }
+  if (act.type === 'label' && canEditStructure()) {
+    if (!act.moved && !far) return;
+    if (!act.moved) { act.moved = true; pushUndo(); }
+    const l = linkById(act.id), g = linkGeom(l), w = toWorld(e.clientX, e.clientY);
+    l.bend = Math.round((w.x - g.mid.x) * g.n.x + (w.y - g.mid.y) * g.n.y);   // 拖連接詞＝把線拉彎
+    if (Math.abs(l.bend) < 8) l.bend = 0;
+    render(); return;
+  }
+  if (act.type === 'connect') {
+    if (far) act.moved = true;
+    const a = nodeById(act.from), w = toWorld(e.clientX, e.clientY);
+    gOver.innerHTML = '';
+    el('line', { x1: a.x, y1: a.y, x2: w.x, y2: w.y, stroke: '#2563eb', 'stroke-width': 2.5, 'stroke-dasharray': '6 4' }, gOver);
+    highlightDrop(dropNodeAt(e.clientX, e.clientY, act.from));
+  }
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (!act) return;
+  const a = act; act = null;
+  if (a.type === 'pinch') { if (pointers.size < 2) act = null; return; }
+  if (a.type === 'connect') {
+    gOver.innerHTML = ''; highlightDrop(null);
+    if (!a.moved) { startTapConnect(nodeById(a.from)); return; }
+    const target = dropNodeAt(e.clientX, e.clientY, a.from);
+    if (target) addLink(a.from, target);
+    return;
+  }
+  if (a.type === 'node') {
+    if (!a.moved) tapNode(a.id);
+    else scheduleSave();
+    return;
+  }
+  if (a.type === 'label') { if (!a.moved) tapLabel(a.id); else scheduleSave(); return; }
+  if (a.type === 'linkTap') { if (mode !== 'fill') { selected = { type: 'link', id: a.id }; render(); } return; }
+  if (a.type === 'pan' && !a.moved) {   // 點空白處：取消選取；有選取 chip 時在這裡放新概念
+    if (picked && picked.kind === 'concept' && mode !== 'fill') { addNode(picked.text, toWorld(e.clientX, e.clientY)); unpick(); return; }
+    selected = null; tapConnectFrom = null; render();
+  }
+}
+svg.addEventListener('pointerup', endPointer);
+svg.addEventListener('pointercancel', endPointer);
+svg.addEventListener('dblclick', e => {
+  const nd = e.target.closest('[data-node]'), lb = e.target.closest('[data-label]');
+  if (mode === 'fill') return;
+  if (nd) editNode(nodeById(nd.dataset.node));
+  else if (lb) editLink(linkById(lb.dataset.label));
+});
+svg.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect(), ax = e.clientX - r.left, ay = e.clientY - r.top;
+  const k = clampK(view.k * Math.exp(-e.deltaY * 0.0015));
+  view.x = ax - (ax - view.x) * (k / view.k); view.y = ay - (ay - view.y) * (k / view.k); view.k = k;
+  applyView(); updateCtx();
+}, { passive: false });
+const clampK = k => Math.max(0.25, Math.min(3, k));
+function zoomBy(f) { const r = svg.getBoundingClientRect(); const ax = r.width / 2, ay = r.height / 2, k = clampK(view.k * f); view.x = ax - (ax - view.x) * (k / view.k); view.y = ay - (ay - view.y) * (k / view.k); view.k = k; applyView(); updateCtx(); }
+function fitView() {
+  if (!doc.nodes.length) { view = { x: 40, y: 20, k: 1 }; applyView(); return; }
+  const b = contentBounds(), r = svg.getBoundingClientRect();
+  const k = clampK(Math.min((r.width - 60) / (b.x2 - b.x1), (r.height - 60) / (b.y2 - b.y1), 1.4));
+  view.k = k; view.x = (r.width - (b.x2 - b.x1) * k) / 2 - b.x1 * k; view.y = (r.height - (b.y2 - b.y1) * k) / 2 - b.y1 * k;
+  applyView(); updateCtx();
+}
+function contentBounds() {
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  doc.nodes.forEach(n => { const s = nodeShape(n); x1 = Math.min(x1, n.x - s.w / 2); x2 = Math.max(x2, n.x + s.w / 2); y1 = Math.min(y1, n.y - s.h / 2); y2 = Math.max(y2, n.y + s.h / 2); });
+  doc.links.forEach(l => { if (!nodeById(l.from) || !nodeById(l.to)) return; const g = linkGeom(l); x1 = Math.min(x1, g.lp.x - 80); x2 = Math.max(x2, g.lp.x + 80); y1 = Math.min(y1, g.lp.y - 16); y2 = Math.max(y2, g.lp.y + 16); });
+  return { x1, y1, x2, y2 };
+}
+
+function dropNodeAt(cx, cy, except) {
+  const hit = document.elementFromPoint(cx, cy);
+  const nd = hit && hit.closest && hit.closest('[data-node]');
+  return nd && nd.dataset.node !== except ? nd.dataset.node : null;
+}
+let dropEl = null;
+function highlightDrop(id, isLabel) {
+  if (dropEl) dropEl.classList.remove('drop');
+  dropEl = id ? gNodes.querySelector(`[data-node="${id}"]`) || gEdges.querySelector(`[data-label="${id}"]`) : null;
+  if (dropEl) dropEl.classList.add('drop');
+}
+
+function tapNode(id) {
+  const n = nodeById(id);
+  if (mode === 'fill') {
+    if (!n.blank) return;
+    if (picked && picked.kind === 'concept') { fillBlank(n, picked.text); unpick(); return; }
+    if (n.fill) { pushUndo(); n.fill = ''; checked = false; render(); saveNow(); toast('已經拿回選項'); }
+    return;
+  }
+  if (tapConnectFrom && tapConnectFrom !== id) { const f = tapConnectFrom; tapConnectFrom = null; addLink(f, id); return; }
+  if (picked && picked.kind === 'concept') unpick();
+  selected = { type: 'node', id }; render();
+}
+function tapLabel(id) {
+  const l = linkById(id);
+  if (mode === 'fill') {
+    if (!l.blank) return;
+    if (picked && picked.kind === 'word') { fillLabel(l, picked.text); unpick(); return; }
+    if (l.fill) { pushUndo(); l.fill = ''; checked = false; render(); saveNow(); toast('已經拿回選項'); }
+    return;
+  }
+  if (picked && picked.kind === 'word') { pushUndo(); l.label = picked.text; unpick(); render(); return; }
+  const was = selected && selected.type === 'link' && selected.id === id;
+  selected = { type: 'link', id }; render();
+  if (was || !l.label) editLink(l);
+}
+
+/* 填空：把選項放進空格 */
+function fillBlank(n, text) { pushUndo(); n.fill = text; checked = false; render(); saveNow(); }
+function fillLabel(l, text) { pushUndo(); l.fill = text; checked = false; render(); saveNow(); }
+
+/* ───────── 從左邊拖 chip ───────── */
+function chipDrag(c) {
+  c.addEventListener('pointerdown', e => {
+    if (c.classList.contains('used') && mode === 'fill') return;
+    e.preventDefault();
+    const st = { x0: e.clientX, y0: e.clientY, moved: false, ghost: null, id: e.pointerId };
+    const move = ev => {
+      if (ev.pointerId !== st.id) return;
+      if (!st.moved && Math.hypot(ev.clientX - st.x0, ev.clientY - st.y0) < 6) return;
+      if (!st.moved) {
+        st.moved = true; unpick();
+        st.ghost = c.cloneNode(true); st.ghost.id = 'ghost'; document.body.appendChild(st.ghost);
+      }
+      st.ghost.style.transform = `translate(${ev.clientX + 8}px, ${ev.clientY + 8}px)`;
+      if (mode === 'fill') {
+        const t = fillTargetAt(ev.clientX, ev.clientY, c.dataset.kind);
+        highlightDrop(t ? t.id : null);
+      } else if (c.dataset.kind === 'word') {
+        const lb = document.elementFromPoint(ev.clientX, ev.clientY); const x = lb && lb.closest && lb.closest('[data-label]');
+        highlightDrop(x ? x.dataset.label : null);
+      }
+    };
+    const up = ev => {
+      if (ev.pointerId !== st.id) return;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      highlightDrop(null);
+      if (!st.moved) { tapChip(c); return; }
+      st.ghost.remove();
+      const text = c.dataset.text, kind = c.dataset.kind;
+      if (mode === 'fill') {
+        const t = fillTargetAt(ev.clientX, ev.clientY, kind);
+        if (t) kind === 'concept' ? fillBlank(t.obj, text) : fillLabel(t.obj, text);
+        return;
+      }
+      const r = svg.getBoundingClientRect();
+      if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
+      if (kind === 'concept') addNode(text, toWorld(ev.clientX, ev.clientY));
+      else {
+        const lb = document.elementFromPoint(ev.clientX, ev.clientY); const x = lb && lb.closest && lb.closest('[data-label]');
+        if (x) { pushUndo(); linkById(x.dataset.label).label = text; render(); }
+      }
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  });
+}
+function fillTargetAt(cx, cy, kind) {
+  const hit = document.elementFromPoint(cx, cy); if (!hit || !hit.closest) return null;
+  if (kind === 'concept') { const nd = hit.closest('[data-node]'); const n = nd && nodeById(nd.dataset.node); return n && n.blank ? { id: n.id, obj: n } : null; }
+  const lb = hit.closest('[data-label]'); const l = lb && linkById(lb.dataset.label); return l && l.blank ? { id: l.id, obj: l } : null;
+}
+function tapChip(c) {
+  const text = c.dataset.text, kind = c.dataset.kind;
+  if (mode !== 'fill' && kind === 'concept') { addNode(text); return; }   // 自由畫：點一下就加到畫面中央
+  if (picked && picked.text === text && picked.kind === kind) { unpick(); return; }
+  picked = { text, kind };
+  render();
+  toast(mode === 'fill' ? '再點一下要填的空格' : '再點一下要套用的連接詞');
+}
+function unpick() { picked = null; render(); }
+
+/* ───────── 命題清單、填空批改、對照參考圖 ───────── */
+function readProp(a, label, b, dir) {
+  const L = label || '（還沒寫連接詞）';
+  const parts = L.split(/…|\.\.\./);
+  const html = parts.length === 2
+    ? `<b>${esc(a)}</b> <i>${esc(parts[0])}</i> <b>${esc(b)}</b> <i>${esc(parts[1])}</i>`
+    : `<b>${esc(a)}</b> <i>${esc(L)}</i> <b>${esc(b)}</b>`;
+  const text = parts.length === 2 ? `${a}${parts[0]}${b}${parts[1]}` : `${a} ${L} ${b}`;
+  return { html: html + (dir === 'both' ? '（雙向）' : ''), text: text + (dir === 'both' ? '（雙向）' : '') };
+}
+function fillResults() {
+  const r = { nodes: {}, links: {}, ok: 0, total: 0 };
+  doc.nodes.filter(n => n.blank).forEach(n => { r.nodes[n.id] = (n.fill || '') === n.text; r.total++; if (r.nodes[n.id]) r.ok++; });
+  doc.links.filter(l => l.blank).forEach(l => { r.links[l.id] = (l.fill || '') === l.label; r.total++; if (r.links[l.id]) r.ok++; });
+  return r;
+}
+function renderProps() {
+  if ($('props').classList.contains('hidden')) return;
+  const box = $('propList'); box.innerHTML = '';
+  const sb = $('scoreBox'); sb.style.display = 'none';
+  if (compareResult && mode === 'free') {
+    const c = compareResult;
+    sb.style.display = ''; sb.innerHTML = `和參考圖相同的命題：${c.ok} / ${c.total}　（部分相同 ${c.half}）`;
+    c.rows.forEach(r => { const d = document.createElement('div'); d.className = 'prop ' + r.cls; d.innerHTML = `<span class="tag">${r.tag}</span>${r.html}`; box.appendChild(d); });
+    return;
+  }
+  if (mode === 'fill' && checked) { const r = fillResults(); sb.style.display = ''; sb.textContent = `答對 ${r.ok} / ${r.total} 個空格`; }
+  if (!doc.links.length) { box.innerHTML = '<p class="hint">連好的線會在這裡變成一句一句的「命題」，可以檢查每一句讀起來對不對。</p>'; return; }
+  doc.links.forEach(l => {
+    const a = nodeById(l.from), b = nodeById(l.to); if (!a || !b) return;
+    const p = readProp(shownNodeText(a) || '？', shownLabel(l) || (mode === 'fill' && l.blank ? '？' : ''), shownNodeText(b) || '？', l.dir);
+    const d = document.createElement('div'); d.className = 'prop'; d.innerHTML = p.html; box.appendChild(d);
+    if (mode === 'fill' && checked && (l.blank || a.blank || b.blank)) {   // 有空格的命題：標出對錯
+      const r = fillResults(), good = (!l.blank || r.links[l.id]) && (!a.blank || r.nodes[a.id]) && (!b.blank || r.nodes[b.id]);
+      d.classList.add(good ? 'ok' : 'miss');
+      d.insertAdjacentHTML('afterbegin', `<span class="tag" style="color:${good ? '#16a34a' : '#dc2626'}">${good ? '✓' : '✗'}</span>`);
+    }
+  });
+}
+function propsText() {
+  return doc.links.map(l => { const a = nodeById(l.from), b = nodeById(l.to); return a && b ? readProp(shownNodeText(a), shownLabel(l), shownNodeText(b), l.dir).text : ''; }).filter(Boolean).join('\n');
+}
+function checkFill() {
+  const blanks = doc.nodes.filter(n => n.blank).length + doc.links.filter(l => l.blank).length;
+  const filled = doc.nodes.filter(n => n.blank && n.fill).length + doc.links.filter(l => l.blank && l.fill).length;
+  if (!blanks) { toast('這張圖沒有空格'); return; }
+  if (filled < blanks) { toast(`還有 ${blanks - filled} 個空格沒填`); return; }
+  checked = true;
+  const r = fillResults();
+  render();
+  openProps();
+  if (r.ok === r.total) modal('🎉 全部答對！', `<p>${r.total} 個空格全部正確。</p><p>打開右邊的「命題清單」，把每一句讀一遍，想想它說的是什麼。</p>`, [['好', 'primary', closeModal]]);
+  else toast(`答對 ${r.ok} / ${r.total}，紅色的再想想（點一下可以拿回來重放）`);
+}
+// 自由畫：和老師的參考圖比對（同一對概念、同樣的連接詞＝相同；只有概念對相同＝部分相同）
+function compareWithRef() {
+  if (!task || !task.ref) return;
+  const ref = task.ref, rn = id => ref.nodes.find(n => n.id === id).text;
+  const mine = doc.links.map(l => ({ a: nodeById(l.from).text, b: nodeById(l.to).text, label: l.label, dir: l.dir, used: false }));
+  const rows = []; let ok = 0, half = 0;
+  ref.links.forEach(l => {
+    const A = rn(l.from), B = rn(l.to);
+    const same = m => (m.a === A && m.b === B) || ((l.dir !== 'forward' || m.dir !== 'forward') && m.a === B && m.b === A);
+    const exact = mine.find(m => !m.used && same(m) && m.label.trim() === l.label.trim());
+    const p = readProp(A, l.label, B, l.dir);
+    if (exact) { exact.used = true; ok++; rows.push({ cls: 'ok', tag: '✓ 相同', html: p.html }); return; }
+    const pair = mine.find(m => !m.used && same(m));
+    if (pair) { pair.used = true; half++; rows.push({ cls: 'half', tag: '△ 連接詞不同', html: p.html + `<br><small>你寫的：${esc(pair.label || '（沒寫）')}</small>` }); return; }
+    rows.push({ cls: 'miss', tag: '✗ 還沒連', html: p.html });
+  });
+  mine.filter(m => !m.used).forEach(m => rows.push({ cls: '', tag: '＋ 你多連的', html: readProp(m.a, m.label, m.b, m.dir).html + '<br><small>不一定錯，可以和老師討論</small>' }));
+  compareResult = { ok, half, total: ref.links.length, rows };
+  openProps();
+}
+function openProps() { $('props').classList.remove('hidden'); renderProps(); }
+
+/* ───────── 模式切換 ───────── */
+let booted = false;   // 啟動完成前不要存檔，免得空白畫面蓋掉之前的作品
+function setMode(m, opts = {}) {
+  if (booted && mode !== m && !opts.keepDoc) { saveNow(); }
+  mode = m;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.mode === m));
+  selected = null; picked = null; checked = false; compareResult = null; tapConnectFrom = null; hidePop();
+  if (!opts.keepDoc) loadSaved();
+  $('btnCheck').style.display = m === 'fill' ? '' : 'none';
+  $('btnShare').style.display = m === 'teach' ? '' : 'none';
+  $('btnCompare').style.display = m === 'free' && task && task.kind === 'free' && task.ref ? '' : 'none';
+  $('focusInput').readOnly = m === 'fill' || !!(task && m === 'free' && task.kind === 'free');
+  $('focusInput').value = doc.focus || '';
+  if (m === 'teach') { $('distractConcepts').value = (doc.extraConcepts || []).join('，'); $('distractWords').value = (doc.extraWords || []).join('，'); }
+  undoStack = []; redoStack = [];
+  booted = true;
+  render();
+  setTimeout(fitView, 0);
+}
+
+/* ───────── 自動存檔（存在這台電腦的瀏覽器） ───────── */
+function storeKey() { return 'cmapTool.doc.' + mode + (task ? '.' + task.key : ''); }
+let saveTimer = null;
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
+function saveNow() { clearTimeout(saveTimer); if (!booted) return; try { localStorage.setItem(storeKey(), JSON.stringify(doc)); } catch (e) {} }
+function loadSaved() {
+  let s = null; try { s = localStorage.getItem(storeKey()); } catch (e) {}
+  if (s) { try { doc = Object.assign(emptyDoc(), JSON.parse(s)); return; } catch (e) {} }
+  // 沒有存檔：老師題目就用題目本身
+  if (task && mode === task.kind) doc = task.kind === 'fill' ? clone(task.doc) : Object.assign(emptyDoc(), { focus: task.focus });
+  else doc = emptyDoc();
+}
+
+/* ───────── 老師：產生學生連結 ───────── */
+async function encodeData(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let out = bytes, z = '0';
+  if (window.CompressionStream) {
+    const cs = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    out = new Uint8Array(await new Response(cs).arrayBuffer()); z = '1';
+  }
+  let bin = ''; out.forEach(b => bin += String.fromCharCode(b));
+  return z + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function decodeData(s) {
+  const z = s[0], b64 = s.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  let text;
+  if (z === '1') { const ds = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); text = await new Response(ds).text(); }
+  else text = new TextDecoder().decode(bytes);
+  return JSON.parse(text);
+}
+function teacherDoc() {
+  doc.focus = $('focusInput').value.trim();
+  doc.extraConcepts = splitList($('distractConcepts').value);
+  doc.extraWords = splitList($('distractWords').value);
+  return { focus: doc.focus, nodes: doc.nodes.map(n => ({ id: n.id, text: n.text, x: n.x, y: n.y, blank: !!n.blank })), links: doc.links.map(l => ({ id: l.id, from: l.from, to: l.to, label: l.label, dir: l.dir, bend: l.bend || 0, blank: !!l.blank })), extraConcepts: doc.extraConcepts, extraWords: doc.extraWords };
+}
+const splitList = s => String(s || '').split(/[,，、\n]/).map(x => x.trim()).filter(Boolean);
+function shareDialog() {
+  if (!doc.nodes.length) { toast('先畫好概念圖再出題'); return; }
+  const blanks = doc.nodes.filter(n => n.blank).length + doc.links.filter(l => l.blank).length;
+  const empties = doc.links.filter(l => !l.label).length;
+  modal('🔗 產生學生連結', `
+    <p>選擇這次要給學生的題型：</p>
+    <label class="opt"><input type="radio" name="kind" value="fill" ${blanks ? 'checked' : ''}><span><b>填空（入門）</b><br>學生看到整張架構，把 ${blanks} 個挖空的地方填回去，可以自己按「檢查」。${blanks ? '' : '<br><span style="color:#dc2626">目前沒有挖空，請先選取概念或連接詞按「挖空」。</span>'}</span></label>
+    <label class="opt"><input type="radio" name="kind" value="free" ${blanks ? '' : 'checked'}><span><b>自由畫（進階）</b><br>學生只拿到這張圖用到的概念和連接詞（加上干擾選項），自己從零畫。</span></label>
+    <label class="opt"><input type="checkbox" id="optRef" checked><span>自由畫完成後，讓學生可以<b>對照參考圖</b>（看到哪些命題和老師的一樣）</span></label>
+    ${empties ? `<p style="color:#d97706">提醒：有 ${empties} 條連線還沒寫連接詞。</p>` : ''}
+    <div id="shareOut"></div>`,
+    [['取消', '', closeModal], ['產生連結', 'primary', makeLink]]);
+}
+async function makeLink() {
+  const kind = document.querySelector('input[name=kind]:checked').value;
+  const td = teacherDoc();
+  if (kind === 'fill' && !td.nodes.some(n => n.blank) && !td.links.some(l => l.blank)) { toast('填空題至少要挖空一個地方'); return; }
+  const payload = { v: 1, kind, doc: td, showRef: $('optRef').checked };
+  const code = await encodeData(payload);
+  const url = location.href.split('#')[0] + '#t=' + code;
+  $('shareOut').innerHTML = `<p style="margin-top:10px"><b>學生連結</b>（貼到 Classroom 或用 QR code 給學生）：</p><textarea readonly id="shareUrl">${esc(url)}</textarea>
+    <p class="hint">連結裡就包含整份題目，不需要另外上傳。網址太長時，也可以用「檔案 → 存成檔案」把題目檔發給學生。</p>`;
+  const ta = $('shareUrl'); ta.select();
+  try { await navigator.clipboard.writeText(url); toast('已複製學生連結'); } catch (e) {}
+}
+
+// 打開老師連結
+async function loadTaskFromHash() {
+  const m = location.hash.match(/#t=([A-Za-z0-9_-]+)/);
+  if (!m) return false;
+  try {
+    const p = await decodeData(m[1]);
+    setTask(p, m[1].slice(-12));
+    return true;
+  } catch (e) { toast('這個連結讀不出題目，請跟老師確認'); return false; }
+}
+function setTask(p, key) {
+  const d = p.doc;
+  if (p.kind === 'fill') task = { kind: 'fill', key, doc: d };
+  else {
+    const concepts = [...new Set([...d.nodes.map(n => n.text), ...(d.extraConcepts || [])])].sort(() => Math.random() - .5);
+    const words = [...new Set([...d.links.map(l => l.label).filter(Boolean), ...(d.extraWords || [])])].sort(() => Math.random() - .5);
+    task = { kind: 'free', key, focus: d.focus, concepts, words, ref: p.showRef ? d : null };
+  }
+  const b = $('banner');
+  b.style.display = 'block';
+  b.innerHTML = p.kind === 'fill'
+    ? '🧩 這是老師出的<b>填空題</b>：把左邊的選項拖到 ？ 的地方，全部填好後按「✅ 檢查」。你的作答會自動存在這台電腦。'
+    : '✏️ 這是老師出的<b>自由畫</b>題目：用左邊的概念和連接詞，自己畫出概念圖。' + (p.showRef ? '畫好後可以按「🔍 對照參考圖」。' : '');
+  setMode(p.kind);
+}
+
+/* ───────── 匯出 ───────── */
+function drawMap(ctx, k, ox, oy) {   // 用 Canvas 重畫一次（匯出 PNG／PDF 用）
+  ctx.save(); ctx.translate(ox, oy); ctx.scale(k, k);
+  doc.links.forEach(l => {
+    const a = nodeById(l.from), b = nodeById(l.to); if (!a || !b) return;
+    const g = linkGeom(l);
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(g.p1.x, g.p1.y); ctx.quadraticCurveTo(g.c.x, g.c.y, g.p2.x, g.p2.y); ctx.stroke();
+    const head = (p, from) => { const ang = Math.atan2(p.y - from.y, p.x - from.x); ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 11 * Math.cos(ang - .4), p.y - 11 * Math.sin(ang - .4)); ctx.lineTo(p.x - 11 * Math.cos(ang + .4), p.y - 11 * Math.sin(ang + .4)); ctx.closePath(); ctx.fill(); };
+    if (l.dir === 'forward' || l.dir === 'both') head(g.p2, g.c);
+    if (l.dir === 'both') head(g.p1, g.c);
+    const text = shownLabel(l) || (mode === 'fill' && l.blank ? '？' : '');
+    if (!text) return;
+    const lines = wrap(text, 130, 14, 400), w = Math.max(...lines.map(s => measure(s, 14, 400))) + 16, h = lines.length * 18 + 8;
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(g.lp.x - w / 2, g.lp.y - h / 2, w, h, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.font = `400 14px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    lines.forEach((s, i) => ctx.fillText(s, g.lp.x, g.lp.y - h / 2 + 4 + 14 + i * 18));
+  });
+  doc.nodes.forEach(n => {
+    const s = nodeShape(n);
+    const blank = mode === 'fill' && n.blank && !n.fill;
+    ctx.fillStyle = blank ? '#fff' : '#fff7ed'; ctx.strokeStyle = blank ? '#9ca3af' : '#d06a28'; ctx.lineWidth = 2;
+    ctx.setLineDash(blank ? [6, 4] : []);
+    ctx.beginPath(); ctx.roundRect(n.x - s.w / 2, n.y - s.h / 2, s.w, s.h, 10); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = blank ? '#9ca3af' : '#1f2937'; ctx.font = `700 16px ${FONT}`; ctx.textAlign = 'center';
+    s.lines.forEach((line, i) => ctx.fillText(blank ? '？' : line, n.x, n.y - s.h / 2 + 9 + 16 + i * 21));
+  });
+  ctx.restore();
+}
+function renderImage(scale = 2) {
+  const b = contentBounds(), pad = 30, focus = (doc.focus || '').trim();
+  const top = focus ? 46 : 0;
+  const W = Math.ceil(Math.max((b.x2 - b.x1) + pad * 2, focus ? measure('焦點問題：' + focus, 17, 700) + pad * 2 : 0)), H = Math.ceil((b.y2 - b.y1) + pad * 2 + top);
+  const c = document.createElement('canvas'); c.width = W * scale; c.height = H * scale;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+  if (focus) { ctx.fillStyle = '#b4561c'; ctx.font = `700 ${17 * scale}px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText('焦點問題：' + focus, pad * scale, 32 * scale); }
+  drawMap(ctx, scale, (pad - b.x1) * scale, (pad + top - b.y1) * scale);
+  return c;
+}
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
+const fileBase = () => '概念圖_' + ((doc.focus || '').slice(0, 12).replace(/[\\/:*?"<>|？]/g, '') || stamp());
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function exportPNG() { if (!doc.nodes.length) return toast('畫布是空的'); renderImage(2).toBlob(b => download(b, fileBase() + '.png'), 'image/png'); }
+function exportPDF() {
+  if (!doc.nodes.length) return toast('畫布是空的');
+  if (!window.jspdf) return toast('PDF 元件載入失敗，請改用 PNG');
+  const c = renderImage(2), w = c.width / 2, h = c.height / 2;
+  const pdf = new window.jspdf.jsPDF({ orientation: w > h ? 'landscape' : 'portrait', unit: 'pt', format: 'a4' });
+  const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight(), m = 28;
+  const k = Math.min((pw - m * 2) / w, (ph - m * 2) / h);
+  pdf.addImage(c.toDataURL('image/png'), 'PNG', (pw - w * k) / 2, m, w * k, h * k);
+  pdf.save(fileBase() + '.pdf');
+}
+function exportDrawio() {
+  if (!doc.nodes.length) return toast('畫布是空的');
+  const x = s => esc(s).replace(/'/g, '&apos;');
+  let cells = '';
+  doc.nodes.forEach((n, i) => { const s = nodeShape(n); cells += `<mxCell id="${n.id}" value="${x(shownNodeText(n) || '？')}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#d06a28;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="${Math.round(n.x - s.w / 2)}" y="${Math.round(n.y - s.h / 2)}" width="${Math.round(s.w)}" height="${Math.round(s.h)}" as="geometry"/></mxCell>`; });
+  doc.links.forEach(l => {
+    const arrows = l.dir === 'forward' ? 'endArrow=block;startArrow=none;' : l.dir === 'both' ? 'endArrow=block;startArrow=block;' : 'endArrow=none;startArrow=none;';
+    cells += `<mxCell id="${l.id}" value="${x(shownLabel(l) || '')}" style="edgeStyle=none;curved=1;html=1;${arrows}fontSize=12;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="${l.from}" target="${l.to}"><mxGeometry relative="1" as="geometry"/></mxCell>`;
+  });
+  const xml = `<mxfile host="app.diagrams.net"><diagram name="概念圖"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells}</root></mxGraphModel></diagram></mxfile>`;
+  download(new Blob([xml], { type: 'application/xml' }), fileBase() + '.drawio');
+}
+function saveFile() {
+  const data = mode === 'teach' ? { v: 1, kind: 'teach', doc: teacherDoc() } : { v: 1, kind: mode, doc, task: task ? { kind: task.kind } : null };
+  download(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), fileBase() + '.json');
+}
+function openFile(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const p = JSON.parse(r.result);
+      const d = p.doc || p;
+      if (!Array.isArray(d.nodes)) throw 0;
+      if (p.kind === 'teach' && (d.nodes.some(n => n.blank) || d.links.some(l => l.blank)) && mode === 'fill') { setTask({ kind: 'fill', doc: d }, 'file' + Date.now()); return; }
+      pushUndo();
+      doc = Object.assign(emptyDoc(), clone(d));
+      $('focusInput').value = doc.focus || '';
+      if (mode === 'teach') { $('distractConcepts').value = (doc.extraConcepts || []).join('，'); $('distractWords').value = (doc.extraWords || []).join('，'); }
+      checked = false; selected = null; scheduleSave(); render(); fitView();
+      toast('已開啟檔案');
+    } catch (e) { toast('這不是概念圖檔案'); }
+  };
+  r.readAsText(file);
+}
+function loadSample() {
+  if (mode === 'fill') { setTask({ kind: 'fill', doc: clone(SAMPLE) }, 'sample'); return; }
+  pushUndo();
+  doc = clone(SAMPLE);
+  if (mode === 'free') { doc.nodes.forEach(n => delete n.blank); doc.links.forEach(l => delete l.blank); }
+  $('focusInput').value = doc.focus;
+  if (mode === 'teach') { $('distractConcepts').value = doc.extraConcepts.join('，'); $('distractWords').value = doc.extraWords.join('，'); }
+  selected = null; scheduleSave(); render(); fitView();
+}
+
+/* ───────── 對話框與提示 ───────── */
+function modal(title, html, buttons) {
+  $('modalCard').innerHTML = `<h2>${title}</h2><div>${html}</div><div class="actions"></div>`;
+  const act = $('modalCard').querySelector('.actions');
+  buttons.forEach(([t, cls, fn]) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = t; b.onclick = fn; act.appendChild(b); });
+  $('modal').style.display = 'flex';
+}
+function closeModal() { $('modal').style.display = 'none'; }
+let toastT = null;
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function help() {
+  modal('❓ 使用說明', `
+    <p><b>✏️ 自由畫（進階）</b>：從零開始畫。</p>
+    <ul>
+      <li>左邊選「概念來源」（內建單元、線上教材庫或你的 Google 試算表），把概念<b>拖到畫布</b>或<b>點一下</b>加入；也可以自己新增。</li>
+      <li>點選概念，從右下角的 <b style="color:#2563eb">＋</b> <b>拉一條線</b>到另一個概念，再選或輸入連接詞。箭頭方向就是你拉的方向。</li>
+      <li>拖曳連接詞可以把線拉彎；連按兩下可以改字。</li>
+      <li>右上角「📋 命題清單」會把每條線讀成一句話，檢查讀起來對不對。</li>
+    </ul>
+    <p><b>🧩 填空（入門）</b>：老師給好架構，把左邊的選項拖到 ？ 的地方，再按「✅ 檢查」。點已填好的空格可以拿回來。</p>
+    <p><b>👩‍🏫 老師出題</b>：</p>
+    <ul>
+      <li>畫好完整的概念圖，選取要讓學生填的概念或連接詞，按工具列的「⬜ 挖空」。</li>
+      <li>左邊可以加「干擾選項」。</li>
+      <li>按「🔗 產生學生連結」，選填空或自由畫，把連結貼給學生即可。</li>
+    </ul>
+    <p><b>其他</b>：滑鼠滾輪或兩指可以縮放，拖曳空白處可以移動畫面；作品會自動存在這台電腦的瀏覽器裡，也可以用「檔案」存檔、匯出 PNG／PDF／draw.io。</p>
+    <p class="hint">Google 試算表格式：建立 <a href="${SHEET_TEMPLATE}" target="_blank">範本</a> 的副本，共用設定改成「知道連結的任何人可以檢視」。index 分頁列出「章節代碼、章節名稱」；每個章節分頁第 1 欄是概念、第 2 欄是說明、第 3 欄是連接詞。</p>
+    <p class="hint">本工具由小P老師及酉鎮老師共同開發製作</p>`, [['知道了', 'primary', closeModal]]);
+}
+
+/* ───────── 綁定 ───────── */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  if (t.dataset.mode === mode) return;
+  if (t.dataset.mode !== 'fill' || (task && task.kind === 'fill')) { setMode(t.dataset.mode); return; }
+  setMode('fill');
+});
+$('btnUndo').onclick = undo; $('btnRedo').onclick = redo;
+$('btnCheck').onclick = checkFill;
+$('btnCompare').onclick = compareWithRef;
+$('btnShare').onclick = shareDialog;
+$('btnProps').onclick = () => { if ($('props').classList.contains('hidden')) openProps(); else $('props').classList.add('hidden'); };
+$('btnCloseProps').onclick = () => $('props').classList.add('hidden');
+$('btnCopyProps').onclick = async () => { try { await navigator.clipboard.writeText(propsText()); toast('已複製命題清單'); } catch (e) { toast('無法複製'); } };
+$('btnFile').onclick = e => { e.stopPropagation(); $('fileMenu').classList.toggle('open'); };
+document.addEventListener('click', () => $('fileMenu').classList.remove('open'));
+$('fileMenu').querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+  $('fileMenu').classList.remove('open');
+  const a = b.dataset.act;
+  if (a === 'new') { if (mode === 'fill') return toast('填空題請按「✅ 檢查」或重新打開老師的連結'); pushUndo(); doc = emptyDoc(); doc.focus = task && task.kind === 'free' ? task.focus : ''; $('focusInput').value = doc.focus; selected = null; compareResult = null; scheduleSave(); render(); }
+  else if (a === 'open') $('fileInput').click();
+  else if (a === 'save') saveFile();
+  else if (a === 'png') exportPNG();
+  else if (a === 'pdf') exportPDF();
+  else if (a === 'drawio') exportDrawio();
+  else if (a === 'sample') loadSample();
+  else if (a === 'help') help();
+});
+$('fileInput').onchange = e => { if (e.target.files[0]) openFile(e.target.files[0]); e.target.value = ''; };
+$('focusInput').addEventListener('input', () => { doc.focus = $('focusInput').value; scheduleSave(); });
+$('srcSelect').onchange = e => setSource(e.target.value);
+$('chapterSelect').onchange = e => pickChapter(e.target.value);
+$('btnSheet').onclick = () => loadSheet($('sheetUrl').value.trim());
+$('btnAddConcept').onclick = () => { const v = $('customConcept').value.trim(); if (!v) return; if (!bank.concepts.includes(v) && !(task && task.kind === 'free')) bank.concepts.push(v); addNode(v); $('customConcept').value = ''; };
+$('customConcept').onkeydown = e => { if (e.key === 'Enter') $('btnAddConcept').click(); };
+['distractConcepts', 'distractWords'].forEach(id => $(id).addEventListener('change', () => { doc.extraConcepts = splitList($('distractConcepts').value); doc.extraWords = splitList($('distractWords').value); scheduleSave(); }));
+$('zIn').onclick = () => zoomBy(1.2); $('zOut').onclick = () => zoomBy(1 / 1.2); $('zFit').onclick = fitView;
+$('sideToggle').onclick = () => $('side').classList.toggle('hidden');
+$('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
+window.addEventListener('keydown', e => {
+  const tag = e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+  else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) { e.preventDefault(); redo(); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { if (selected) { e.preventDefault(); deleteSelected(); } }
+  else if (e.key === 'Escape') { selected = null; picked = null; tapConnectFrom = null; hidePop(); render(); }
+});
+window.addEventListener('resize', () => updateCtx());
+window.addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+window.addEventListener('hashchange', () => loadTaskFromHash());
+
+/* ───────── 啟動 ───────── */
+(async function init() {
+  if (window.innerWidth < 900) $('side').classList.add('hidden');
+  const params = new URLSearchParams(location.search);
+  let src = params.get('sheet') ? 'sheet' : 'builtin';
+  try { src = params.get('sheet') ? 'sheet' : (localStorage.getItem('cmapTool.src') || 'builtin'); } catch (e) {}
+  $('srcSelect').value = src;
+  await setSource(src);
+  if (params.get('sheet')) { $('sheetUrl').value = params.get('sheet'); loadSheet(params.get('sheet')); }
+  else if (src === 'sheet' && $('sheetUrl').value) loadSheet($('sheetUrl').value);
+  const fromLink = await loadTaskFromHash();
+  if (!fromLink) {
+    let m = 'free'; try { m = localStorage.getItem('cmapTool.mode') || 'free'; } catch (e) {}
+    setMode(m === 'fill' ? 'free' : m);
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { try { localStorage.setItem('cmapTool.mode', mode); } catch (e) {} }));
+})();
+</script>
+</body>
+</html>
