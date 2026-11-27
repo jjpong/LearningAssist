@@ -3,748 +3,596 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>元素特性配對 - 數位互動版</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+    <title>元素配對大挑戰</title>
+    <meta name="description" content="三關挑戰：配對元素的名稱、符號與性質，再依金屬／非金屬與導電性分類。">
+    <meta name="category" content="科學遊戲">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
-            user-select: none;
-            overscroll-behavior: none;
-            /* 防止手機下拉重整干擾 */
+        body { user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+
+        /* 卡片：滑鼠、手指都能拖；點一下也能選取 */
+        .card {
+            touch-action: none; cursor: grab;
+            display: flex; align-items: center; justify-content: center;
+            transition: box-shadow .15s, transform .15s, opacity .15s, border-color .15s;
         }
-        
-        /* --- 響應式卡片基礎樣式 --- */
-        /* 手機預設 (小尺寸) -> 平板 (中尺寸) -> 桌機 (大尺寸) */
-        .draggable-card {
-            cursor: grab;
-            transition: all 0.2s;
-            touch-action: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            /* 預設寬度 (Mobile): w-20 (5rem/80px) */
-        }
-        .draggable-card:active {
-            cursor: grabbing;
-            transform: scale(1.05);
-            z-index: 50;
-        }
-        .draggable-card.dragging {
-            opacity: 0.5;
-        }
-        
-        .card-name { border-left: 4px solid #2563eb; }
+        .card:active { cursor: grabbing; }
+        .card.picked, .block.picked { outline: 3px solid #f59e0b; outline-offset: 2px; transform: scale(1.03); }
+        .card.lifted, .block.lifted { opacity: .3; }
+        .card-name   { border-left: 4px solid #2563eb; }
         .card-symbol { border-left: 4px solid #059669; }
-        .card-prop { border-left: 4px solid #e11d48; }
+        .card-prop   { border-left: 4px solid #e11d48; }
+        .card-prop .txt { font-size: 12px; line-height: 1.35; color: #475569; text-align: left; }
+        @media (min-width: 768px) { .card-prop .txt { font-size: 13px; } }
 
-        /* --- Drop Zone 的響應式 Grid 佈局 --- */
-        .drop-zone {
-            transition: background-color 0.3s, border-color 0.3s, transform 0.2s;
-            min-height: 140px; /* Mobile height */
-            display: grid;
-            
-            /* Mobile Grid: 左欄 5.5rem */
-            grid-template-columns: 5.5rem 1fr; 
-            grid-template-rows: 1fr 1fr;
-            grid-template-areas:
-                "symbol prop"
-                "name prop";
-            gap: 0.25rem;
+        /* 配對格：左上符號、左下名稱、右邊性質 */
+        .zone {
+            min-height: 132px; display: grid; gap: .3rem;
+            grid-template-columns: 5.5rem 1fr; grid-template-rows: 1fr 1fr;
+            grid-template-areas: "symbol prop" "name prop";
+            transition: background-color .25s, border-color .25s;
         }
-        
-        /* Tablet & Desktop Grid 調整 */
-        @media (min-width: 768px) {
-            .drop-zone {
-                min-height: 150px;
-                grid-template-columns: 6rem 1fr;
-                gap: 0.5rem;
-            }
-        }
-        @media (min-width: 1024px) {
-            .drop-zone {
-                min-height: 160px;
-                grid-template-columns: 7rem 1fr;
-            }
-        }
+        @media (min-width: 1024px) { .zone { grid-template-columns: 6.5rem 1fr; min-height: 146px; } }
+        .zone .card { width: 100% !important; height: 100% !important; margin: 0 !important; }
+        .zone .card-prop { align-items: flex-start; padding: .45rem; }
+        .pos-symbol { grid-area: symbol; } .pos-name { grid-area: name; } .pos-prop { grid-area: prop; }
+        .zone.hover, .bin.hover, .src.hover { background-color: #e0f2fe; }
 
-        .drop-zone.drag-over {
-            background-color: #e0f2fe;
-            border-style: dashed;
-            transform: scale(1.02);
-        }
+        /* 分類關：元素塊與籃子 */
+        .block { touch-action: none; cursor: grab; transition: box-shadow .15s, transform .15s, opacity .15s; }
+        .bin { transition: background-color .25s, border-color .25s; }
+        .locked { cursor: default !important; }
 
-        /* --- 卡片自動定位與填充 --- */
-        .pos-symbol { grid-area: symbol; }
-        .pos-name { grid-area: name; }
-        .pos-prop { grid-area: prop; }
+        .scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 
-        /* 當卡片在格子內時，強制填滿並重置樣式 */
-        .drop-zone .draggable-card {
-            width: 100% !important;
-            height: 100% !important;
-            margin: 0 !important;
-            border-radius: 0.375rem; /* rounded-md */
-        }
-        .drop-zone .draggable-card[data-type="prop"] {
-            align-items: flex-start;
-            text-align: left;
-            padding: 0.5rem;
-            overflow-y: auto; 
-        }
-
-        /* 第二階段：整合後的元素塊樣式 */
-        .element-block {
-            cursor: grab;
-            transition: transform 0.2s;
-            margin-bottom: 0.5rem;
-            width: 100%; /* 在容器內自適應 */
-            max-width: 12rem; /* Mobile max width */
-        }
-        @media (min-width: 1024px) {
-            .element-block { max-width: 14rem; }
-        }
-
-        .element-block:active {
-            cursor: grabbing;
-            transform: scale(1.02) rotate(2deg);
-        }
-        .element-block .draggable-card {
-            cursor: inherit;
-            pointer-events: none;
-            width: 100% !important; 
-            height: auto !important;
-            min-height: 2rem;
-        }
-        
-        /* 分類籃樣式 */
-        .class-bin {
-            transition: all 0.3s;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .class-bin.drag-over {
-            background-color: #f0fdf4;
-            border-color: #22c55e;
-            box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);
-        }
-
-        .custom-scroll::-webkit-scrollbar {
-            height: 6px;
-            width: 6px;
-        }
-        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 3px; }
-        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
-        
-        @keyframes popIn {
-            0% { transform: scale(0.8); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-        .animate-pop { animation: popIn 0.3s ease-out; }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        .fade-in { animation: fadeIn 0.5s ease-out; }
+        #ghost { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 300; opacity: .92; box-shadow: 0 12px 28px rgba(0,0,0,.25); }
+        @keyframes popIn { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .pop { animation: popIn .25s ease-out; }
+        #toast { transition: opacity .25s, transform .25s; }
     </style>
 </head>
 <body class="bg-slate-100 h-screen flex flex-col overflow-hidden text-slate-800">
 
-    <!-- 強制開始選擇畫面 -->
-    <div id="start-screen" class="fixed inset-0 bg-slate-900/95 z-[100] flex flex-col items-center justify-center text-white fade-in p-4">
-        <div class="text-center mb-6 md:mb-10">
-            <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-wider">🧪 元素配對大挑戰</h1>
-            <p class="text-base md:text-xl text-slate-300">請選擇一種挑戰模式開始遊戲</p>
-        </div>
-        
-        <div class="flex flex-col md:flex-row gap-4 md:gap-8 w-full max-w-2xl justify-center">
-            <button onclick="startGame('name')" class="group relative flex-1 p-6 md:p-8 bg-blue-600 hover:bg-blue-500 rounded-3xl transition-all hover:-translate-y-2 hover:shadow-2xl border-b-8 border-blue-800 active:border-b-0 active:translate-y-1 flex flex-row md:flex-col items-center justify-center gap-4">
-                <span class="text-4xl md:text-7xl md:mb-6 group-hover:scale-110 transition-transform">📝</span>
-                <div class="text-left md:text-center">
-                    <h3 class="text-xl md:text-2xl font-bold mb-1">填入名稱</h3>
-                    <p class="text-xs md:text-sm text-blue-100">場上先填好「名稱卡」<br>你需要配對符號與性質</p>
-                </div>
-            </button>
+    <!-- 開始畫面 -->
+    <div id="start" class="fixed inset-0 bg-slate-900/95 z-[100] flex flex-col items-center justify-center text-white p-4 overflow-y-auto">
+        <h1 class="text-3xl md:text-5xl font-bold mb-3 tracking-wider">🧪 元素配對大挑戰</h1>
+        <p class="text-slate-300 mb-1 text-center">三關挑戰：① 配對名稱、符號與性質　② 金屬或非金屬　③ 導電性</p>
+        <p class="text-slate-400 text-sm mb-6 text-center">卡片可以用滑鼠或手指拖曳，也可以「先點卡片、再點要放的地方」。</p>
 
-            <button onclick="startGame('symbol')" class="group relative flex-1 p-6 md:p-8 bg-emerald-600 hover:bg-emerald-500 rounded-3xl transition-all hover:-translate-y-2 hover:shadow-2xl border-b-8 border-emerald-800 active:border-b-0 active:translate-y-1 flex flex-row md:flex-col items-center justify-center gap-4">
-                <span class="text-4xl md:text-7xl md:mb-6 group-hover:scale-110 transition-transform">🔠</span>
-                <div class="text-left md:text-center">
-                    <h3 class="text-xl md:text-2xl font-bold mb-1">填入符號</h3>
-                    <p class="text-xs md:text-sm text-emerald-100">場上先填好「符號卡」<br>你需要配對名稱與性質</p>
-                </div>
+        <div class="flex items-center gap-2 mb-6">
+            <span class="text-slate-300 text-sm">每回合元素數：</span>
+            <button data-count="8"  class="count-btn px-3 py-1 rounded-full border border-slate-500 text-sm">8 個</button>
+            <button data-count="12" class="count-btn px-3 py-1 rounded-full border border-slate-500 text-sm">12 個</button>
+        </div>
+
+        <p class="text-slate-300 mb-3">選一種開局方式（場上先放好哪一種卡）：</p>
+        <div class="flex flex-col md:flex-row gap-4 w-full max-w-3xl">
+            <button onclick="startGame('name')" class="flex-1 p-5 md:p-7 bg-blue-600 hover:bg-blue-500 rounded-3xl border-b-8 border-blue-800 active:border-b-0 transition flex md:flex-col items-center gap-4">
+                <span class="text-4xl md:text-6xl">📝</span>
+                <span class="text-left md:text-center"><b class="block text-xl md:text-2xl mb-1">給名稱</b><span class="text-sm text-blue-100">配上符號與性質</span></span>
+            </button>
+            <button onclick="startGame('symbol')" class="flex-1 p-5 md:p-7 bg-emerald-600 hover:bg-emerald-500 rounded-3xl border-b-8 border-emerald-800 active:border-b-0 transition flex md:flex-col items-center gap-4">
+                <span class="text-4xl md:text-6xl">🔠</span>
+                <span class="text-left md:text-center"><b class="block text-xl md:text-2xl mb-1">給符號</b><span class="text-sm text-emerald-100">配上名稱與性質</span></span>
+            </button>
+            <button onclick="startGame('prop')" class="flex-1 p-5 md:p-7 bg-rose-600 hover:bg-rose-500 rounded-3xl border-b-8 border-rose-800 active:border-b-0 transition flex md:flex-col items-center gap-4">
+                <span class="text-4xl md:text-6xl">🔍</span>
+                <span class="text-left md:text-center"><b class="block text-xl md:text-2xl mb-1">給性質</b><span class="text-sm text-rose-100">猜出是哪個元素（最難）</span></span>
             </button>
         </div>
     </div>
 
-    <!-- 頂部控制列 -->
-    <header class="bg-white shadow-md p-2 md:p-4 z-10 shrink-0">
+    <!-- 頂部 -->
+    <header class="bg-white shadow-md p-2 md:p-3 z-10 shrink-0">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
-            <div class="flex items-center justify-center w-full md:w-auto">
-                <div class="text-center md:text-left">
-                    <h1 class="text-lg md:text-2xl font-bold text-slate-800 flex items-center justify-center md:justify-start gap-2">
-                        <span id="stage-icon">🧪</span> 
-                        <span id="stage-title">元素配對大挑戰</span>
-                    </h1>
-                    <p id="stage-desc" class="text-xs md:text-sm text-slate-500 hidden md:block">請將卡片拖曳到下方收集盒進行配對。</p>
-                </div>
+            <div class="text-center md:text-left">
+                <h1 class="text-lg md:text-2xl font-bold flex items-center gap-2 justify-center md:justify-start">
+                    <span id="stage-badge" class="text-xs md:text-sm font-bold bg-indigo-100 text-indigo-700 rounded-full px-2 py-0.5">第 1 關</span>
+                    <span id="stage-title">配對名稱、符號與性質</span>
+                </h1>
+                <p id="stage-desc" class="text-xs md:text-sm text-slate-500"></p>
             </div>
-            <div class="flex gap-2 w-full md:w-auto justify-center">
-                <button id="btn-check" onclick="checkAnswers()" class="flex-1 md:flex-none bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold shadow transition flex items-center justify-center gap-2 text-sm md:text-base">
-                    <span>✅</span> 檢查
-                </button>
-                <button onclick="resetGame()" class="flex-1 md:flex-none bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-bold transition text-sm md:text-base">
-                    🔄 重置
-                </button>
+            <div class="flex items-center gap-2 md:gap-3">
+                <span class="text-xs md:text-sm text-slate-500 whitespace-nowrap">⏱ <b id="timer" class="font-mono text-slate-700">00:00</b>　🔎 檢查 <b id="checks" class="text-slate-700">0</b> 次</span>
+                <button id="btn-check" onclick="check()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold shadow text-sm md:text-base">✅ 檢查</button>
+                <button onclick="askRestart()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-lg font-bold text-sm md:text-base">🔄 重來</button>
             </div>
         </div>
     </header>
 
-    <!-- 主遊戲區域 -->
-    <main class="flex-1 flex flex-col overflow-hidden max-w-7xl mx-auto w-full p-2 md:p-4 gap-2 md:gap-4 relative">
-        
-        <!-- 第一階段介面 -->
-        <div id="stage-1" class="flex-1 flex flex-col gap-2 md:gap-4 overflow-hidden h-full w-full">
-            
-            <!-- 卡片庫分區：左右兩欄 (高度調整為 35%) -->
-            <section class="bg-white rounded-xl shadow-sm border border-slate-200 flex h-[35%] shrink-0 transition-all duration-500 overflow-hidden divide-x divide-slate-200" id="source-section">
-                
-                <!-- 左側：元素/符號 暫存區 (30% -> Mobile 35%) -->
-                <div class="w-[35%] md:w-1/3 flex flex-col bg-slate-50/50">
-                    <div id="label-left" class="p-1 md:p-2 border-b text-[10px] md:text-xs font-bold text-slate-500 text-center bg-slate-100 truncate">
-                        名稱 / 符號
-                    </div>
-                    <div id="source-left" class="flex-1 overflow-y-auto custom-scroll p-2 flex flex-wrap gap-2 content-start justify-center">
-                        <!-- JS 生成內容 -->
-                    </div>
+    <main class="flex-1 flex flex-col overflow-hidden max-w-7xl mx-auto w-full p-2 md:p-4 gap-2 md:gap-3">
+        <!-- 第 1 關：配對 -->
+        <div id="stage1" class="flex-1 flex flex-col gap-2 md:gap-3 overflow-hidden min-h-0">
+            <section class="bg-white rounded-xl shadow-sm border border-slate-200 flex h-[36%] shrink-0 overflow-hidden divide-x divide-slate-200">
+                <div class="w-[38%] md:w-1/3 flex flex-col bg-slate-50/60">
+                    <div id="label-left" class="p-1 md:p-2 border-b text-[11px] md:text-xs font-bold text-slate-500 text-center bg-slate-100"></div>
+                    <div id="src-left" data-drop="source" class="src scroll flex-1 overflow-y-auto p-2 flex flex-wrap gap-2 content-start justify-center"></div>
                 </div>
-
-                <!-- 右側：性質 暫存區 (70% -> Mobile 65%) -->
-                <div class="w-[65%] md:w-2/3 flex flex-col bg-white">
-                    <div class="p-1 md:p-2 border-b text-[10px] md:text-xs font-bold text-slate-500 text-center bg-white">
-                        性質描述 (請拖曳)
-                    </div>
-                    <div id="source-right" class="flex-1 overflow-y-auto custom-scroll p-2 flex flex-wrap gap-2 content-start">
-                        <!-- JS 生成內容 -->
-                    </div>
+                <div class="w-[62%] md:w-2/3 flex flex-col">
+                    <div id="label-right" class="p-1 md:p-2 border-b text-[11px] md:text-xs font-bold text-slate-500 text-center"></div>
+                    <div id="src-right" data-drop="source" class="src scroll flex-1 overflow-y-auto p-2 flex flex-wrap gap-2 content-start"></div>
                 </div>
-
             </section>
-
-            <!-- 配對收集盒區 -->
-            <section class="flex-1 overflow-y-auto custom-scroll" id="target-section">
-                <!-- Mobile: 1 col, Tablet: 2 cols, Desktop: 3/4 cols -->
-                <div id="target-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4 pb-10">
-                    <!-- 收集盒生成區 -->
-                </div>
+            <section id="zones-wrap" class="scroll flex-1 overflow-y-auto min-h-0">
+                <div id="zones" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pb-6"></div>
             </section>
         </div>
 
-        <!-- 第二階段介面 -->
-        <div id="stage-2" class="hidden flex-1 flex-col gap-2 md:gap-4 overflow-hidden w-full h-full">
-            <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
-                <!-- 分類箱：導電 -->
-                <div id="bin-conductor" 
-                     class="class-bin bg-white border-4 border-dashed border-amber-300 rounded-2xl p-2 md:p-4 relative"
-                     data-accept="good">
-                    <div class="absolute top-0 left-0 w-full bg-amber-100 py-2 text-center font-bold text-amber-800 z-10 shadow-sm text-sm md:text-base">
-                        ⚡ 容易導電 (Good)
-                    </div>
-                    <div class="flex-1 overflow-y-auto custom-scroll pt-10 md:pt-12 content-area flex flex-row flex-wrap md:flex-col gap-2 content-start">
-                        <!-- 拖曳進來的元素塊 -->
-                    </div>
-                </div>
-
-                <!-- 分類箱：不易導電 -->
-                <div id="bin-insulator" 
-                     class="class-bin bg-white border-4 border-dashed border-slate-300 rounded-2xl p-2 md:p-4 relative"
-                     data-accept="poor">
-                    <div class="absolute top-0 left-0 w-full bg-slate-100 py-2 text-center font-bold text-slate-700 z-10 shadow-sm text-sm md:text-base">
-                        🚫 不易導電 (Poor)
-                    </div>
-                    <div class="flex-1 overflow-y-auto custom-scroll pt-10 md:pt-12 content-area flex flex-row flex-wrap md:flex-col gap-2 content-start">
-                        <!-- 拖曳進來的元素塊 -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- 待分類元素區 -->
-            <div id="classification-source" class="h-36 md:h-48 shrink-0 bg-white rounded-xl shadow-inner border p-2 md:p-4 overflow-x-auto flex gap-2 md:gap-4 items-center">
-                <!-- 這裡會放入第一階段完成的整組卡片 -->
-            </div>
+        <!-- 第 2、3 關：分類 -->
+        <div id="stageBins" class="hidden flex-1 flex-col gap-2 md:gap-3 overflow-hidden min-h-0">
+            <div id="bins" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            <div id="strip" data-drop="strip" class="src scroll h-40 md:h-44 shrink-0 bg-white rounded-xl shadow-inner border p-2 md:p-3 overflow-x-auto flex gap-2 md:gap-3 items-stretch"></div>
         </div>
-
     </main>
 
-    <!-- 通用彈窗 -->
-    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 backdrop-blur-sm p-4">
-        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-md text-center transform scale-100 animate-pop">
-            <div id="modal-icon" class="text-5xl md:text-6xl mb-4">🎉</div>
-            <h2 id="modal-title" class="text-xl md:text-2xl font-bold mb-2">標題</h2>
-            <p id="modal-message" class="text-sm md:text-base text-gray-600 mb-6 whitespace-pre-line">內容</p>
-            <button id="modal-btn" onclick="closeModal()" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 font-bold w-full">
-                確定
-            </button>
+    <!-- 對話框 -->
+    <div id="modal" class="hidden fixed inset-0 bg-black/50 flex justify-center items-center z-[150] backdrop-blur-sm p-4">
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-2xl w-full max-w-md text-center pop">
+            <div id="m-icon" class="text-5xl md:text-6xl mb-3">🎉</div>
+            <h2 id="m-title" class="text-xl md:text-2xl font-bold mb-2"></h2>
+            <div id="m-msg" class="text-sm md:text-base text-gray-600 mb-6 whitespace-pre-line text-left"></div>
+            <div class="flex gap-2">
+                <button id="m-cancel" class="hidden flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg font-bold">取消</button>
+                <button id="m-ok" class="flex-1 bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 font-bold">確定</button>
+            </div>
         </div>
     </div>
 
-    <!-- 隱藏的臨時容器 -->
-    <div id="temp-storage" class="hidden"></div>
+    <!-- 畫面內提示 -->
+    <div id="toast" class="fixed left-1/2 bottom-6 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-[200] bg-slate-800 text-white text-sm md:text-base px-4 py-2 rounded-xl shadow-xl max-w-[90vw] text-center"></div>
 
-    <script>
-        const elementsData = [
-            { id: 1, name: "金", symbol: "Au", prop: "黃色固體，延展性極佳，不氧化", group: "金屬", conduct: "good" },
-            { id: 2, name: "銅", symbol: "Cu", prop: "紅棕色固體，良導體，做電線", group: "金屬", conduct: "good" },
-            { id: 3, name: "鋁", symbol: "Al", prop: "銀灰色，質輕，易氧化形成保護層", group: "金屬", conduct: "good" },
-            { id: 4, name: "汞", symbol: "Hg", prop: "常溫唯一液態金屬，有毒", group: "金屬", conduct: "good" },
-            { id: 5, name: "鋰", symbol: "Li", prop: "密度最小金屬，遇水反應產生氫氣", group: "鹼金屬", conduct: "good" },
-            { id: 6, name: "鈉", symbol: "Na", prop: "質軟可切，活性大需存於煤油", group: "鹼金屬", conduct: "good" },
-            { id: 7, name: "鉀", symbol: "K", prop: "遇水劇烈反應燃燒，紫色火焰", group: "鹼金屬", conduct: "good" },
-            { id: 8, name: "碳", symbol: "C", prop: "黑色固體，唯一可導電非金屬(石墨)", group: "非金屬", conduct: "good" }, 
-            { id: 9, name: "硫", symbol: "S", prop: "黃色固體，易碎，燃燒有刺鼻味", group: "非金屬", conduct: "poor" },
-            { id: 10, name: "矽", symbol: "Si", prop: "半導體材料，具金屬光澤但易碎", group: "類金屬", conduct: "poor" }, 
-            { id: 11, name: "溴", symbol: "Br", prop: "暗紅色液體，具強烈刺鼻毒性", group: "非金屬", conduct: "poor" },
-            { id: 12, name: "氧", symbol: "O", prop: "無色氣體，助燃，供生物呼吸", group: "非金屬", conduct: "poor" }
-        ];
+<script>
+/* ───────── 元素題庫 ─────────
+   prop：性質描述（不直接寫「會導電」「是金屬」，讓第 2、3 關要靠性質判斷）
+   group：metal 金屬／nonmetal 非金屬／metalloid 類金屬
+   conduct：good 容易導電／semi 介於中間（半導體）／poor 不易導電
+   note：第 3 關要特別說明的地方 */
+const POOL = [
+    { name: "金", symbol: "Au", prop: "金黃色光澤，延展性非常好，可以打成極薄的金箔；在空氣中不會生鏽", group: "metal", conduct: "good" },
+    { name: "銀", symbol: "Ag", prop: "銀白色光澤，常做成首飾和餐具；碰到含硫的物質表面會變黑", group: "metal", conduct: "good" },
+    { name: "銅", symbol: "Cu", prop: "紅色光澤，延展性好，常拉成細線做電線", group: "metal", conduct: "good" },
+    { name: "鐵", symbol: "Fe", prop: "灰黑色，可以被磁鐵吸引；在潮濕的空氣中容易生鏽", group: "metal", conduct: "good" },
+    { name: "鋁", symbol: "Al", prop: "銀白色、質輕，表面會形成緻密的氧化膜保護內部；可做鋁箔、飲料罐", group: "metal", conduct: "good" },
+    { name: "汞", symbol: "Hg", prop: "常溫下是銀白色的液體，有毒；以前的水銀體溫計裡面就是它", group: "metal", conduct: "good" },
+    { name: "鎂", symbol: "Mg", prop: "銀白色，燃燒時發出強烈白光，可做煙火、照明彈", group: "metal", conduct: "good" },
+    { name: "鋅", symbol: "Zn", prop: "銀白色，鍍在鐵的表面可以防鏽；也是乾電池外殼的材料", group: "metal", conduct: "good" },
+    { name: "鈉", symbol: "Na", prop: "質地很軟，用刀就能切開；活性大，要保存在煤油中", group: "metal", conduct: "good" },
+    { name: "鉀", symbol: "K", prop: "質地軟，遇水會劇烈反應並燃燒，火焰呈紫色", group: "metal", conduct: "good" },
+    { name: "鋰", symbol: "Li", prop: "密度很小，甚至能浮在煤油上；是手機充電電池的重要材料", group: "metal", conduct: "good" },
+    { name: "鈣", symbol: "Ca", prop: "骨骼和牙齒的重要成分；大理石、石灰石裡都含有它", group: "metal", conduct: "good" },
+    { name: "氫", symbol: "H", prop: "密度最小的氣體，可以燃燒，燃燒後只產生水", group: "nonmetal", conduct: "poor" },
+    { name: "氦", symbol: "He", prop: "密度很小、不會燃燒的氣體，用來灌飛船和氣球", group: "nonmetal", conduct: "poor" },
+    { name: "氧", symbol: "O", prop: "無色無味的氣體，可以幫助燃燒，生物呼吸需要它", group: "nonmetal", conduct: "poor" },
+    { name: "氮", symbol: "N", prop: "空氣中含量最多的氣體（約 78%），性質穩定，常充填在零食包裝裡", group: "nonmetal", conduct: "poor" },
+    { name: "氯", symbol: "Cl", prop: "黃綠色、有刺激性臭味的有毒氣體，可用來消毒自來水", group: "nonmetal", conduct: "poor" },
+    { name: "碳", symbol: "C", prop: "常見的有石墨和鑽石兩種樣子；石墨質軟、黑色，是鉛筆筆芯的材料", group: "nonmetal", conduct: "good",
+      note: "以石墨判斷：石墨可以導電，是少數能導電的非金屬（鑽石則不導電）" },
+    { name: "硫", symbol: "S", prop: "黃色固體，質脆易碎；燃燒時產生有刺激性臭味的氣體", group: "nonmetal", conduct: "poor" },
+    { name: "溴", symbol: "Br", prop: "常溫下是紅棕色的液體，容易揮發，有毒", group: "nonmetal", conduct: "poor" },
+    { name: "碘", symbol: "I", prop: "紫黑色固體，加熱容易昇華成紫色氣體；碘酒可以消毒傷口", group: "nonmetal", conduct: "poor" },
+    { name: "磷", symbol: "P", prop: "紅磷用在火柴盒側面的摩擦面；白磷在空氣中會自己燃燒", group: "nonmetal", conduct: "poor" },
+    { name: "矽", symbol: "Si", prop: "灰色、有光澤但很脆；地殼中含量第二多，是電腦晶片的材料", group: "metalloid", conduct: "semi",
+      note: "矽是半導體，導電性介於導體和絕緣體之間" }
+];
 
-        let currentStage = 1;
+const STAGES = {
+    group: {
+        badge: "第 2 關", title: "金屬、類金屬、非金屬",
+        desc: "依性質把每個元素放進正確的籃子。提示：想想光澤、延展性、常溫下的狀態。",
+        key: "group",
+        bins: [
+            { v: "metal", label: "🔩 金屬", cls: "border-amber-300", head: "bg-amber-100 text-amber-800" },
+            { v: "metalloid", label: "🧱 類金屬（介於兩者之間）", cls: "border-violet-300", head: "bg-violet-100 text-violet-800" },
+            { v: "nonmetal", label: "💨 非金屬", cls: "border-sky-300", head: "bg-sky-100 text-sky-800" }
+        ]
+    },
+    conduct: {
+        badge: "第 3 關", title: "導電性",
+        desc: "哪些元素容易導電？金屬大多容易導電，但非金屬裡也有例外。",
+        key: "conduct",
+        bins: [
+            { v: "good", label: "⚡ 容易導電", cls: "border-yellow-300", head: "bg-yellow-100 text-yellow-800" },
+            { v: "semi", label: "🔌 介於中間（半導體）", cls: "border-violet-300", head: "bg-violet-100 text-violet-800" },
+            { v: "poor", label: "🚫 不易導電", cls: "border-slate-300", head: "bg-slate-100 text-slate-700" }
+        ]
+    }
+};
+const TYPE_NAME = { name: "元素名稱", symbol: "元素符號", prop: "性質描述" };
 
-        // --- 初始化與遊戲控制 ---
+const $ = id => document.getElementById(id);
+let round = [];           // 這回合的元素
+let mode = 'name';        // 開局先放好的卡片種類
+let stage = 1;            // 1 配對、2 金屬非金屬、3 導電性
+let roundSize = 12;
+let checks = { 1: 0, 2: 0, 3: 0 };
+let stageTimes = {};
+let t0 = 0, timerId = null;
 
-        function initGame() {
-            currentStage = 1;
-            updateUIForStage(1);
-            
-            document.getElementById('start-screen').classList.remove('hidden');
+/* ───────── 開局 ───────── */
+function setCount(n) {
+    roundSize = n;
+    try { localStorage.setItem('elementMatch.count', n); } catch (e) {}
+    document.querySelectorAll('.count-btn').forEach(b => {
+        const on = +b.dataset.count === n;
+        b.classList.toggle('bg-white', on); b.classList.toggle('text-slate-900', on); b.classList.toggle('font-bold', on);
+    });
+}
+document.querySelectorAll('.count-btn').forEach(b => b.onclick = () => setCount(+b.dataset.count));
+try { setCount(+localStorage.getItem('elementMatch.count') || 12); } catch (e) { setCount(12); }
 
-            document.getElementById('source-left').innerHTML = '';
-            document.getElementById('source-right').innerHTML = '';
-            document.getElementById('target-grid').innerHTML = '';
-            document.getElementById('temp-storage').innerHTML = '';
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-            // 生成卡片
-            elementsData.forEach(el => {
-                const cardName = createCardElement({ id: `name-${el.id}`, elId: el.id, type: 'name', content: el.name, group: el.group });
-                const cardSymbol = createCardElement({ id: `sym-${el.id}`, elId: el.id, type: 'symbol', content: el.symbol, group: el.group });
-                const cardProp = createCardElement({ id: `prop-${el.id}`, elId: el.id, type: 'prop', content: el.prop, group: el.group });
-                
-                document.getElementById('temp-storage').appendChild(cardName);
-                document.getElementById('temp-storage').appendChild(cardSymbol);
-                document.getElementById('temp-storage').appendChild(cardProp);
-            });
+// 抽題：金屬、非金屬各至少 3 個；矽有一半機會出現
+function drawRound(n) {
+    const metals = shuffle(POOL.filter(e => e.group === 'metal'));
+    const nonmetals = shuffle(POOL.filter(e => e.group === 'nonmetal'));
+    const pick = [...metals.slice(0, 3), ...nonmetals.slice(0, 3)];
+    if (Math.random() < 0.5) pick.push(POOL.find(e => e.group === 'metalloid'));
+    const rest = shuffle(POOL.filter(e => !pick.includes(e)));
+    while (pick.length < n) pick.push(rest.pop());
+    return shuffle(pick).map((e, i) => ({ ...e, id: i }));
+}
 
-            // 生成格子
-            const targetGrid = document.getElementById('target-grid');
-            for (let i = 1; i <= 12; i++) {
-                const box = document.createElement('div');
-                box.className = 'drop-zone bg-white rounded-xl border-2 border-dashed border-slate-300 p-2 md:p-3 relative transition-all';
-                box.dataset.zoneId = i;
-                box.innerHTML = `<div class="text-[10px] md:text-xs text-slate-300 font-bold absolute bottom-1 right-2 z-0">組合 ${i}</div>`;
-                
-                box.addEventListener('dragover', handleDragOver);
-                box.addEventListener('dragleave', handleDragLeave);
-                box.addEventListener('drop', handleDrop);
-                targetGrid.appendChild(box);
-            }
+function startGame(m) {
+    mode = m;
+    round = drawRound(roundSize);
+    stage = 1;
+    checks = { 1: 0, 2: 0, 3: 0 };
+    stageTimes = {};
+    $('start').classList.add('hidden');
+    buildStage1();
+    t0 = Date.now();
+    clearInterval(timerId);
+    timerId = setInterval(tick, 500);
+    tick();
+}
 
-            const srcLeft = document.getElementById('source-left');
-            const srcRight = document.getElementById('source-right');
-            srcLeft.addEventListener('dragover', handleDragOver);
-            srcLeft.addEventListener('drop', handleDropToSource);
-            srcRight.addEventListener('dragover', handleDragOver);
-            srcRight.addEventListener('drop', handleDropToSource);
-        }
+function tick() {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('timer').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+const fmtTime = ms => { const s = Math.round(ms / 1000); return `${Math.floor(s / 60)} 分 ${s % 60} 秒`; };
 
-        function startGame(type) {
-            document.getElementById('start-screen').classList.add('hidden');
-            autoFill(type);
-            organizeRemainingCards(type);
-        }
+function setHeader(badge, title, desc, btn) {
+    $('stage-badge').textContent = badge;
+    $('stage-title').textContent = title;
+    $('stage-desc').textContent = desc;
+    $('btn-check').textContent = btn;
+    $('checks').textContent = checks[stage];
+}
 
-        function updateUIForStage(stage) {
-            const title = document.getElementById('stage-title');
-            const desc = document.getElementById('stage-desc');
-            const stage1Div = document.getElementById('stage-1');
-            const stage2Div = document.getElementById('stage-2');
-            const btnCheck = document.getElementById('btn-check');
+/* ───────── 第 1 關：配對 ───────── */
+function makeCard(el, type) {
+    const d = document.createElement('div');
+    d.className = `card card-${type} bg-white shadow-sm rounded-md border p-1.5 md:p-2 text-center shrink-0 ` +
+        (type === 'prop' ? 'w-[9.5rem] md:w-48 min-h-[3.4rem]' : 'w-20 md:w-24 min-h-[3rem]');
+    d.dataset.id = el.id;
+    d.dataset.type = type;
+    if (type === 'name') d.innerHTML = `<div class="font-bold text-lg text-slate-800">${el.name}</div>`;
+    else if (type === 'symbol') d.innerHTML = `<div class="font-serif font-bold text-2xl text-green-700">${el.symbol}</div>`;
+    else d.innerHTML = `<div class="txt">${el.prop}</div>`;
+    makeDraggable(d, 'card');
+    return d;
+}
 
-            if (stage === 1) {
-                // title.innerText 保持不變
-                if(desc) desc.innerText = "第一階段：請將卡片拖曳到下方收集盒進行配對。";
-                stage1Div.classList.remove('hidden');
-                stage2Div.classList.add('hidden');
-                btnCheck.innerText = "✅ 檢查";
-                btnCheck.onclick = checkAnswers;
+function buildStage1() {
+    $('stage1').classList.remove('hidden'); $('stage1').classList.add('flex');
+    $('stageBins').classList.add('hidden'); $('stageBins').classList.remove('flex');
+    setHeader('第 1 關', '配對名稱、符號與性質', `每一格放好同一個元素的${['name', 'symbol', 'prop'].filter(t => t !== mode).map(t => TYPE_NAME[t]).join('和')}，再按「檢查」。`, '✅ 檢查');
+
+    const others = ['name', 'symbol', 'prop'].filter(t => t !== mode);
+    // 左欄放短的卡（名稱或符號），右欄放另一種；給性質時：左名稱、右符號
+    const [leftType, rightType] = others.includes('prop') ? [others.find(t => t !== 'prop'), 'prop'] : others;
+    $('src-left').dataset.type = leftType; $('src-right').dataset.type = rightType;
+    $('label-left').textContent = TYPE_NAME[leftType];
+    $('label-right').textContent = TYPE_NAME[rightType] + '（拖到下方格子裡）';
+    $('src-left').innerHTML = ''; $('src-right').innerHTML = ''; $('zones').innerHTML = '';
+
+    round.forEach((el, i) => {
+        const z = document.createElement('div');
+        z.className = 'zone bg-white rounded-xl border-2 border-dashed border-slate-300 p-2 relative';
+        z.dataset.drop = 'zone';
+        z.innerHTML = `<div class="tag text-[10px] text-slate-300 font-bold absolute bottom-1 right-2 pointer-events-none">組合 ${i + 1}</div>`;
+        $('zones').appendChild(z);
+    });
+    // 先放好的卡隨機分到各格
+    const order = shuffle(round.map((_, i) => i));
+    round.forEach((el, k) => placeInZone(makeCard(el, mode), $('zones').children[order[k]], true));
+    shuffle(round.slice()).forEach(el => $('src-left').appendChild(makeCard(el, leftType)));
+    shuffle(round.slice()).forEach(el => $('src-right').appendChild(makeCard(el, rightType)));
+}
+
+function placeInZone(card, zone, fixed) {
+    if (zone.dataset.locked) { toast('這一格已經配對正確，鎖住了'); return false; }
+    const same = [...zone.querySelectorAll('.card')].find(c => c.dataset.type === card.dataset.type && c !== card);
+    if (same) {
+        if (same.dataset.fixed) { toast('開局放好的卡不能換掉，請換一格'); return false; }
+        returnToSource(same);   // 同一種卡已經在這格：把舊的退回上方
+    }
+    card.classList.remove('w-20', 'md:w-24', 'w-[9.5rem]', 'md:w-48');
+    card.classList.add('pos-' + card.dataset.type);
+    if (fixed) { card.dataset.fixed = '1'; card.classList.add('locked'); }
+    zone.appendChild(card);
+    clearZoneMark(zone);
+    return true;
+}
+
+function returnToSource(card) {
+    card.classList.remove('pos-name', 'pos-symbol', 'pos-prop');
+    if (card.dataset.type === 'prop') card.classList.add('w-[9.5rem]', 'md:w-48'); else card.classList.add('w-20', 'md:w-24');
+    const src = $('src-left').dataset.type === card.dataset.type ? $('src-left') : $('src-right');
+    const z = card.closest('.zone');
+    src.appendChild(card);
+    if (z) clearZoneMark(z);
+}
+
+function clearZoneMark(z) {
+    if (z.dataset.locked) return;
+    z.classList.remove('border-red-400', 'bg-red-50', 'border-yellow-400', 'bg-yellow-50');
+    z.classList.add('border-slate-300', 'bg-white');
+}
+
+function checkStage1() {
+    checks[1]++; $('checks').textContent = checks[1];
+    let ok = 0, wrong = 0, partial = 0;
+    [...$('zones').children].forEach(z => {
+        if (z.dataset.locked) { ok++; return; }
+        const cards = [...z.querySelectorAll('.card')];
+        const ids = new Set(cards.map(c => c.dataset.id));
+        z.classList.remove('border-slate-300', 'bg-white', 'border-red-400', 'bg-red-50', 'border-yellow-400', 'bg-yellow-50');
+        if (cards.length === 3 && ids.size === 1) {
+            ok++;
+            z.dataset.locked = '1';
+            z.classList.remove('border-dashed');
+            z.classList.add('border-green-500', 'bg-green-50');
+            cards.forEach(c => c.classList.add('locked'));
+            z.querySelector('.tag').textContent = '✅ 正確';
+            z.querySelector('.tag').className = 'tag text-xs text-green-600 font-bold absolute bottom-1 right-2 pointer-events-none';
+        } else if (ids.size > 1) { wrong++; z.classList.add('border-red-400', 'bg-red-50'); }
+        else { partial++; z.classList.add('border-yellow-400', 'bg-yellow-50'); }
+    });
+    if (ok === round.length) {
+        stageTimes[1] = Date.now() - t0;
+        showModal('🎉', '第 1 關完成！', `${round.length} 組全部配對正確（檢查 ${checks[1]} 次）。\n接下來第 2 關：把這些元素分成金屬、類金屬、非金屬。`, () => startBins('group'));
+    } else {
+        toast(`正確 ${ok} 組（已鎖住）` + (wrong ? `，${wrong} 組配錯（紅色）` : '') + (partial ? `，${partial} 組還沒放滿（黃色）` : ''));
+    }
+}
+
+/* ───────── 第 2、3 關：分類 ───────── */
+let binStage = null;
+function makeBlock(el, stageKey) {
+    const b = document.createElement('div');
+    b.className = 'block bg-white border-2 border-slate-300 shadow rounded-lg p-2 shrink-0 w-40 md:w-48 flex flex-col gap-1';
+    b.dataset.id = el.id;
+    b.innerHTML = `<div class="flex items-baseline gap-2"><span class="font-serif font-bold text-2xl text-green-700">${el.symbol}</span><span class="font-bold text-lg">${el.name}</span></div>
+        <div class="text-[12px] leading-snug text-slate-600">${el.prop}</div>` +
+        (stageKey === 'conduct' && el.name === '碳' ? '<div class="text-[11px] font-bold text-amber-700">（以石墨來判斷）</div>' : '');
+    makeDraggable(b, 'block');
+    return b;
+}
+
+function startBins(key) {
+    closeModal();
+    stage = key === 'group' ? 2 : 3;
+    binStage = STAGES[key];
+    $('stage1').classList.add('hidden'); $('stage1').classList.remove('flex');
+    $('stageBins').classList.remove('hidden'); $('stageBins').classList.add('flex');
+    setHeader(binStage.badge, binStage.title, binStage.desc, stage === 3 ? '🏆 完成' : '✅ 檢查');
+    $('bins').innerHTML = '';
+    binStage.bins.forEach(bn => {
+        const d = document.createElement('div');
+        d.className = `bin bg-white border-4 border-dashed ${bn.cls} rounded-2xl flex flex-col overflow-hidden min-h-[8rem]`;
+        d.dataset.drop = 'bin';
+        d.dataset.v = bn.v;
+        d.innerHTML = `<div class="py-2 text-center font-bold text-sm md:text-base ${bn.head} pointer-events-none">${bn.label}</div>
+            <div class="content scroll flex-1 overflow-y-auto p-2 flex flex-row md:flex-col flex-wrap md:flex-nowrap gap-2 content-start items-start"></div>`;
+        $('bins').appendChild(d);
+    });
+    $('strip').innerHTML = '';
+    shuffle(round.slice()).forEach(el => $('strip').appendChild(makeBlock(el, key)));
+}
+
+function placeInBin(block, bin) {
+    if (block.dataset.locked) return false;
+    block.classList.remove('border-red-500');
+    block.classList.add('border-slate-300');
+    bin.querySelector('.content').appendChild(block);
+    return true;
+}
+
+function checkBins() {
+    const left = $('strip').querySelectorAll('.block').length;
+    if (left) { toast(`還有 ${left} 個元素沒放進籃子`); return; }
+    checks[stage]++; $('checks').textContent = checks[stage];
+    let wrong = 0;
+    [...$('bins').children].forEach(bin => {
+        bin.querySelectorAll('.block').forEach(b => {
+            if (b.dataset.locked) return;
+            const el = round[+b.dataset.id];
+            if (el[binStage.key] === bin.dataset.v) {
+                b.dataset.locked = '1';
+                b.classList.add('locked');
+                b.classList.remove('border-slate-300', 'border-red-500');
+                b.classList.add('border-green-500', 'bg-green-50');
+                if (stage === 3 && el.note) b.insertAdjacentHTML('beforeend', `<div class="text-[11px] text-green-700">💡 ${el.note}</div>`);
             } else {
-                if(desc) desc.innerText = "第二階段：拖曳整組卡片，將它們依「導電性」分類。";
-                stage1Div.classList.add('hidden');
-                stage2Div.classList.remove('hidden');
-                stage2Div.classList.add('flex');
-                btnCheck.innerText = "🏆 完成";
-                btnCheck.onclick = checkClassification;
-                
-                ['bin-conductor', 'bin-insulator'].forEach(id => {
-                    const bin = document.getElementById(id);
-                    bin.addEventListener('dragover', handleDragOver);
-                    bin.addEventListener('dragleave', handleDragLeave);
-                    bin.addEventListener('drop', handleBlockDrop);
-                });
+                wrong++;
+                b.classList.remove('border-slate-300');
+                b.classList.add('border-red-500');
             }
+        });
+    });
+    if (wrong) { toast(`有 ${wrong} 個放錯籃子（紅框），再想想它們的性質；放對的已經鎖住`); return; }
+    stageTimes[stage] = Date.now() - t0;
+    if (stage === 2) {
+        showModal('👏', '第 2 關完成！', `全部分對了（檢查 ${checks[2]} 次）。\n最後一關：哪些元素容易導電？`, () => startBins('conduct'));
+    } else finish();
+}
+
+function finish() {
+    clearInterval(timerId);
+    const total = stageTimes[3];
+    const t1 = stageTimes[1], t2 = stageTimes[2] - stageTimes[1], t3 = stageTimes[3] - stageTimes[2];
+    const totalChecks = checks[1] + checks[2] + checks[3];
+    const stars = totalChecks <= 3 ? '⭐⭐⭐' : totalChecks <= 6 ? '⭐⭐' : '⭐';
+    showModal('🏆', `挑戰成功！ ${stars}`,
+        `總時間：${fmtTime(total)}\n` +
+        `第 1 關 配對：${fmtTime(t1)}，檢查 ${checks[1]} 次\n` +
+        `第 2 關 金屬／非金屬：${fmtTime(t2)}，檢查 ${checks[2]} 次\n` +
+        `第 3 關 導電性：${fmtTime(t3)}，檢查 ${checks[3]} 次\n\n` +
+        `每一關都一次就檢查成功，就能拿到三顆星！`,
+        () => { closeModal(); $('start').classList.remove('hidden'); }, '再玩一次');
+}
+
+function check() { if (stage === 1) checkStage1(); else checkBins(); }
+
+function askRestart() {
+    showModal('🔄', '要重新開始嗎？', '目前的進度不會保留，會回到開始畫面重新抽題。', () => {
+        closeModal(); clearInterval(timerId); $('start').classList.remove('hidden');
+    }, '重新開始', true);
+}
+
+/* ───────── 拖曳與點選（滑鼠、觸控通用） ───────── */
+let drag = null, picked = null;
+
+function makeDraggable(el, kind) {
+    el.dataset.kind = kind;
+    el.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (el.classList.contains('locked')) { if (picked) tapPlace(el); return; }
+        e.preventDefault();
+        drag = { el, kind, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, id: e.pointerId };
+    });
+}
+
+window.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.moved) {
+        if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+        drag.moved = true;
+        unpick();
+        const r = drag.el.getBoundingClientRect();
+        const g = drag.el.cloneNode(true);
+        g.id = 'ghost';
+        g.style.width = r.width + 'px';
+        g.style.height = r.height + 'px';
+        g.classList.remove('lifted', 'picked');
+        document.body.appendChild(g);
+        drag.ghost = g; drag.dx = e.clientX - r.left; drag.dy = e.clientY - r.top;
+        drag.el.classList.add('lifted');
+    }
+    drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px)`;
+    markHover(dropTargetAt(e.clientX, e.clientY, drag.kind));
+    autoScroll(e.clientY);
+});
+
+window.addEventListener('pointerup', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    markHover(null);
+    if (!d.moved) { tapPlace(d.el); return; }   // 沒有移動：當成點一下
+    d.ghost.remove();
+    d.el.classList.remove('lifted');
+    const t = dropTargetAt(e.clientX, e.clientY, d.kind);
+    if (t) dropInto(d.el, t);
+});
+window.addEventListener('pointercancel', () => {
+    if (!drag) return;
+    if (drag.ghost) drag.ghost.remove();
+    drag.el.classList.remove('lifted');
+    drag = null; markHover(null);
+});
+
+// 找手指／游標下方可以放的地方
+function dropTargetAt(x, y, kind) {
+    const hit = document.elementFromPoint(x, y);
+    const t = hit && hit.closest('[data-drop]');
+    if (!t) return null;
+    const v = t.dataset.drop;
+    if (kind === 'card' && (v === 'zone' || v === 'source')) return t;
+    if (kind === 'block' && (v === 'bin' || v === 'strip')) return t;
+    return null;
+}
+
+function dropInto(el, t) {
+    const v = t.dataset.drop;
+    if (v === 'zone') placeInZone(el, t);
+    else if (v === 'source') returnToSource(el);
+    else if (v === 'bin') placeInBin(el, t);
+    else if (v === 'strip') { if (!el.dataset.locked) { el.classList.remove('border-red-500'); el.classList.add('border-slate-300'); $('strip').appendChild(el); } }
+}
+
+// 點選：先點卡片（變成黃框），再點要放的格子／籃子
+//   已經選了一張，再點「格子或籃子裡的卡片」＝放進那一格；點上方卡片區的卡片＝改選那一張
+const accepts = (t, kind) => kind === 'card' ? ['zone', 'source'].includes(t.dataset.drop) : ['bin', 'strip'].includes(t.dataset.drop);
+function tapPlace(el) {
+    if (picked && picked !== el) {
+        const t = el.closest('[data-drop]');
+        if (t && ['zone', 'bin'].includes(t.dataset.drop) && accepts(t, picked.dataset.kind) && t !== picked.closest('[data-drop]')) {
+            const p = picked; unpick(); dropInto(p, t); return;
         }
+    }
+    if (el.classList.contains('locked')) return;
+    if (picked === el) { unpick(); return; }
+    unpick();
+    picked = el;
+    el.classList.add('picked');
+}
+function unpick() { if (picked) picked.classList.remove('picked'); picked = null; }
 
-        // --- DOM 生成 (響應式 Class) ---
+// 點空白的格子、籃子、卡片區：把選取的卡放進去
+document.addEventListener('click', e => {
+    if (!picked) return;
+    if (e.target.closest('.card, .block')) return;
+    const t = e.target.closest('[data-drop]');
+    if (!t) return;
+    const v = t.dataset.drop, k = picked.dataset.kind;
+    if ((k === 'card' && (v === 'zone' || v === 'source')) || (k === 'block' && (v === 'bin' || v === 'strip'))) {
+        const p = picked; unpick(); dropInto(p, t);
+    }
+});
 
-        function createCardElement(card) {
-            const div = document.createElement('div');
-            div.id = card.id;
-            div.draggable = true;
-            div.dataset.elId = card.elId;
-            div.dataset.type = card.type;
-            
-            // 響應式基礎樣式
-            // w-20 (Mobile) -> md:w-24 -> lg:w-28
-            let baseClass = "draggable-card bg-white shadow-sm rounded-md p-1 md:p-2 w-20 md:w-24 lg:w-28 text-center border cursor-grab text-xs md:text-sm relative select-none shrink-0 z-10 min-h-[3rem]";
-            let contentHtml = '';
-            
-            if (card.type === 'name') {
-                div.className = `${baseClass} card-name border-blue-200 hover:border-blue-400`;
-                contentHtml = `<div class="font-bold text-base md:text-lg text-slate-800">${card.content}</div>`;
-            } else if (card.type === 'symbol') {
-                div.className = `${baseClass} card-symbol border-green-200 hover:border-green-400`;
-                contentHtml = `<div class="font-serif font-bold text-xl md:text-2xl text-green-700">${card.content}</div>`;
-            } else {
-                // 性質卡
-                div.className = `${baseClass} card-prop border-rose-200 hover:border-rose-400 text-left`;
-                contentHtml = `<div class="text-[10px] md:text-xs text-slate-600 leading-tight line-clamp-3">${card.content}</div>`;
-            }
+let hoverEl = null;
+function markHover(t) {
+    if (hoverEl === t) return;
+    if (hoverEl) hoverEl.classList.remove('hover');
+    hoverEl = t;
+    if (t) t.classList.add('hover');
+}
 
-            div.innerHTML = contentHtml;
-            div.addEventListener('dragstart', handleDragStart);
-            div.addEventListener('dragend', handleDragEnd);
-            return div;
-        }
+// 拖到可捲動區域的上下緣時自動捲動
+function autoScroll(y) {
+    const box = stage === 1 ? $('zones-wrap') : null;
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    if (y > r.bottom - 40 && y < r.bottom + 30) box.scrollTop += 14;
+    else if (y < r.top + 40 && y > r.top - 10) box.scrollTop -= 14;
+}
 
-        // --- 樣式控制輔助函式 (響應式 Class 恢復) ---
+/* ───────── 對話框與提示 ───────── */
+function showModal(icon, title, msg, onOk, okText = '確定', withCancel = false) {
+    $('m-icon').textContent = icon;
+    $('m-title').textContent = title;
+    $('m-msg').textContent = msg;
+    $('m-ok').textContent = okText;
+    $('m-ok').onclick = onOk;
+    $('m-cancel').classList.toggle('hidden', !withCancel);
+    $('m-cancel').onclick = closeModal;
+    $('modal').classList.remove('hidden');
+}
+function closeModal() { $('modal').classList.add('hidden'); }
 
-        function setCardStyleForZone(card) {
-            // 移除固定寬度，讓 Grid 控制
-            card.classList.remove('w-20', 'md:w-24', 'lg:w-28');
-            
-            if (card.dataset.type === 'symbol') card.classList.add('pos-symbol');
-            if (card.dataset.type === 'name') card.classList.add('pos-name');
-            if (card.dataset.type === 'prop') card.classList.add('pos-prop');
-        }
-
-        function resetCardStyleForSource(card) {
-            // 恢復響應式固定寬度
-            card.classList.add('w-20', 'md:w-24', 'lg:w-28');
-            card.classList.remove('pos-symbol', 'pos-name', 'pos-prop');
-        }
-
-        // --- 邏輯：自動填入與分類 ---
-
-        function autoFill(type) {
-            const zones = document.querySelectorAll('.drop-zone');
-            
-            let zoneIndices = Array.from({length: 12}, (_, i) => i);
-            zoneIndices.sort(() => Math.random() - 0.5);
-            
-            const elementToZoneMap = {};
-            elementsData.forEach((el, index) => {
-                elementToZoneMap[el.id] = zones[zoneIndices[index]];
-            });
-
-            const targetType = type;
-            const allCards = Array.from(document.querySelectorAll('#temp-storage .draggable-card'));
-            
-            allCards.forEach(card => {
-                if (card.dataset.type === targetType) {
-                    const elId = parseInt(card.dataset.elId);
-                    const targetZone = elementToZoneMap[elId];
-                    if (targetZone) {
-                        targetZone.appendChild(card);
-                        setCardStyleForZone(card);
-                    }
-                }
-            });
-        }
-
-        function organizeRemainingCards(filledType) {
-            const leftContainer = document.getElementById('source-left');
-            const rightContainer = document.getElementById('source-right');
-            const labelLeft = document.getElementById('label-left');
-
-            const remainingCards = Array.from(document.querySelectorAll('#temp-storage .draggable-card'));
-            remainingCards.sort(() => Math.random() - 0.5);
-
-            const leftType = filledType === 'name' ? 'symbol' : 'name';
-            labelLeft.innerText = filledType === 'name' ? "元素符號" : "元素名稱";
-
-            remainingCards.forEach(card => {
-                resetCardStyleForSource(card);
-                if (card.dataset.type === 'prop') {
-                    rightContainer.appendChild(card);
-                } else if (card.dataset.type === leftType) {
-                    leftContainer.appendChild(card);
-                }
-            });
-        }
-
-        // --- 拖曳事件處理 (第一階段) ---
-
-        let draggedItem = null;
-
-        function handleDragStart(e) {
-            if (currentStage !== 1) return;
-            draggedItem = this;
-            this.classList.add('dragging');
-            e.dataTransfer.setData('text/plain', this.id);
-            e.dataTransfer.effectAllowed = 'move';
-        }
-
-        function handleDragEnd(e) {
-            this.classList.remove('dragging');
-            draggedItem = null;
-            document.querySelectorAll('.drop-zone').forEach(zone => zone.classList.remove('drag-over'));
-        }
-
-        function handleDragOver(e) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            if (this.classList.contains('drop-zone') || this.classList.contains('class-bin')) {
-                this.classList.add('drag-over');
-            }
-        }
-
-        function handleDragLeave(e) {
-            if (this.classList.contains('drop-zone') || this.classList.contains('class-bin')) {
-                this.classList.remove('drag-over');
-            }
-        }
-
-        function handleDrop(e) {
-            e.preventDefault();
-            this.classList.remove('drag-over');
-            if (currentStage !== 1) return;
-
-            const cardId = e.dataTransfer.getData('text/plain');
-            const card = document.getElementById(cardId);
-            
-            if (card && this.classList.contains('drop-zone')) {
-                const type = card.dataset.type;
-                const existingCard = this.querySelector(`.draggable-card[data-type="${type}"]`);
-                
-                if (existingCard && existingCard.id !== card.id) {
-                    returnCardToSource(existingCard);
-                }
-                this.appendChild(card);
-                setCardStyleForZone(card); 
-            }
-        }
-
-        function handleDropToSource(e) {
-            e.preventDefault();
-            if (currentStage !== 1) return;
-
-            const cardId = e.dataTransfer.getData('text/plain');
-            const card = document.getElementById(cardId);
-            if (card) {
-                returnCardToSource(card);
-            }
-        }
-
-        function returnCardToSource(card) {
-            const leftContainer = document.getElementById('source-left');
-            const rightContainer = document.getElementById('source-right');
-            resetCardStyleForSource(card);
-
-            if (card.dataset.type === 'prop') {
-                rightContainer.appendChild(card);
-            } else {
-                leftContainer.appendChild(card);
-            }
-        }
-
-        // --- 檢查答案 (第一階段) ---
-
-        function checkAnswers() {
-            const zones = document.querySelectorAll('.drop-zone');
-            let correctCount = 0;
-            let errorCount = 0;
-
-            zones.forEach(zone => {
-                const cardsInZone = Array.from(zone.querySelectorAll('.draggable-card'));
-                if (cardsInZone.length === 0) return;
-
-                const ids = cardsInZone.map(c => c.dataset.elId);
-                const types = cardsInZone.map(c => c.dataset.type);
-                
-                const hasName = types.includes('name');
-                const hasSymbol = types.includes('symbol');
-                const hasProp = types.includes('prop');
-                const isCompleteSet = hasName && hasSymbol && hasProp && cardsInZone.length === 3;
-                const allSameId = ids.every(id => id === ids[0]);
-
-                zone.className = 'drop-zone bg-white rounded-xl border-2 border-dashed border-slate-300 p-2 md:p-3 relative transition-all';
-                zone.querySelector('.status-icon')?.remove();
-
-                if (isCompleteSet && allSameId) {
-                    zone.classList.remove('border-slate-300', 'bg-white');
-                    zone.classList.add('border-green-500', 'bg-green-50');
-                    zone.innerHTML += '<div class="status-icon absolute bottom-1 right-1 text-green-500 text-lg md:text-xl z-20">✅</div>';
-                    correctCount++;
-                } else if (cardsInZone.length > 0 && (!allSameId)) {
-                    zone.classList.remove('border-slate-300', 'bg-white');
-                    zone.classList.add('border-red-400', 'bg-red-50');
-                    errorCount++;
-                } else {
-                    zone.classList.remove('border-slate-300', 'bg-white');
-                    zone.classList.add('border-yellow-400', 'bg-yellow-50');
-                }
-            });
-
-            if (correctCount === 12) {
-                showModal('🎉 第一階段完成！', '太棒了！所有配對都正確。\n接下來進入第二階段：分類挑戰！', 'success', startStage2);
-            } else {
-                let msg = `目前有 ${correctCount} 組正確。`;
-                if (errorCount > 0) msg += `\n發現 ${errorCount} 組配對錯誤 (紅色)。`;
-                else msg += `\n還有格子沒填滿或缺漏 (黃色)。`;
-                alert(msg);
-            }
-        }
-
-        // --- 第二階段：分類挑戰 ---
-
-        function startStage2() {
-            closeModal();
-            currentStage = 2;
-            updateUIForStage(2);
-            prepareClassificationItems();
-        }
-
-        function prepareClassificationItems() {
-            const zones = document.querySelectorAll('.drop-zone');
-            const classSource = document.getElementById('classification-source');
-            classSource.innerHTML = '';
-
-            zones.forEach(zone => {
-                const cardsInZone = Array.from(zone.querySelectorAll('.draggable-card'));
-                if (cardsInZone.length === 0) return;
-                
-                const elId = cardsInZone[0].dataset.elId;
-                const elementInfo = elementsData.find(e => e.id == elId);
-
-                const block = document.createElement('div');
-                // 響應式 Block 寬度
-                block.className = 'element-block bg-white border border-slate-300 shadow-md rounded-lg p-2 shrink-0 flex flex-col gap-1 select-none hover:shadow-lg hover:border-indigo-400';
-                block.draggable = true;
-                block.id = `block-${elId}`;
-                block.dataset.elId = elId;
-                block.dataset.conduct = elementInfo.conduct;
-
-                cardsInZone.forEach(c => {
-                    const clone = c.cloneNode(true);
-                    clone.classList.remove('pos-symbol', 'pos-name', 'pos-prop');
-                    // Block 內部不使用 Grid，所以重置寬度為 100%
-                    clone.classList.remove('w-20', 'md:w-24', 'lg:w-28'); 
-                    clone.classList.add('w-full', 'text-xs'); 
-                    clone.style.height = 'auto'; 
-                    block.appendChild(clone);
-                });
-
-                block.addEventListener('dragstart', handleBlockDragStart);
-                block.addEventListener('dragend', handleDragEnd);
-
-                classSource.appendChild(block);
-            });
-        }
-
-        function handleBlockDragStart(e) {
-            if (currentStage !== 2) return;
-            draggedItem = this;
-            this.classList.add('opacity-50');
-            e.dataTransfer.setData('text/plain', this.id);
-            e.dataTransfer.effectAllowed = 'move';
-        }
-
-        function handleBlockDrop(e) {
-            e.preventDefault();
-            this.classList.remove('drag-over');
-            const blockId = e.dataTransfer.getData('text/plain');
-            const block = document.getElementById(blockId);
-            
-            if (block && block.classList.contains('element-block')) {
-                const contentArea = this.querySelector('.content-area');
-                if(contentArea) {
-                    contentArea.appendChild(block);
-                    // 在籃子裡寬度 100%
-                    block.classList.add('w-full');
-                    block.classList.remove('max-w-[12rem]', 'lg:max-w-[14rem]'); // 移除最大寬度限制，讓它自適應籃子
-                }
-            }
-        }
-
-        function checkClassification() {
-            const bins = ['bin-conductor', 'bin-insulator'];
-            let allCorrect = true;
-            let totalBlocks = 0;
-
-            bins.forEach(binId => {
-                const bin = document.getElementById(binId);
-                const requiredType = bin.dataset.accept;
-                const blocks = bin.querySelectorAll('.element-block');
-                
-                blocks.forEach(block => {
-                    totalBlocks++;
-                    if (block.dataset.conduct !== requiredType) {
-                        allCorrect = false;
-                        block.classList.add('border-4', 'border-red-500');
-                    } else {
-                        block.classList.remove('border-red-500', 'border-slate-300');
-                        block.classList.add('border-green-500');
-                    }
-                });
-            });
-
-            if (totalBlocks < 12) {
-                alert("還有元素沒分類喔！請將下方所有元素拖入籃子。");
-                return;
-            }
-
-            if (allCorrect) {
-                showModal('🏆 挑戰成功！', '恭喜你！不僅完成了配對，還精通了元素的導電性質分類！', 'success', resetGame);
-            } else {
-                showModal('⚠️ 還有錯誤', '有些元素放錯籃子了 (紅色邊框)，請再思考一下它們的性質。', 'error', closeModal);
-            }
-        }
-
-        // --- 通用工具 ---
-
-        function resetGame() {
-            if(confirm('確定要重新開始遊戲嗎？')) {
-                closeModal();
-                initGame();
-            }
-        }
-
-        function showModal(title, message, type, callback) {
-            const modal = document.getElementById('modal');
-            document.getElementById('modal-title').innerText = title;
-            document.getElementById('modal-message').innerText = message;
-            
-            const btn = document.getElementById('modal-btn');
-            btn.onclick = callback;
-            
-            modal.classList.remove('hidden');
-        }
-
-        function closeModal() {
-            document.getElementById('modal').classList.add('hidden');
-        }
-
-        window.onload = initGame;
-
-    </script>
+let toastTimer = null;
+function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('opacity-0', 'translate-y-4');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('opacity-0', 'translate-y-4'), 2800);
+}
+</script>
 </body>
 </html>
