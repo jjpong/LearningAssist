@@ -320,10 +320,14 @@ function cacheSet(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
 }
 
+// PROGRAMS 的檔名清單（快取用來判斷首頁有沒有改過）
+function programsSig() { return PROGRAMS.flatMap(p => p.files).sort().join('|'); }
+
 // 取得 repo 根目錄所有 .html 檔名：先問 GitHub API（最即時），失敗再問 jsDelivr（不限次數）
 async function listRepoHtml() {
   const c = cacheGet(LIST_CACHE_KEY);
-  if (c && Date.now() - c.t < LIST_CACHE_MS && Array.isArray(c.files)) return c.files;
+  // PROGRAMS 清單改過（例如新增卡片）就重新查詢一次，以免新卡片因為舊快取被藏起來
+  if (c && Date.now() - c.t < LIST_CACHE_MS && Array.isArray(c.files) && c.sig === programsSig()) return c.files;
 
   let files = null;
   try {
@@ -351,7 +355,7 @@ async function listRepoHtml() {
 
   if (!files) return null;
   files = files.filter(n => /\.html?$/i.test(n));
-  cacheSet(LIST_CACHE_KEY, { t: Date.now(), files });
+  cacheSet(LIST_CACHE_KEY, { t: Date.now(), files, sig: programsSig() });
   return files;
 }
 
