@@ -145,6 +145,7 @@
   title : 顯示名稱
   desc  : 一句話說明
   files : 檔名陣列；第一個是主要連結，其餘會顯示成「其他版本」小標籤
+  url   : （不在這個 repo 的程式才需要）完整網址，例如 Google Apps Script 網頁；此時 files 寫 [] 即可
 */
 // 放在 GitHub Pages 上時會自動判斷「哪個帳號/儲存庫/資料夾」，下面兩行只是判斷不出來時的預設值
 const DEFAULT_REPO = "jjpong/LearningAssist";
@@ -186,7 +187,8 @@ const PROGRAMS = [
   { cat: "教師工具", title: "冰塊在室溫融化", desc: "冰塊升溫、融化過程的溫度—時間數據圖。", files: ["冰塊升溫.html"] },
   { cat: "教師工具", title: "熱交換溫度變化圖", desc: "絕熱條件下高溫與低溫物體接觸後的溫度變化。", files: ["二物體絕熱熱交換.html"] },
   { cat: "教師工具", title: "歐姆定律統計圖", desc: "產生電壓與電流關係圖，可下載圖表。", files: ["歐姆定律互動式統計圖.html"] },
-  { cat: "教師工具", title: "酸鹼滴定 pH 數據產生器", desc: "選擇滴定類型與濃度，產生 pH 變化的滴定曲線。", files: ["酸鹼中和pH數據產生器.html"] }
+  { cat: "教師工具", title: "酸鹼滴定 pH 數據產生器", desc: "選擇滴定類型與濃度，產生 pH 變化的滴定曲線。", files: ["酸鹼中和pH數據產生器.html"] },
+  { cat: "教師工具", title: "科學申論題練習工具", desc: "學生在網頁上作答科學申論題，AI 依等第（S～F）評分並給回饋，作答紀錄自動存進後台試算表。", url: "https://script.google.com/macros/s/AKfycbyT4Io53-B5ADHH4qyh58whq-zX9vxugZZ5k2MuFPLWnISCv4K-B3CilR1xb31OonPT/exec", files: [] }
 ];
 
 /* ───────── 以下為顯示邏輯，一般不需修改 ───────── */
@@ -241,8 +243,9 @@ function render() {
 
       const a = document.createElement("a");
       a.className = "title";
-      a.href = href(p.files[0]);
+      a.href = p.url || href(p.files[0]);
       a.textContent = p.title;
+      if (p.url) { a.target = "_blank"; a.rel = "noopener"; }   // 外部網站另開分頁
       if (p.auto) {
         const b = document.createElement("span");
         b.className = "badge";
@@ -255,6 +258,13 @@ function render() {
       d.className = "desc";
       d.textContent = p.desc;
       card.appendChild(d);
+
+      if (p.url) {
+        const fn = document.createElement("p");
+        fn.className = "file";
+        fn.textContent = "外部連結（" + new URL(p.url).hostname + "）";
+        card.appendChild(fn);
+      }
 
       if (p.auto) {
         const fn = document.createElement("p");
@@ -384,6 +394,7 @@ async function detectNewPrograms() {
   // 手動清單裡、但這個資料夾沒有的檔案就不顯示（把 index 複製到別的資料夾也不會出現壞連結）
   EXISTING = new Set(files);
   for (let i = PROGRAMS.length - 1; i >= 0; i--) {
+    if (PROGRAMS[i].url) continue;   // 外部連結不在 repo 裡，不用檢查
     PROGRAMS[i].files = PROGRAMS[i].files.filter(f => EXISTING.has(f));
     if (!PROGRAMS[i].files.length) PROGRAMS.splice(i, 1);
   }
