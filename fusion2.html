@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恆星核融合 2048 (Fusion 2048) v2</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☀️</text></svg>">
+<style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-3{bottom:.75rem}.right-3{right:.75rem}.top-3{top:.75rem}.z-40{z-index:40}.z-50{z-index:50}.z-\[60\]{z-index:60}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mt-1{margin-top:.25rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1/1}.h-2\.5{height:.625rem}.h-48{height:12rem}.h-full{height:100%}.max-h-72{max-height:18rem}.max-h-\[90vh\]{max-height:90vh}.max-h-\[92vh\]{max-height:92vh}.max-h-\[94vh\]{max-height:94vh}.min-h-screen{min-height:100vh}.w-2\.5{width:.625rem}.w-48{width:12rem}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[64px\]{min-width:64px}.min-w-\[96px\]{min-width:96px}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.max-w-xs{max-width:20rem}.flex-1{flex:1 1 0%}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.list-inside{list-style-position:inside}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-2{gap:.5rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.gap-y-1{row-gap:.25rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.overflow-y-auto{overflow-y:auto}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:.25rem}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-sm{border-radius:.125rem}.border{border-width:1px}.border-2{border-width:2px}.border-amber-300{--tw-border-opacity:1;border-color:rgb(252 211 77/var(--tw-border-opacity,1))}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235/var(--tw-border-opacity,1))}.border-orange-300{--tw-border-opacity:1;border-color:rgb(253 186 116/var(--tw-border-opacity,1))}.border-purple-300{--tw-border-opacity:1;border-color:rgb(216 180 254/var(--tw-border-opacity,1))}.border-sky-300{--tw-border-opacity:1;border-color:rgb(125 211 252/var(--tw-border-opacity,1))}.border-yellow-300{--tw-border-opacity:1;border-color:rgb(253 224 71/var(--tw-border-opacity,1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199/var(--tw-bg-opacity,1))}.bg-amber-300{--tw-bg-opacity:1;background-color:rgb(252 211 77/var(--tw-bg-opacity,1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0/var(--tw-bg-opacity,1))}.bg-blue-400{--tw-bg-opacity:1;background-color:rgb(96 165 250/var(--tw-bg-opacity,1))}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235/var(--tw-bg-opacity,1))}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238/var(--tw-bg-opacity,1))}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153/var(--tw-bg-opacity,1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246/var(--tw-bg-opacity,1))}.bg-gray-200{--tw-bg-opacity:1;background-color:rgb(229 231 235/var(--tw-bg-opacity,1))}.bg-gray-300{--tw-bg-opacity:1;background-color:rgb(209 213 219/var(--tw-bg-opacity,1))}.bg-gray-400{--tw-bg-opacity:1;background-color:rgb(156 163 175/var(--tw-bg-opacity,1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251/var(--tw-bg-opacity,1))}.bg-gray-500{--tw-bg-opacity:1;background-color:rgb(107 114 128/var(--tw-bg-opacity,1))}.bg-gray-600{--tw-bg-opacity:1;background-color:rgb(75 85 99/var(--tw-bg-opacity,1))}.bg-gray-700{--tw-bg-opacity:1;background-color:rgb(55 65 81/var(--tw-bg-opacity,1))}.bg-green-300{--tw-bg-opacity:1;background-color:rgb(134 239 172/var(--tw-bg-opacity,1))}.bg-green-400{--tw-bg-opacity:1;background-color:rgb(74 222 128/var(--tw-bg-opacity,1))}.bg-green-500{--tw-bg-opacity:1;background-color:rgb(34 197 94/var(--tw-bg-opacity,1))}.bg-green-600{--tw-bg-opacity:1;background-color:rgb(22 163 74/var(--tw-bg-opacity,1))}.bg-indigo-300{--tw-bg-opacity:1;background-color:rgb(165 180 252/var(--tw-bg-opacity,1))}.bg-indigo-400{--tw-bg-opacity:1;background-color:rgb(129 140 248/var(--tw-bg-opacity,1))}.bg-lime-400{--tw-bg-opacity:1;background-color:rgb(163 230 53/var(--tw-bg-opacity,1))}.bg-lime-500{--tw-bg-opacity:1;background-color:rgb(132 204 22/var(--tw-bg-opacity,1))}.bg-orange-200{--tw-bg-opacity:1;background-color:rgb(254 215 170/var(--tw-bg-opacity,1))}.bg-orange-400{--tw-bg-opacity:1;background-color:rgb(251 146 60/var(--tw-bg-opacity,1))}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22/var(--tw-bg-opacity,1))}.bg-orange-600{--tw-bg-opacity:1;background-color:rgb(234 88 12/var(--tw-bg-opacity,1))}.bg-pink-300{--tw-bg-opacity:1;background-color:rgb(249 168 212/var(--tw-bg-opacity,1))}.bg-pink-400{--tw-bg-opacity:1;background-color:rgb(244 114 182/var(--tw-bg-opacity,1))}.bg-purple-200{--tw-bg-opacity:1;background-color:rgb(233 213 255/var(--tw-bg-opacity,1))}.bg-purple-300{--tw-bg-opacity:1;background-color:rgb(216 180 254/var(--tw-bg-opacity,1))}.bg-red-200{--tw-bg-opacity:1;background-color:rgb(254 202 202/var(--tw-bg-opacity,1))}.bg-red-400{--tw-bg-opacity:1;background-color:rgb(248 113 113/var(--tw-bg-opacity,1))}.bg-sky-200{--tw-bg-opacity:1;background-color:rgb(186 230 253/var(--tw-bg-opacity,1))}.bg-sky-300{--tw-bg-opacity:1;background-color:rgb(125 211 252/var(--tw-bg-opacity,1))}.bg-sky-400{--tw-bg-opacity:1;background-color:rgb(56 189 248/var(--tw-bg-opacity,1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199/var(--tw-bg-opacity,1))}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225/var(--tw-bg-opacity,1))}.bg-slate-400{--tw-bg-opacity:1;background-color:rgb(148 163 184/var(--tw-bg-opacity,1))}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139/var(--tw-bg-opacity,1))}.bg-slate-600{--tw-bg-opacity:1;background-color:rgb(71 85 105/var(--tw-bg-opacity,1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-stone-400{--tw-bg-opacity:1;background-color:rgb(168 162 158/var(--tw-bg-opacity,1))}.bg-teal-100{--tw-bg-opacity:1;background-color:rgb(204 251 241/var(--tw-bg-opacity,1))}.bg-teal-200{--tw-bg-opacity:1;background-color:rgb(153 246 228/var(--tw-bg-opacity,1))}.bg-teal-300{--tw-bg-opacity:1;background-color:rgb(94 234 212/var(--tw-bg-opacity,1))}.bg-violet-300{--tw-bg-opacity:1;background-color:rgb(196 181 253/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-yellow-200{--tw-bg-opacity:1;background-color:rgb(254 240 138/var(--tw-bg-opacity,1))}.bg-yellow-300{--tw-bg-opacity:1;background-color:rgb(253 224 71/var(--tw-bg-opacity,1))}.bg-yellow-400{--tw-bg-opacity:1;background-color:rgb(250 204 21/var(--tw-bg-opacity,1))}.bg-yellow-500{--tw-bg-opacity:1;background-color:rgb(234 179 8/var(--tw-bg-opacity,1))}.bg-zinc-400{--tw-bg-opacity:1;background-color:rgb(161 161 170/var(--tw-bg-opacity,1))}.bg-zinc-500{--tw-bg-opacity:1;background-color:rgb(113 113 122/var(--tw-bg-opacity,1))}.bg-opacity-50{--tw-bg-opacity:0.5}.bg-opacity-60{--tw-bg-opacity:0.6}.bg-opacity-75{--tw-bg-opacity:0.75}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.pl-6{padding-left:1.5rem}.pr-2{padding-right:.5rem}.text-left{text-align:left}.text-center{text-align:center}.align-middle{vertical-align:middle}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-normal{font-weight:400}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235/var(--tw-text-opacity,1))}.text-blue-900{--tw-text-opacity:1;color:rgb(30 58 138/var(--tw-text-opacity,1))}.text-cyan-900{--tw-text-opacity:1;color:rgb(22 78 99/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219/var(--tw-text-opacity,1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175/var(--tw-text-opacity,1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128/var(--tw-text-opacity,1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99/var(--tw-text-opacity,1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81/var(--tw-text-opacity,1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55/var(--tw-text-opacity,1))}.text-gray-900{--tw-text-opacity:1;color:rgb(17 24 39/var(--tw-text-opacity,1))}.text-green-900{--tw-text-opacity:1;color:rgb(20 83 45/var(--tw-text-opacity,1))}.text-indigo-900{--tw-text-opacity:1;color:rgb(49 46 129/var(--tw-text-opacity,1))}.text-lime-900{--tw-text-opacity:1;color:rgb(54 83 20/var(--tw-text-opacity,1))}.text-lime-950{--tw-text-opacity:1;color:rgb(26 46 5/var(--tw-text-opacity,1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12/var(--tw-text-opacity,1))}.text-orange-700{--tw-text-opacity:1;color:rgb(194 65 12/var(--tw-text-opacity,1))}.text-orange-900{--tw-text-opacity:1;color:rgb(124 45 18/var(--tw-text-opacity,1))}.text-pink-900{--tw-text-opacity:1;color:rgb(131 24 67/var(--tw-text-opacity,1))}.text-purple-700{--tw-text-opacity:1;color:rgb(126 34 206/var(--tw-text-opacity,1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168/var(--tw-text-opacity,1))}.text-purple-900{--tw-text-opacity:1;color:rgb(88 28 135/var(--tw-text-opacity,1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68/var(--tw-text-opacity,1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38/var(--tw-text-opacity,1))}.text-red-800{--tw-text-opacity:1;color:rgb(153 27 27/var(--tw-text-opacity,1))}.text-red-900{--tw-text-opacity:1;color:rgb(127 29 29/var(--tw-text-opacity,1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199/var(--tw-text-opacity,1))}.text-sky-800{--tw-text-opacity:1;color:rgb(7 89 133/var(--tw-text-opacity,1))}.text-sky-900{--tw-text-opacity:1;color:rgb(12 74 110/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-stone-900{--tw-text-opacity:1;color:rgb(28 25 23/var(--tw-text-opacity,1))}.text-teal-800{--tw-text-opacity:1;color:rgb(17 94 89/var(--tw-text-opacity,1))}.text-teal-900{--tw-text-opacity:1;color:rgb(19 78 74/var(--tw-text-opacity,1))}.text-violet-900{--tw-text-opacity:1;color:rgb(76 29 149/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-yellow-700{--tw-text-opacity:1;color:rgb(161 98 7/var(--tw-text-opacity,1))}.text-yellow-800{--tw-text-opacity:1;color:rgb(133 77 14/var(--tw-text-opacity,1))}.text-yellow-900{--tw-text-opacity:1;color:rgb(113 63 18/var(--tw-text-opacity,1))}.text-zinc-900{--tw-text-opacity:1;color:rgb(24 24 27/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.opacity-0{opacity:0}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.opacity-80{opacity:.8}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-lg,.shadow-md{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-500{transition-duration:.5s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.hover\:bg-gray-300:hover{--tw-bg-opacity:1;background-color:rgb(209 213 219/var(--tw-bg-opacity,1))}.hover\:bg-gray-600:hover{--tw-bg-opacity:1;background-color:rgb(75 85 99/var(--tw-bg-opacity,1))}.hover\:bg-gray-800:hover{--tw-bg-opacity:1;background-color:rgb(31 41 55/var(--tw-bg-opacity,1))}.hover\:bg-green-700:hover{--tw-bg-opacity:1;background-color:rgb(21 128 61/var(--tw-bg-opacity,1))}.hover\:bg-orange-50:hover{--tw-bg-opacity:1;background-color:rgb(255 247 237/var(--tw-bg-opacity,1))}.hover\:bg-orange-600:hover{--tw-bg-opacity:1;background-color:rgb(234 88 12/var(--tw-bg-opacity,1))}.hover\:bg-purple-50:hover{--tw-bg-opacity:1;background-color:rgb(250 245 255/var(--tw-bg-opacity,1))}.hover\:bg-sky-50:hover{--tw-bg-opacity:1;background-color:rgb(240 249 255/var(--tw-bg-opacity,1))}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.hover\:bg-yellow-50:hover{--tw-bg-opacity:1;background-color:rgb(254 252 232/var(--tw-bg-opacity,1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55/var(--tw-text-opacity,1))}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:640px){.sm\:h-64{height:16rem}.sm\:w-64{width:16rem}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:p-3{padding:.75rem}.sm\:p-4{padding:1rem}.sm\:p-7{padding:1.75rem}.sm\:p-8{padding:2rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:py-3{padding-top:.75rem;padding-bottom:.75rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:768px){.md\:text-5xl{font-size:3rem;line-height:1}.md\:text-base{font-size:1rem;line-height:1.5rem}.md\:text-lg{font-size:1.125rem;line-height:1.75rem}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style>
+body { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+#board { touch-action: none; }
+.cell-wrap, .tile-wrap { position: absolute; top: 0; left: 0; width: 25%; height: 25%; padding: 5px; transform: translate(var(--x, 0), var(--y, 0)); }
+.tile-wrap { transition: transform 100ms ease-in-out; }
+.tile-inner { width: 100%; height: 100%; border-radius: .4rem; display: flex; align-items: center; justify-content: center; position: relative; font-weight: 700; line-height: 1; }
+@keyframes spawn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.tile-spawned { animation: spawn .2s ease-out; }
+@keyframes merge-pop { 0% { transform: scale(1); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.tile-merged { animation: merge-pop .2s ease-in-out; }
+@keyframes pulse-red { 0%,100% { box-shadow: 0 0 6px 3px rgba(255,82,82,.65); } 50% { box-shadow: 0 0 11px 5px rgba(255,82,82,1); } }
+.unstable-pulse { animation: pulse-red 1.5s infinite; }
+@keyframes pulse-yellow { 0%,100% { box-shadow: 0 0 6px 3px rgba(253,224,71,.7); } 50% { box-shadow: 0 0 11px 5px rgba(253,224,71,1); } }
+.high-energy-pulse { animation: pulse-yellow 1.2s infinite; }
+.badge { position: absolute; top: 3px; right: 5px; font-size: 11px; font-weight: 900; }
+.badge-quiet { opacity: .55; font-weight: 700; }
+.iso { display: inline-flex; flex-direction: column; text-align: right; vertical-align: middle; margin-right: .08em; line-height: 1; }
+.iso sup, .iso sub { font-size: .55em; line-height: 1.1; position: static; top: auto; bottom: auto; vertical-align: baseline; }
+#synthesis-log::-webkit-scrollbar { width: 8px; }
+#synthesis-log::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 4px; }
+#periodic-table { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); grid-template-rows: repeat(7, auto) 5px repeat(2, auto); gap: 2px; }
+.pt-cell { aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border-radius: 3px; font-weight: 700; font-size: 9px; line-height: 1; cursor: pointer; user-select: none; }
+@media (min-width: 640px) { .pt-cell { font-size: 10px; } }
+.pt-found-ring { box-shadow: inset 0 0 0 2px #111827; }
+@keyframes glow-and-fade { 0% { opacity: 0; transform: scale(.8); box-shadow: 0 0 0 0 rgba(255,255,150,0); } 50% { opacity: 1; transform: scale(1); box-shadow: 0 0 40px 20px rgba(255,255,150,.7); } 100% { opacity: 0; transform: scale(1.2); box-shadow: 0 0 0 0 rgba(255,255,150,0); } }
+.win-animation-card { opacity: 0; animation: glow-and-fade 2.2s ease-in-out forwards; }
+.toast { transition: opacity .35s, transform .35s; }
+.toast-out { opacity: 0; transform: translateY(10px); }
+#print-area { display: none; }
+@media print {
+  body { background: #fff !important; padding: 0 !important; display: block !important; }
+  body > *:not(#print-area) { display: none !important; }
+  #print-area { display: block !important; }
+}
+</style>
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen p-2 sm:p-4">
+
+<div id="main-container" class="w-full max-w-6xl mx-auto transition-opacity duration-500">
+  <header class="text-center mb-3">
+    <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-700">FUSION 2048</h1>
+    <p id="mode-subtitle" class="text-gray-500 mt-1 text-sm sm:text-base">恆星元素鍊金術</p>
+  </header>
+
+  <div class="flex flex-wrap justify-center items-center gap-2 mb-3">
+    <div class="bg-gray-200 px-3 py-2 rounded-lg text-center min-w-[96px]">
+      <div class="text-xs text-gray-500">釋放能量</div>
+      <div class="text-lg sm:text-xl font-bold"><span id="energy">0</span> <span class="text-xs font-normal">MeV</span></div>
+    </div>
+    <div class="bg-gray-200 px-3 py-2 rounded-lg text-center min-w-[64px]">
+      <div class="text-xs text-gray-500">回合</div>
+      <div id="turn-counter" class="text-lg sm:text-xl font-bold">0</div>
+    </div>
+    <div class="bg-gray-200 px-3 py-2 rounded-lg text-center min-w-[96px]">
+      <div class="text-xs text-gray-500">核心階段</div>
+      <div id="stage-label" class="text-base sm:text-lg font-bold">—</div>
+    </div>
+    <button id="menu-button" class="px-3 py-2 sm:px-4 sm:py-3 bg-orange-500 text-white font-bold rounded-lg shadow-md hover:bg-orange-600 text-sm">新遊戲</button>
+    <button id="undo-button" class="px-3 py-2 sm:py-3 bg-gray-200 rounded-lg shadow-md hover:bg-gray-300 text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed" title="復原一步">↶ 復原 <span id="undo-left">3</span></button>
+    <button id="report-button" class="px-3 py-2 sm:py-3 bg-gray-200 rounded-lg shadow-md hover:bg-gray-300 text-sm font-bold" title="我的恆星報告">📝 報告</button>
+    <button id="ach-button" class="px-3 py-2 sm:py-3 bg-gray-200 rounded-lg shadow-md hover:bg-gray-300 text-sm font-bold" title="成就">🏆 <span id="ach-count">0</span></button>
+    <button id="open-instruction-button" class="p-2 sm:p-3 bg-gray-200 rounded-lg shadow-md hover:bg-gray-300" title="遊戲說明" aria-label="遊戲說明">
+      <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+    </button>
+    <button id="sound-toggle-button" class="p-2 sm:p-3 bg-gray-200 rounded-lg shadow-md hover:bg-gray-300" title="音效" aria-label="音效開關">
+      <svg id="sound-on-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+      <svg id="sound-off-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <main class="w-full min-w-0">
+      <div id="tutorial-banner" class="hidden mb-2 bg-amber-50 border border-amber-300 rounded-lg p-3 text-sm flex gap-3 items-start">
+        <div class="flex-1">
+          <div id="tut-step" class="text-xs font-bold text-amber-700 mb-1"></div>
+          <div id="tut-text" class="text-gray-700 leading-relaxed"></div>
+        </div>
+        <button id="tut-skip" class="text-xs text-amber-700 underline whitespace-nowrap">略過教學</button>
+      </div>
+      <div id="board" class="relative w-full aspect-square bg-gray-400 rounded-lg" style="padding:5px">
+        <div id="board-layer" class="relative w-full h-full"></div>
+      </div>
+      <div class="bg-white rounded-lg shadow mt-3 p-3">
+        <div id="stage-bar" class="grid grid-cols-5 gap-1 text-center text-xs"></div>
+        <div id="stage-progress" class="text-xs sm:text-sm text-gray-600 mt-2 text-center"></div>
+      </div>
+    </main>
+
+    <aside class="w-full flex flex-col gap-4 min-w-0">
+      <div class="bg-white p-2 sm:p-4 rounded-lg shadow">
+        <div class="flex items-center justify-between mb-2 gap-2">
+          <h2 class="text-base sm:text-lg font-bold">元素發現紀錄 <span class="text-xs font-normal text-gray-500">(點擊查詢)</span></h2>
+          <label class="text-xs text-gray-600 flex items-center gap-1 whitespace-nowrap"><input type="checkbox" id="origin-toggle"> 顯示宇宙來源</label>
+        </div>
+        <div id="periodic-table"></div>
+        <div id="pt-legend" class="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-gray-600"></div>
+      </div>
+      <div id="hint-container" class="bg-white p-3 sm:p-4 rounded-lg shadow">
+        <h2 class="text-base sm:text-lg font-bold text-center mb-2">下一步提示</h2>
+        <div id="hint-content" class="text-gray-700 text-sm md:text-base leading-relaxed"></div>
+      </div>
+      <div class="bg-white p-2 sm:p-4 rounded-lg shadow flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base sm:text-lg font-bold">合成日誌</h2>
+          <label class="text-xs text-gray-600 flex items-center gap-1"><input type="checkbox" id="conserve-toggle"> 顯示守恆檢查</label>
+        </div>
+        <ul id="synthesis-log" class="overflow-y-auto text-sm space-y-1 pr-2 max-h-72"></ul>
+      </div>
+    </aside>
+  </div>
+  <footer class="text-center text-gray-400 text-xs mt-4">
+    <p>&copy; 2025 由小p老師設計 Gemini 協作 · v2 Claude 協作 · 反應能量取自原子質量表，遊戲中的機率與時間為教學簡化</p>
+  </footer>
+</div>
+
+<!-- 結局動畫 -->
+<div id="win-animation-container" class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-40 hidden">
+  <div id="win-animation-card" class="w-48 h-48 sm:w-64 sm:h-64 p-2 flex items-center justify-center text-5xl sm:text-7xl font-bold rounded-lg"></div>
+</div>
+
+<!-- 選擇恆星 -->
+<div id="start-modal" class="modal fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-2xl p-5 sm:p-7 max-w-2xl w-full max-h-[92vh] overflow-y-auto relative">
+    <button id="start-close" class="hidden absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl leading-none" aria-label="關閉">×</button>
+    <h2 class="text-2xl sm:text-3xl font-bold text-center mb-1">選擇你的恆星</h2>
+    <p class="text-center text-gray-500 text-sm mb-4">恆星的質量決定了核心能燒到多熱、能合成哪些元素，以及它最後的結局。</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <button data-mode="sun" class="mode-card text-left border-2 border-yellow-300 hover:bg-yellow-50 rounded-lg p-3">
+        <div class="font-bold text-lg">☀️ 太陽型恆星 <span class="text-sm font-normal text-gray-500">1 M☉・入門</span></div>
+        <div class="text-sm text-gray-600 mt-1">氫燃燒 → 氦燃燒。目標：合成 <strong>氧-16</strong>。<br>結局：行星狀星雲與白矮星。</div>
+      </button>
+      <button data-mode="massive" class="mode-card text-left border-2 border-orange-300 hover:bg-orange-50 rounded-lg p-3">
+        <div class="font-bold text-lg">🔥 大質量恆星 <span class="text-sm font-normal text-gray-500">20 M☉</span></div>
+        <div class="text-sm text-gray-600 mt-1">一路燒到矽燃燒。目標：合成 <strong>鐵-56</strong>。<br>結局：超新星爆炸與中子星。</div>
+      </button>
+      <button data-mode="hyper" class="mode-card text-left border-2 border-purple-300 hover:bg-purple-50 rounded-lg p-3">
+        <div class="font-bold text-lg">💥 極大質量恆星 <span class="text-sm font-normal text-gray-500">40 M☉・挑戰</span></div>
+        <div class="text-sm text-gray-600 mt-1">燃燒更快、壽命只有 <strong>70 回合</strong>，高能質子消失更快、中子更多。<br>結局：核心坍縮成黑洞。</div>
+      </button>
+      <button data-mode="ch2" class="mode-card text-left border-2 border-sky-300 hover:bg-sky-50 rounded-lg p-3">
+        <div class="font-bold text-lg">✨ 第二章：重元素的誕生</div>
+        <div class="text-sm text-gray-600 mt-1">比鐵重的元素怎麼來？用中子捕獲與 β⁻ 衰變煉出 <strong>金</strong>，再挑戰 <strong>鈾</strong>。<span class="text-gray-400">（建議先完成大質量恆星）</span></div>
+      </button>
+    </div>
+    <label class="flex items-center gap-2 mt-4 text-sm"><input type="checkbox" id="tut-check"> 開啟新手教學（第一章，建議第一次玩時開啟）</label>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <button id="continue-btn" class="hidden px-4 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700">▶ 繼續上次的遊戲</button>
+      <button id="start-rules-btn" class="px-4 py-2 bg-gray-200 font-bold rounded-lg hover:bg-gray-300">遊戲說明</button>
+    </div>
+  </div>
+</div>
+
+<!-- 遊戲說明 -->
+<div id="instruction-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-2xl p-6 sm:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto relative">
+    <button data-close="instruction-modal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl leading-none" aria-label="關閉">×</button>
+    <h2 class="text-2xl sm:text-3xl font-bold mb-4 text-center">歡迎來到核融合 2048！</h2>
+    <div class="text-gray-600 space-y-4 text-sm sm:text-base">
+      <p>你要扮演一顆恆星的核心：從最簡單的質子開始，一步步融合出更重的元素。每一條反應都依照真實的核反應設計，<strong>質量數和原子序都守恆</strong>，分數就是反應<strong>真正釋放的能量（MeV）</strong>。</p>
+      <div>
+        <h3 class="font-bold text-lg mb-1 text-gray-800">基本玩法</h3>
+        <ul class="list-disc list-inside space-y-1">
+          <li>用<strong>方向鍵</strong>或<strong>滑動螢幕</strong>移動所有粒子；能反應的兩個粒子相撞就會融合。</li>
+          <li>反應放出的粒子（質子、中子、氦核）會真的出現在旁邊的空格；沒有空位就會逸出恆星。</li>
+          <li>帶紅光和數字的是<strong>不穩定同位素</strong>，數字是剩下的回合數。歸零時會衰變成別的原子核——不會憑空消失。</li>
+          <li>灰色小數字的<strong>中子</strong>也不穩定：自由中子約十幾分鐘就會衰變成質子。</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg mb-1 text-gray-800">溫度階段</h3>
+        <ul class="list-disc list-inside space-y-1">
+          <li>累積釋放的能量會讓核心升溫：氫燃燒 → 氦燃燒 → 碳燃燒 → 氧燃燒 → 矽燃燒。</li>
+          <li>原子核都帶正電，越重越難靠近，所以重元素的融合需要更高溫度。溫度不夠時，粒子撞在一起也不會反應。</li>
+          <li>恆星質量決定最高能到哪個階段：太陽型恆星只能燒到氦燃燒。質量越大的恆星燒得越快、壽命越短：極大質量恆星只有 70 回合。</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg mb-1 text-gray-800">特殊規則</h3>
+        <ul class="list-disc list-inside space-y-1">
+          <li><strong>p + p</strong> 會先變成極不穩定的 ²He：大多數立刻分裂回兩個質子，少數會經由「弱作用」變成氘。真實太陽裡這一步非常非常慢，所以太陽能燒一百億年。</li>
+          <li><strong>3α 反應</strong>：氦燃燒階段，把三個 ⁴He 排成一直線或 L 形就會合成碳。</li>
+          <li><strong>高能質子 p*</strong>（黃色光暈）：氦燃燒之後才會出現，能撞進碳、氮、鋁、磷、氯等較重的原子核，2 回合後冷卻成普通質子。</li>
+          <li><strong>鋰、鈹、硼</strong>很稀有：在恆星中很容易被質子摧毀，宇宙中主要靠高能粒子撞碎較重原子核（散裂）產生。</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg mb-1 text-gray-800">第二章：重元素</h3>
+        <ul class="list-disc list-inside space-y-1">
+          <li>兩個相同的中子束相撞會匯聚成更強的中子束（n×2、n×4…），代表更密集的中子流。</li>
+          <li>把中子推進原子核 = 中子捕獲。中子太多的原子核會 β⁻ 衰變：一個中子變成質子，原子序 +1，變成下一個元素。</li>
+          <li>一次一顆中子 = <strong>s 過程</strong>（慢）；n×8 以上的中子束 = <strong>r 過程</strong>（快）。</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-bold text-lg mb-1 text-gray-800">其他功能</h3>
+        <ul class="list-disc list-inside space-y-1">
+          <li>每局可以<strong>復原 3 步</strong>。遊戲會自動存檔，關掉網頁也能繼續。</li>
+          <li>點週期表上的元素可查詢合成方式與宇宙來源；「📝 報告」可列印學習單。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 結局 / 一般訊息 -->
+<div id="game-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-2xl p-6 sm:p-8 max-w-md w-full max-h-[90vh] overflow-y-auto">
+    <h2 id="modal-title" class="text-2xl sm:text-3xl font-bold mb-4 text-center"></h2>
+    <div id="modal-content" class="mb-5 text-gray-600 text-sm sm:text-base leading-relaxed"></div>
+    <div id="modal-buttons" class="flex flex-col gap-2"></div>
+  </div>
+</div>
+
+<!-- 成就 -->
+<div id="ach-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-2xl p-5 sm:p-7 max-w-2xl w-full max-h-[90vh] overflow-y-auto relative">
+    <button data-close="ach-modal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl leading-none" aria-label="關閉">×</button>
+    <h2 class="text-2xl font-bold mb-1">🏆 成就</h2>
+    <p class="text-sm text-gray-500 mb-3">成就會保存在這台電腦的瀏覽器裡。</p>
+    <div id="ach-list" class="grid sm:grid-cols-2 gap-2"></div>
+  </div>
+</div>
+
+<!-- 報告 -->
+<div id="report-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-2 sm:p-4 z-50">
+  <div class="bg-white rounded-lg shadow-2xl p-4 sm:p-7 max-w-3xl w-full max-h-[94vh] overflow-y-auto relative">
+    <button data-close="report-modal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl leading-none" aria-label="關閉">×</button>
+    <h2 class="text-2xl font-bold mb-3">📝 我的恆星報告</h2>
+    <div class="grid grid-cols-3 gap-2 mb-4 text-sm">
+      <label>姓名 <input id="stu-name" class="w-full border rounded px-2 py-1"></label>
+      <label>班級 <input id="stu-class" class="w-full border rounded px-2 py-1"></label>
+      <label>座號 <input id="stu-seat" class="w-full border rounded px-2 py-1"></label>
+    </div>
+    <div id="report-body"></div>
+    <div class="flex flex-wrap gap-2 mt-5">
+      <button id="report-print" class="px-4 py-2 bg-orange-500 text-white font-bold rounded-lg hover:bg-orange-600">🖨 列印／存成 PDF</button>
+      <button id="report-download" class="px-4 py-2 bg-gray-700 text-white font-bold rounded-lg hover:bg-gray-800">⬇ 下載報告（HTML）</button>
+      <button data-close="report-modal" class="px-4 py-2 bg-gray-200 font-bold rounded-lg hover:bg-gray-300">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 元素查詢 -->
+<div id="info-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative">
+    <button data-close="info-modal" class="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-2xl leading-none" aria-label="關閉">×</button>
+    <h2 id="info-title" class="text-2xl font-bold mb-3"></h2>
+    <div id="info-body" class="text-gray-700 text-sm sm:text-base leading-relaxed"></div>
+  </div>
+</div>
+
+<div id="toast-container" class="fixed bottom-3 right-3 z-[60] flex flex-col gap-2 items-end pointer-events-none"></div>
+<div id="print-area"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+};
+let HEADLESS = false; // 測試用：不更新畫面
+
+// ======================= 音效（WebAudio，免外部函式庫） =======================
+const audio = {
+  ctx: null, master: null, muted: store.get('fusion2_muted', false), bgm: null,
+  init() {
+    if (HEADLESS) return;
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.5;
+      this.master.connect(this.ctx.destination);
+      const notes = [130.81, 196.0, 293.66, 220.0, 329.63, 246.94];
+      let i = 0;
+      const step = () => this.tone(notes[i++ % notes.length], 3.6, { vol: 0.03, attack: 1.2 });
+      step(); this.bgm = setInterval(step, 2400);
+    } catch (e) { this.ctx = null; }
+  },
+  tone(freq, dur, o = {}) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + (o.delay || 0);
+    const osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+    osc.type = o.type || 'sine'; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(o.vol || 0.15, t + (o.attack || 0.01));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + dur + 0.05);
+  },
+  noise(dur, vol, delay = 0) {
+    if (!this.ctx) return;
+    const len = Math.floor(this.ctx.sampleRate * dur), buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(this.master); src.start(this.ctx.currentTime + delay);
+  },
+  chord(fs, dur, o = {}) { fs.forEach(f => this.tone(f, dur, o)); },
+  play(name, arg = 0) {
+    if (HEADLESS || !this.ctx || this.muted) return;
+    switch (name) {
+      case 'move': this.tone(523.25, 0.08, { vol: 0.05 }); break;
+      case 'merge': this.chord([261.63, 329.63, 392.0], 0.25, { type: 'triangle', vol: 0.08 }); break;
+      case 'discovery': this.chord([523.25, 659.25, 783.99], 0.7, { vol: 0.09 }); break;
+      case 'special': this.chord([261.63, 329.63, 392.0, 523.25], 0.9, { type: 'sawtooth', vol: 0.05 }); break;
+      case 'decay': this.noise(0.15, 0.12, arg); break;
+      case 'stage': [392, 523.25, 659.25, 783.99].forEach((f, i) => this.tone(f, 0.5, { vol: 0.09, delay: i * 0.12 })); break;
+      case 'ach': [659.25, 987.77].forEach((f, i) => this.tone(f, 0.35, { vol: 0.08, delay: i * 0.1 })); break;
+      case 'lose': this.tone(130.81, 0.8, { type: 'square', vol: 0.06 }); break;
+      case 'end': this.chord(arg || [329.63, 493.88, 659.25], 1.6, { type: 'triangle', vol: 0.08 }); break;
+    }
+  },
+  toggle() {
+    this.muted = !this.muted; store.set('fusion2_muted', this.muted);
+    if (this.master) this.master.gain.value = this.muted ? 0 : 0.5;
+    $('sound-on-icon').classList.toggle('hidden', this.muted);
+    $('sound-off-icon').classList.toggle('hidden', !this.muted);
+  },
+};
+
+// ======================= 元素基本資料 =======================
+const SYMBOLS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' ');
+const NAMES = Array.from('氫氦鋰鈹硼碳氮氧氟氖鈉鎂鋁矽磷硫氯氬鉀鈣鈧鈦釩鉻錳鐵鈷鎳銅鋅鎵鍺砷硒溴氪銣鍶釔鋯鈮鉬鎝釕銠鈀銀鎘銦錫銻碲碘氙銫鋇鑭鈰鐠釹鉕釤銪釓鋱鏑鈥鉺銩鐿鎦鉿鉭鎢錸鋨銥鉑金汞鉈鉛鉍釙砈氡鍅鐳錒釷鏷鈾');
+// 主要宇宙來源（簡化示意，許多元素其實有多個來源）
+const ORIGIN_CODES = 'BBCCCLLMLM' + 'MMMMMMMMMM' + 'MMMWWWMWMM' + 'MMMMMMMLLL' + 'LLDNNNNLLL' + 'NNNNNLLLLL' + 'DNNNNNNNNN' + 'NLNLNNNNNL' + 'LLLDDDDDDN' + 'DN';
+const ORIGINS = {
+  B: { name: '大霹靂', desc: '宇宙誕生後幾分鐘內形成。', hex: '#2a78d6', fg: '#ffffff' },
+  M: { name: '大質量恆星與超新星', desc: '大質量恆星內部的核融合，再由超新星爆炸撒向宇宙。', hex: '#eb6834', fg: '#ffffff' },
+  L: { name: '低質量恆星晚年（s 過程）', desc: '像太陽這樣的恆星到了晚年（漸近巨星分支），慢慢捕獲中子形成，再隨恆星風吹出。', hex: '#1baf7a', fg: '#0b2b1f' },
+  N: { name: '中子星合併（r 過程）', desc: '兩顆中子星合併等劇烈事件中，原子核在一瞬間捕獲大量中子形成。', hex: '#eda100', fg: '#2b1d00' },
+  C: { name: '宇宙射線散裂', desc: '高速的宇宙射線撞碎星際空間中的碳、氮、氧原子核而形成。', hex: '#e87ba4', fg: '#3a0d1f' },
+  W: { name: '白矮星爆炸（Ia 型超新星）', desc: '白矮星吸積伴星物質後爆炸，產生大量鐵族元素。', hex: '#6250d6', fg: '#ffffff' },
+  D: { name: '放射衰變或人造', desc: '沒有穩定同位素，只能由其他放射性元素衰變產生，或在實驗室中合成。', hex: '#d1d5db', fg: '#374151' },
+};
+const ORIGIN_ORDER = ['B', 'M', 'L', 'N', 'C', 'W', 'D'];
+const elName = Z => NAMES[Z - 1] || SYMBOLS[Z - 1] || '?';
+const originOf = Z => ORIGINS[ORIGIN_CODES[Z - 1] || 'D'];
+const CH1_Z = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 27, 28];
+function ptPos(Z) {
+  if (Z === 1) return [1, 1]; if (Z === 2) return [1, 18];
+  if (Z <= 10) return Z <= 4 ? [2, Z - 2] : [2, Z + 8];
+  if (Z <= 18) return Z <= 12 ? [3, Z - 10] : [3, Z];
+  if (Z <= 36) return [4, Z - 18];
+  if (Z <= 54) return [5, Z - 36];
+  if (Z <= 86) return Z <= 56 ? [6, Z - 54] : Z <= 71 ? [9, Z - 54] : [6, Z - 68];
+  return Z <= 88 ? [7, Z - 86] : Z <= 103 ? [10, Z - 86] : [7, Z - 100];
+}
+
+// ======================= 原子核與粒子 =======================
+const isoHTML = (A, Z, label) => `<span class="iso"><sup>${A}</sup><sub>${Z}</sub></span>${label}`;
+const NUC = {};
+function defN(key, name, label, A, Z, cls, extra = {}) { NUC[key] = Object.assign({ key, name, label, A, Z, cls }, extra); }
+defN('p', '質子', 'p', 1, 1, 'bg-red-200 text-red-800');
+defN('p_high', '高能質子', 'p<sup>*</sup>', 1, 1, 'bg-yellow-300 text-yellow-900', { high: true, cd: 2 });
+defN('n', '中子', 'n', 1, 0, 'bg-gray-300 text-gray-800', { cd: 10, quiet: true });
+defN('H-2', '氘', 'D', 2, 1, 'bg-purple-300 text-purple-900');
+defN('H-3', '氚', 'T', 3, 1, 'bg-indigo-300 text-indigo-900');
+defN('He-2', '雙質子', 'He', 2, 2, 'bg-purple-200 text-purple-800', { cd: 1 });
+defN('He-3', '氦-3', 'He', 3, 2, 'bg-green-300 text-green-900');
+defN('He-4', '氦-4', 'He', 4, 2, 'bg-green-400 text-green-900');
+defN('Li-6', '鋰-6', 'Li', 6, 3, 'bg-pink-300 text-pink-900');
+defN('Be-8', '鈹-8', 'Be', 8, 4, 'bg-yellow-200 text-yellow-800', { cd: 1 });
+defN('Be-9', '鈹-9', 'Be', 9, 4, 'bg-amber-300 text-amber-900');
+defN('B-11', '硼-11', 'B', 11, 5, 'bg-teal-300 text-teal-900');
+defN('C-11', '碳-11', 'C', 11, 6, 'bg-teal-200 text-teal-800', { cd: 3 });
+defN('C-12', '碳-12', 'C', 12, 6, 'bg-gray-500 text-white');
+defN('C-13', '碳-13', 'C', 13, 6, 'bg-gray-600 text-white');
+defN('N-13', '氮-13', 'N', 13, 7, 'bg-sky-200 text-sky-800', { cd: 3 });
+defN('N-14', '氮-14', 'N', 14, 7, 'bg-sky-400 text-sky-900');
+defN('O-16', '氧-16', 'O', 16, 8, 'bg-blue-400 text-blue-900');
+defN('Ne-20', '氖-20', 'Ne', 20, 10, 'bg-indigo-400 text-indigo-900');
+defN('Na-23', '鈉-23', 'Na', 23, 11, 'bg-orange-200 text-orange-900');
+defN('Mg-24', '鎂-24', 'Mg', 24, 12, 'bg-pink-400 text-pink-900');
+defN('Al-27', '鋁-27', 'Al', 27, 13, 'bg-stone-400 text-stone-900');
+defN('Si-28', '矽-28', 'Si', 28, 14, 'bg-yellow-400 text-yellow-900');
+defN('P-31', '磷-31', 'P', 31, 15, 'bg-red-400 text-red-900');
+defN('S-32', '硫-32', 'S', 32, 16, 'bg-yellow-500 text-yellow-900');
+defN('Cl-35', '氯-35', 'Cl', 35, 17, 'bg-green-500 text-white');
+defN('Ar-36', '氬-36', 'Ar', 36, 18, 'bg-cyan-400 text-cyan-900');
+defN('Ca-40', '鈣-40', 'Ca', 40, 20, 'bg-lime-400 text-lime-900');
+defN('Ca-44', '鈣-44', 'Ca', 44, 20, 'bg-lime-500 text-lime-950');
+defN('Ti-44', '鈦-44', 'Ti', 44, 22, 'bg-zinc-500 text-white', { cd: 6 });
+defN('Ti-48', '鈦-48', 'Ti', 48, 22, 'bg-zinc-400 text-zinc-900');
+defN('Cr-48', '鉻-48', 'Cr', 48, 24, 'bg-slate-400 text-slate-900', { cd: 5 });
+defN('Cr-52', '鉻-52', 'Cr', 52, 24, 'bg-slate-500 text-white');
+defN('Fe-52', '鐵-52', 'Fe', 52, 26, 'bg-orange-400 text-orange-900', { cd: 4 });
+defN('Ni-56', '鎳-56', 'Ni', 56, 28, 'bg-green-600 text-white', { cd: 2 });
+defN('Co-56', '鈷-56', 'Co', 56, 27, 'bg-blue-600 text-white', { cd: 3 });
+defN('Fe-56', '鐵-56', 'Fe', 56, 26, 'bg-orange-600 text-white');
+const LEP = { 'e⁺': { A: 0, Z: 1 }, 'e⁻': { A: 0, Z: -1 }, 'ν': { A: 0, Z: 0 }, 'ν̄': { A: 0, Z: 0 }, 'γ': { A: 0, Z: 0 } };
+const nucHTML = key => { const d = NUC[key]; return isoHTML(d.A, d.Z, d.label); };
+const I = nucHTML; // 提示文字用的簡寫
+
+// 描述一個反應式中的粒子：{A, Z, html}
+function desc(x) {
+  if (typeof x !== 'string') return x;
+  if (NUC[x]) return { A: NUC[x].A, Z: NUC[x].Z, html: nucHTML(x) };
+  return { A: LEP[x].A, Z: LEP[x].Z, html: x };
+}
+const nucD = (A, Z) => ({ A, Z, html: isoHTML(A, Z, SYMBOLS[Z - 1]) });
+const nbD = k => ({ A: k, Z: 0, html: k === 1 ? isoHTML(1, 0, 'n') : `${k} ${isoHTML(1, 0, 'n')}` });
+
+// ======================= 反應表（每條都守恆；Q 值由原子質量計算） =======================
+const RX = {};
+function defR(a, b, stage, outs, tag) {
+  const key = [a, b].sort().join('+');
+  RX[key] = { a, b, stage, tag: tag || '', outs: outs.map(o => Object.assign({ p: 1, emit: [], lep: [] }, o)) };
+}
+// —— 氫燃燒：質子-質子鏈 ——
+defR('p', 'p', 1, [{ to: 'He-2', Q: 0 }], '質子碰撞');
+defR('p', 'n', 1, [{ to: 'H-2', lep: ['γ'], Q: 2.224 }]);
+defR('H-2', 'p', 1, [{ to: 'He-3', lep: ['γ'], Q: 5.494 }]);
+defR('H-2', 'n', 1, [{ to: 'H-3', lep: ['γ'], Q: 6.257 }]);
+defR('H-2', 'H-2', 1, [{ p: 0.5, to: 'He-3', emit: ['n'], Q: 3.269 }, { p: 0.5, to: 'H-3', emit: ['p'], Q: 4.033 }], 'D-D 融合');
+defR('H-2', 'H-3', 1, [{ to: 'He-4', emit: ['n'], Q: 17.590 }], 'D-T 融合');
+defR('H-3', 'p', 1, [{ to: 'He-4', lep: ['γ'], Q: 19.814 }]);
+defR('He-3', 'He-3', 1, [{ to: 'He-4', emit: ['p', 'p'], Q: 12.859 }], '質子-質子鏈');
+defR('He-3', 'n', 1, [{ to: 'H-3', emit: ['p'], Q: 0.763 }]);
+defR('H-2', 'He-4', 1, [{ to: 'Li-6', lep: ['γ'], Q: 1.474 }]);
+defR('Li-6', 'p', 1, [{ to: 'He-3', emit: ['He-4'], Q: 4.020 }], '鋰被質子摧毀');
+// —— 氦燃燒 ——
+defR('He-4', 'He-4', 2, [{ to: 'Be-8', Q: -0.092 }]);
+defR('C-12', 'He-4', 2, [{ to: 'O-16', lep: ['γ'], Q: 7.162 }], 'α 捕獲');
+defR('C-13', 'He-4', 2, [{ to: 'O-16', emit: ['n'], Q: 2.216 }], '中子源');
+defR('O-16', 'He-4', 2, [{ to: 'Ne-20', lep: ['γ'], Q: 4.730 }], 'α 捕獲');
+// —— 高能質子：CNO 循環與散裂 ——
+defR('C-12', 'p_high', 2, [{ to: 'N-13', lep: ['γ'], Q: 1.943 }], 'CNO 循環');
+defR('C-13', 'p_high', 2, [{ to: 'N-14', lep: ['γ'], Q: 7.551 }], 'CNO 循環');
+defR('N-14', 'p_high', 2, [{ to: 'C-11', emit: ['He-4'], Q: -2.922 }], '散裂');
+defR('B-11', 'p_high', 2, [{ to: 'Be-9', emit: ['He-3'], Q: -10.322 }], '散裂');
+defR('Be-9', 'p_high', 2, [{ to: 'Li-6', emit: ['He-4'], Q: 2.125 }], '散裂');
+// —— 碳燃燒 ——
+defR('C-12', 'C-12', 3, [{ p: 0.5, to: 'Ne-20', emit: ['He-4'], Q: 4.617 }, { p: 0.5, to: 'Na-23', emit: ['p'], Q: 2.241 }], '碳燃燒');
+defR('Ne-20', 'He-4', 3, [{ to: 'Mg-24', lep: ['γ'], Q: 9.317 }], 'α 捕獲');
+defR('Na-23', 'He-4', 3, [{ to: 'Al-27', lep: ['γ'], Q: 10.092 }], 'α 捕獲');
+defR('Mg-24', 'He-4', 3, [{ to: 'Si-28', lep: ['γ'], Q: 9.984 }], 'α 捕獲');
+defR('Al-27', 'p_high', 3, [{ to: 'Si-28', lep: ['γ'], Q: 11.585 }], '質子捕獲');
+// —— 氧燃燒 ——
+defR('O-16', 'O-16', 4, [{ p: 0.6, to: 'Si-28', emit: ['He-4'], Q: 9.594 }, { p: 0.4, to: 'P-31', emit: ['p'], Q: 7.678 }], '氧燃燒');
+defR('Si-28', 'He-4', 4, [{ to: 'S-32', lep: ['γ'], Q: 6.948 }], 'α 捕獲');
+defR('P-31', 'He-4', 4, [{ to: 'Cl-35', lep: ['γ'], Q: 6.998 }], 'α 捕獲');
+defR('P-31', 'p_high', 4, [{ to: 'S-32', lep: ['γ'], Q: 8.864 }], '質子捕獲');
+// —— 矽燃燒（α 階梯） ——
+defR('S-32', 'He-4', 5, [{ to: 'Ar-36', lep: ['γ'], Q: 6.641 }], 'α 捕獲');
+defR('Cl-35', 'p_high', 5, [{ to: 'Ar-36', lep: ['γ'], Q: 8.507 }], '質子捕獲');
+defR('Ar-36', 'He-4', 5, [{ to: 'Ca-40', lep: ['γ'], Q: 7.040 }], 'α 捕獲');
+defR('Ca-40', 'He-4', 5, [{ to: 'Ti-44', lep: ['γ'], Q: 5.128 }], 'α 捕獲');
+defR('Ti-44', 'He-4', 5, [{ to: 'Cr-48', lep: ['γ'], Q: 7.698 }], 'α 捕獲');
+defR('Cr-48', 'He-4', 5, [{ to: 'Fe-52', lep: ['γ'], Q: 7.935 }], 'α 捕獲');
+defR('Fe-52', 'He-4', 5, [{ to: 'Ni-56', lep: ['γ'], Q: 7.997 }], 'α 捕獲');
+defR('Ca-44', 'He-4', 5, [{ to: 'Ti-48', lep: ['γ'], Q: 9.448 }], 'α 捕獲');
+defR('Ti-48', 'He-4', 5, [{ to: 'Cr-52', lep: ['γ'], Q: 9.351 }], 'α 捕獲');
+defR('Cr-52', 'He-4', 5, [{ to: 'Fe-56', lep: ['γ'], Q: 7.612 }], 'α 捕獲');
+const TRIPLE_ALPHA = { stage: 2, Q: 7.275 };
+const WEAK_CHANCE = 0.5; // 真實太陽中機率極低，遊戲放大很多倍
+
+// 衰變表
+const DK = {};
+function defD(key, outs) { DK[key] = { outs: outs.map(o => Object.assign({ p: 1, emit: [], lep: [] }, o)) }; }
+defD('n', [{ to: 'p', lep: ['e⁻', 'ν̄'], Q: 0.782, kind: 'β⁻ 衰變' }]);
+defD('p_high', [{ to: 'p', Q: 0, kind: '冷卻' }]);
+defD('He-2', [{ p: WEAK_CHANCE, to: 'H-2', lep: ['e⁺', 'ν'], Q: 1.442, kind: '弱作用 β⁺ 衰變' }, { p: 1 - WEAK_CHANCE, to: 'p', emit: ['p'], Q: 0, kind: '分裂' }]);
+defD('Be-8', [{ to: 'He-4', emit: ['He-4'], Q: 0.092, kind: '瞬間分裂' }]);
+defD('C-11', [{ to: 'B-11', lep: ['e⁺', 'ν'], Q: 1.982, kind: 'β⁺ 衰變' }]);
+defD('N-13', [{ to: 'C-13', lep: ['e⁺', 'ν'], Q: 2.220, kind: 'β⁺ 衰變' }]);
+defD('Ti-44', [{ to: 'Ca-44', lep: ['e⁺', 'e⁺', 'ν', 'ν'], Q: 3.920, kind: '兩次衰變' }]);
+defD('Cr-48', [{ to: 'Ti-48', lep: ['e⁺', 'e⁺', 'ν', 'ν'], Q: 5.670, kind: '兩次衰變' }]);
+defD('Fe-52', [{ to: 'Cr-52', lep: ['e⁺', 'e⁺', 'ν', 'ν'], Q: 7.086, kind: '兩次衰變' }]);
+defD('Ni-56', [{ to: 'Co-56', lep: ['e⁺', 'ν'], Q: 2.136, kind: 'β⁺ 衰變' }]);
+defD('Co-56', [{ to: 'Fe-56', lep: ['e⁺', 'ν'], Q: 4.566, kind: 'β⁺ 衰變' }]);
+
+function findRule(a, b) {
+  const tries = [[a, b], [a === 'p_high' ? 'p' : a, b], [a, b === 'p_high' ? 'p' : b], [a === 'p_high' ? 'p' : a, b === 'p_high' ? 'p' : b]];
+  for (const [x, y] of tries) { const r = RX[[x, y].sort().join('+')]; if (r) return r; }
+  return null;
+}
+const pickOut = outs => { let r = Math.random(); for (const o of outs) { if ((r -= o.p) < 0) return o; } return outs[outs.length - 1]; };
+
+// ======================= 恆星與階段 =======================
+const STAGES = [null,
+  { name: '氫燃燒', temp: '約 1500 萬 K' },
+  { name: '氦燃燒', temp: '約 1 億 K' },
+  { name: '碳燃燒', temp: '約 6 億 K' },
+  { name: '氧燃燒', temp: '約 15 億 K' },
+  { name: '矽燃燒', temp: '約 30 億 K' }];
+const STARS = {
+  sun: { name: '太陽型恆星', mass: '1 M☉', maxStage: 2, goal: 'O-16', th: [0, 0, 80], cdDelta: 0, pBoost: 0, nBoost: 1, ending: 'whiteDwarf' },
+  massive: { name: '大質量恆星', mass: '20 M☉', maxStage: 5, goal: 'Fe-56', th: [0, 0, 80, 150, 220, 300], cdDelta: 0, pBoost: 0, nBoost: 1, ending: 'neutronStar' },
+  hyper: { name: '極大質量恆星', mass: '40 M☉', maxStage: 5, goal: 'Fe-56', th: [0, 0, 60, 110, 165, 225], cdDelta: -1, pBoost: 0.05, nBoost: 1.6, life: 70, ending: 'blackHole' },
+};
+const SPAWN = {
+  1: [['p', 92], ['n', 8]],
+  2: [['p', 45], ['He-4', 45], ['n', 10]],
+  3: [['He-4', 50], ['p', 28], ['C-12', 12], ['n', 10]],
+  4: [['He-4', 50], ['p', 25], ['O-16', 12], ['n', 13]],
+  5: [['He-4', 60], ['p', 25], ['n', 15]],
+};
+const HIGH_FRAC = { 1: 0, 2: 0.12, 3: 0.2, 4: 0.2, 5: 0.25 };
+const zStable = A => A / (1.98 + 0.0155 * Math.pow(A, 2 / 3));
+
+const ENDINGS = {
+  whiteDwarf: { title: '行星狀星雲與白矮星', ach: 'whitedwarf', anim: ['C-12', 'O-16'], sound: [261.63, 392.0, 523.25],
+    text: '<p>太陽型恆星的核心溫度不夠高，點不燃碳。外層氣體被吹散成美麗的<strong>行星狀星雲</strong>，留下由碳和氧組成的<strong>白矮星</strong>，在接下來的數十億年慢慢冷卻。</p><p class="mt-2">我們的太陽大約 50 億年後也會走上這條路。</p>' },
+  neutronStar: { title: '超新星爆發！', ach: 'supernova', anim: ['Ni-56', 'Co-56', 'Fe-56'], sound: [329.63, 493.88, 659.25, 830.61],
+    text: '<p>鐵附近的原子核結合得最緊（嚴格說每個核子結合能最高的是 ⁶²Ni），再融合幾乎得不到能量，核心撐不住重力，在不到一秒內坍縮，引發<strong>超新星爆炸</strong>，留下一顆<strong>中子星</strong>。</p><p class="mt-2">超新星的光芒主要來自 ⁵⁶Ni → ⁵⁶Co → ⁵⁶Fe 的衰變。爆炸把你合成的元素撒向宇宙，成為下一代恆星、行星和你身體的原料。</p>' },
+  blackHole: { title: '核心坍縮成黑洞', ach: 'blackhole', anim: ['Ni-56', 'Co-56', 'Fe-56'], sound: [196.0, 293.66, 392.0],
+    text: '<p>極大質量恆星的鐵核心坍縮時，連中子星都撐不住，直接形成<strong>黑洞</strong>。</p><p class="mt-2">質量越大的恆星燃燒越快、壽命越短，結局也越劇烈。</p>' },
+  gold: { title: '煉金成功！', ach: 'gold', sound: [523.25, 659.25, 783.99, 1046.5],
+    text: '<p>你用中子捕獲和 β⁻ 衰變，讓原子序一格一格往上爬，終於得到了<strong>金</strong>！</p><p class="mt-2">宇宙中的金主要來自中子星合併這類劇烈事件中的 r 過程。你手上的金飾，可能來自數十億年前的一場中子星碰撞。</p>' },
+  shortLife: { title: '恆星壽命耗盡', ach: null,
+    text: '<p>質量越大的恆星燃燒越猛烈、壽命越短。這顆 40 M☉ 的恆星只有 70 回合的壽命，核心還來不及燒出鐵。</p><p class="mt-2">真實的極大質量恆星只能活幾百萬年，太陽則可以活約一百億年。</p>' },
+  fizzle: { title: '恆星熄滅', ach: null,
+    text: '<p>棋盤已經鎖死，沒有更多可以進行的反應。</p><p class="mt-2">這顆恆星的核心冷卻下來了。看看報告，想想哪裡可以安排得更好！</p>' },
+};
+
+// ======================= 成就 =======================
+const ACH = [
+  { id: 'weak', icon: '⚛️', name: '弱作用的奇蹟', desc: '讓 ²He 經由弱作用變成氘' },
+  { id: 'pp', icon: '☀️', name: '質子-質子鏈', desc: '用 ³He + ³He 合成 ⁴He' },
+  { id: 'dt', icon: '💡', name: 'D-T 融合', desc: '氘 + 氚 → ⁴He + n（核融合電廠的反應）' },
+  { id: 'stage2', icon: '🌡️', name: '點燃氦', desc: '核心升溫進入氦燃燒' },
+  { id: 'triple', icon: '🔺', name: '3α 反應', desc: '三個氦合成碳' },
+  { id: 'oxygen', icon: '💧', name: '碳氧核心', desc: '合成 ¹⁶O' },
+  { id: 'cno', icon: '🔄', name: 'CNO 循環', desc: '讓 ¹³N 衰變成 ¹³C' },
+  { id: 'nsource', icon: '🌀', name: '中子源', desc: '¹³C + ⁴He → ¹⁶O + n' },
+  { id: 'spall', icon: '💎', name: '散裂三兄弟', desc: '發現鋰、鈹、硼' },
+  { id: 'carbonburn', icon: '🔥', name: '碳燃燒', desc: '¹²C + ¹²C' },
+  { id: 'oxyburn', icon: '🔥', name: '氧燃燒', desc: '¹⁶O + ¹⁶O' },
+  { id: 'nickel', icon: '🌟', name: '超新星的光源', desc: '看到 ⁵⁶Co 衰變成 ⁵⁶Fe' },
+  { id: 'iron', icon: '🧲', name: '鐵核心', desc: '合成 ⁵⁶Fe' },
+  { id: 'whitedwarf', icon: '⚪', name: '白矮星', desc: '完成太陽型恆星' },
+  { id: 'supernova', icon: '💥', name: '超新星', desc: '完成大質量恆星' },
+  { id: 'blackhole', icon: '⚫', name: '黑洞', desc: '完成極大質量恆星' },
+  { id: 'noundo', icon: '🎯', name: '一次到位', desc: '不用復原就讓大質量或極大質量恆星走到終點' },
+  { id: 'collector', icon: '📚', name: '元素收藏家', desc: '在第一章發現全部 23 種元素' },
+  { id: 'beta', icon: '🔁', name: 'β⁻ 衰變', desc: '第二章：中子變成質子' },
+  { id: 'rproc', icon: '⚡', name: 'r 過程', desc: '用 n×8 以上的中子束一次捕獲' },
+  { id: 'lanth', icon: '🧪', name: '稀土元素', desc: '合成任一個鑭系元素（Z = 57–71）' },
+  { id: 'gold', icon: '🥇', name: '煉金成功', desc: '合成金（Z = 79）' },
+  { id: 'lead', icon: '🪨', name: '鉛', desc: '合成鉛（Z = 82）' },
+  { id: 'uranium', icon: '☢️', name: '鈾', desc: '合成鈾（Z = 92）' },
+  { id: 'fission', icon: '✂️', name: '核分裂', desc: '原子核太重而分裂' },
+];
+let achAll = store.get('fusion2_ach', []);
+
+// ======================= 遊戲狀態 =======================
+const GRID = 4;
+let S = null, prevSnap = null, isMoving = false, animRunning = false, endTimers = [];
+const tileEls = new Map();
+const star = () => STARS[S.mode];
+const emptyGrid = () => Array.from({ length: GRID }, () => Array(GRID).fill(null));
+const newId = () => S.nextId++;
+const inB = (r, c) => r >= 0 && r < GRID && c >= 0 && c < GRID;
+const hasIso = k => S.iso.includes(k);
+
+function adjCd(type) {
+  const d = NUC[type]; if (!d || d.cd == null) return undefined;
+  if (d.quiet || d.cd <= 1) return d.cd;
+  return Math.max(1, d.cd + ((STARS[S.mode] || {}).cdDelta || 0));
+}
+function mkCell(type, id) { const c = { id: id == null ? newId() : id, t: type }; const cd = adjCd(type); if (cd != null) c.cd = cd; return c; }
+
+function newGame(mode, tutorial) {
+  endTimers.forEach(clearTimeout); endTimers = []; animRunning = false;
+  $('win-animation-container').classList.add('hidden'); $('main-container').classList.remove('opacity-0');
+  prevSnap = null;
+  S = { v: 2, mode, grid: emptyGrid(), energy: 0, turn: 0, stage: mode === 'ch2' ? 0 : 1, found: [], iso: [], rx: {}, rxCount: 0, logs: [], ach: [],
+    undosLeft: 3, undosUsed: 0, tut: (mode !== 'ch2' && tutorial) ? 0 : -1, warned: {}, over: false, ending: null, endings: [], goldDone: false,
+    nextId: 1, emits: [], queue: [], highLogged: 0, stats: { he2: 0, weak: 0, split: 0, capt: 0, beta: 0, fiss: 0, escaped: 0 }, date: new Date().toLocaleDateString('zh-TW') };
+  if (mode === 'ch2') {
+    addLog('第二章開始：鐵-56 是恆星核融合的終點。比鐵重的元素，要靠捕獲中子才能形成。');
+    placeRandom({ id: newId(), t: 'nuc', A: 56, Z: 26 }); placeRandom({ id: newId(), t: 'nuc', A: 56, Z: 26 });
+    placeRandom({ id: newId(), t: 'nb', k: 1 }); placeRandom({ id: newId(), t: 'nb', k: 2 });
+    S.found.push(26);
+  } else {
+    addLog(`遊戲開始！你是一顆${star().name}（${star().mass}）的核心。請用方向鍵或滑動操作。`);
+    S.iso.push('p'); S.found.push(1);
+    placeRandom(mkCell('p')); placeRandom(mkCell('p'));
+  }
+  rebuildAll(); save();
+}
+
+// ======================= 放置與工具 =======================
+function emptyCells() { const out = []; for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (!S.grid[r][c]) out.push([r, c]); return out; }
+function placeRandom(cell) { const e = emptyCells(); if (!e.length) return false; const [r, c] = e[Math.floor(Math.random() * e.length)]; S.grid[r][c] = cell; return true; }
+function placeNear(r, c, cell) {
+  const nb = [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, x]) => inB(y, x) && !S.grid[y][x]);
+  if (nb.length) { const [y, x] = nb[Math.floor(Math.random() * nb.length)]; S.grid[y][x] = cell; return true; }
+  return placeRandom(cell);
+}
+function findPos(id) { for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) if (S.grid[r][c] && S.grid[r][c].id === id) return [r, c]; return null; }
+function emitAt(types, r, c) {
+  let lost = 0;
+  types.forEach(t => {
+    const cell = (t === 'nb1') ? { id: newId(), t: 'nb', k: 1 } : mkCell(t);
+    if (r == null ? placeRandom(cell) : placeNear(r, c, cell)) { if (t !== 'nb1') onCreated(t); } else lost++;
+  });
+  if (lost) { S.stats.escaped += lost; addLog(`有 ${lost} 個粒子找不到空位，逸出了恆星核心。`, 'text-gray-400'); }
+}
+function pickWeighted(list) { const tot = list.reduce((s, x) => s + x[1], 0); let r = Math.random() * tot; for (const x of list) { if ((r -= x[1]) < 0) return x[0]; } return list[0][0]; }
+const fmtE = v => (Math.round(v * 10) / 10).toFixed(1);
+
+// ======================= 反應式、守恆與紀錄 =======================
+function formatSide(list) {
+  const groups = [];
+  list.map(desc).forEach(d => { const g = groups.find(g => g.h === d.html); if (g) g.n++; else groups.push({ h: d.html, n: 1 }); });
+  return groups.map(g => (g.n > 1 ? g.n + ' ' : '') + g.h).join(' + ');
+}
+function conserve(lhs, rhs) {
+  const terms = (list, f) => list.map(desc).map(d => d[f]).filter(v => v !== 0);
+  const sum = a => a.reduce((p, q) => p + q, 0);
+  const fmt = a => a.length ? a.map((v, i) => (i > 0 && v < 0) ? `(${v})` : v).join('+') : '0';
+  const la = terms(lhs, 'A'), ra = terms(rhs, 'A'), lz = terms(lhs, 'Z'), rz = terms(rhs, 'Z');
+  const okA = sum(la) === sum(ra), okZ = sum(lz) === sum(rz);
+  return { ok: okA && okZ, html: `質量數 ${fmt(la)} = ${fmt(ra)} ${okA ? '✓' : '✗'}　原子序 ${fmt(lz)} = ${fmt(rz)} ${okZ ? '✓' : '✗'}` };
+}
+const sortL = list => list.slice().sort((x, y) => { const a = desc(x), b = desc(y); return (b.A - a.A) || (b.Z - a.Z); });
+function record(lhs, rhs, Q, tag, cls) {
+  lhs = sortL(lhs);
+  const eq = formatSide(lhs) + ' → ' + formatSide(rhs);
+  const c = conserve(lhs, rhs);
+  S.energy = Math.round((S.energy + Q) * 1000) / 1000;
+  let r = S.rx[eq];
+  if (!r) { if (S.rxCount < 300) { r = S.rx[eq] = { eq, chk: c.html, ok: c.ok, Q, n: 0, tag: tag || '', o: S.rxCount }; } S.rxCount++; }
+  if (r) r.n++;
+  const q = Q === 0 ? '' : Q > 0 ? ` <span class="text-orange-600 whitespace-nowrap">+${Q.toFixed(2)} MeV</span>` : ` <span class="text-sky-600 whitespace-nowrap">${Q.toFixed(2)} MeV（吸熱）</span>`;
+  addLog(`${tag ? `<strong>${tag}</strong>：` : ''}${eq}${q}`, cls, c.html);
+}
+function addLog(html, cls = '', chk = '') {
+  const e = { t: S.turn, h: html, c: cls, k: chk };
+  S.logs.push(e); if (S.logs.length > 250) S.logs.shift();
+  if (!HEADLESS) { const ul = $('synthesis-log'); ul.insertBefore(logLi(e), ul.firstChild); while (ul.children.length > 250) ul.lastChild.remove(); }
+}
+function logLi(e) {
+  const li = document.createElement('li');
+  li.className = e.c || '';
+  li.innerHTML = `<span class="font-bold text-gray-400">[${e.t}]</span> ${e.h}` + (e.k ? `<div class="log-chk text-xs text-gray-500 pl-6 ${conserveOn ? '' : 'hidden'}">${e.k}</div>` : '');
+  return li;
+}
+function renderLog() { const ul = $('synthesis-log'); ul.innerHTML = ''; S.logs.slice().reverse().forEach(e => ul.appendChild(logLi(e))); }
+
+function discoverZ(Z, quiet) {
+  if (Z < 1 || S.found.includes(Z)) return;
+  S.found.push(Z);
+  if (!quiet) { addLog(`🔭 發現新元素：<strong>${elName(Z)} (${SYMBOLS[Z - 1]})</strong>`, 'text-blue-600 font-bold'); audio.play('discovery'); }
+}
+function onCreated(type) {
+  if (!NUC[type]) return;
+  if (!S.iso.includes(type)) S.iso.push(type);
+  discoverZ(NUC[type].Z);
+  if (type === 'O-16') unlock('oxygen');
+  if (type === 'Fe-56') unlock('iron');
+}
+function unlock(id) {
+  if (!S.ach.includes(id)) {
+    S.ach.push(id);
+    const a = ACH.find(x => x.id === id);
+    if (!achAll.includes(id)) { achAll.push(id); store.set('fusion2_ach', achAll); }
+    if (a) { toast(`<div class="text-xs text-amber-700 font-bold">成就解鎖</div><div class="font-bold">${a.icon} ${a.name}</div><div class="text-xs text-gray-600">${a.desc}</div>`); audio.play('ach'); }
+  }
+}
+
+// ======================= 合併規則 =======================
+function canMergeCells(a, b, warn) {
+  if (!a || !b) return false;
+  if (S.mode === 'ch2') {
+    if (a.t === 'nb' && b.t === 'nb') return a.k === b.k && a.k < 32;
+    return (a.t === 'nuc' && b.t === 'nb') || (a.t === 'nb' && b.t === 'nuc');
+  }
+  const r = findRule(a.t, b.t);
+  if (!r) return false;
+  if (r.stage > S.stage) { if (warn) warnTemp(r, [a.t, b.t]); return false; }
+  return true;
+}
+function warnTemp(r, pair) {
+  const key = [r.a, r.b].sort().join('+');
+  if (S.warned[key]) return; S.warned[key] = 1;
+  const st = STAGES[r.stage];
+  let msg = `🌡️ ${formatSide(sortL(pair))} 撞在一起，但核心溫度不夠（需要「${st.name}」，${st.temp}）。原子核都帶正電，溫度越高才越能克服彼此的排斥。`;
+  if (r.stage > star().maxStage) msg += '<strong>這顆恆星質量不足，永遠達不到這個溫度。</strong>';
+  addLog(msg, 'text-gray-500');
+}
+
+function mergeCh1(a, b, keepId) {
+  const rule = findRule(a.t, b.t), o = pickOut(rule.outs);
+  const cell = mkCell(o.to, keepId); cell.mt = true;
+  if (o.emit.length) S.emits.push({ id: keepId, types: o.emit });
+  const first = !S.iso.includes(o.to);
+  record([a.t, b.t], [o.to, ...o.emit, ...o.lep], o.Q, rule.tag);
+  const key = [a.t, b.t].sort().join('+');
+  if (key === 'p+p' || key === 'p+p_high' || key === 'p_high+p_high') S.stats.he2++;
+  if (rule === RX['He-3+He-3']) unlock('pp');
+  if (rule === RX['H-2+H-3']) unlock('dt');
+  if (rule === RX['C-13+He-4']) unlock('nsource');
+  if (rule === RX['C-12+C-12']) unlock('carbonburn');
+  if (rule === RX['O-16+O-16']) unlock('oxyburn');
+  onCreated(o.to);
+  audio.play(first ? 'discovery' : 'merge');
+  return cell;
+}
+function mergeCh2(a, b, keepId) {
+  if (a.t === 'nb' && b.t === 'nb') {
+    const k = a.k * 2;
+    if (!S.warned.nb) { S.warned.nb = 1; addLog(`中子流匯聚成更強的中子束 n×${k}。（代表更密集的中子流，中子並沒有黏成一團）`, 'text-gray-500'); }
+    audio.play('merge');
+    return { id: keepId, t: 'nb', k, mt: true };
+  }
+  const nuc = a.t === 'nuc' ? a : b, nb = a.t === 'nb' ? a : b;
+  const A2 = nuc.A + nb.k;
+  const tag = nb.k === 1 ? 's 過程（慢中子捕獲）' : nb.k >= 8 ? 'r 過程（快中子捕獲）' : '中子捕獲';
+  record([nucD(nuc.A, nuc.Z), nbD(nb.k)], [nucD(A2, nuc.Z), 'γ'], 6.5 * nb.k, tag);
+  S.stats.capt++;
+  if (nb.k >= 8) unlock('rproc');
+  audio.play('merge');
+  return { id: keepId, t: 'nuc', A: A2, Z: nuc.Z, mt: true };
+}
+
+// ======================= 移動 =======================
+const VEC = { up: [-1, 0], down: [1, 0], left: [0, -1], right: [0, 1] };
+function move(dir) {
+  const [dr, dc] = VEC[dir];
+  const order = [0, 1, 2, 3], rev = [3, 2, 1, 0];
+  const rows = dr === 1 ? rev : order, cols = dc === 1 ? rev : order;
+  let moved = false;
+  for (const r of rows) for (const c of cols) {
+    const cell = S.grid[r][c]; if (!cell) continue;
+    let cr = r, cc = c;
+    while (inB(cr + dr, cc + dc) && !S.grid[cr + dr][cc + dc]) { cr += dr; cc += dc; }
+    const nr = cr + dr, nc = cc + dc;
+    const next = inB(nr, nc) ? S.grid[nr][nc] : null;
+    if (next && !cell.mt && !next.mt && canMergeCells(cell, next, true)) {
+      S.grid[nr][nc] = S.mode === 'ch2' ? mergeCh2(cell, next, next.id) : mergeCh1(cell, next, next.id);
+      S.grid[r][c] = null; moved = true;
+    } else if (cr !== r || cc !== c) {
+      S.grid[cr][cc] = cell; S.grid[r][c] = null; moved = true;
+    }
+  }
+  if (moved) { audio.play('move'); renderBoard(); }
+  return moved;
+}
+
+// ======================= 回合結束 =======================
+function findTriple() {
+  const he = (r, c) => inB(r, c) && S.grid[r][c] && S.grid[r][c].t === 'He-4';
+  for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID - 2; c++) if (he(r, c) && he(r, c + 1) && he(r, c + 2)) return { cells: [[r, c], [r, c + 1], [r, c + 2]], keep: 1 };
+  for (let c = 0; c < GRID; c++) for (let r = 0; r < GRID - 2; r++) if (he(r, c) && he(r + 1, c) && he(r + 2, c)) return { cells: [[r, c], [r + 1, c], [r + 2, c]], keep: 1 };
+  for (let r = 0; r < GRID - 1; r++) for (let c = 0; c < GRID - 1; c++) {
+    const sq = [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]].filter(([y, x]) => he(y, x));
+    if (sq.length >= 3) {
+      const three = sq.slice(0, 3);
+      const keep = three.findIndex((p, i) => { const o = three.filter((_, j) => j !== i); return (p[0] === o[0][0] && p[1] === o[1][1]) || (p[0] === o[1][0] && p[1] === o[0][1]); });
+      return { cells: three, keep: Math.max(0, keep) };
+    }
+  }
+  return null;
+}
+function tripleAlpha() {
+  const t = findTriple(); if (!t) return false;
+  if (S.stage < TRIPLE_ALPHA.stage) {
+    if (!S.warned.triple) { S.warned.triple = 1; addLog('🌡️ 三個 ⁴He 排在一起了，但要到「氦燃燒」（約 1 億 K）才會發生 3α 反應。', 'text-gray-500'); }
+    return false;
+  }
+  const [kr, kc] = t.cells[t.keep], keepId = S.grid[kr][kc].id;
+  t.cells.forEach(([r, c]) => { S.grid[r][c] = null; });
+  S.grid[kr][kc] = Object.assign(mkCell('C-12', keepId), { mt: true });
+  record(['He-4', 'He-4', 'He-4'], ['C-12', 'γ'], TRIPLE_ALPHA.Q, '3α 反應', 'text-purple-700');
+  unlock('triple'); onCreated('C-12'); audio.play('special');
+  return true;
+}
+function flushEmits() {
+  const list = S.emits; S.emits = [];
+  list.forEach(e => { const p = findPos(e.id); emitAt(e.types, p ? p[0] : null, p ? p[1] : null); });
+}
+function decayPass() {
+  const list = [];
+  for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) { const x = S.grid[r][c]; if (x && x.cd != null) list.push([r, c, x]); }
+  let off = 0;
+  list.forEach(([r, c, cell]) => {
+    if (S.grid[r][c] !== cell) return;
+    cell.cd--; if (cell.cd > 0) return;
+    const o = pickOut(DK[cell.t].outs);
+    S.grid[r][c] = mkCell(o.to, cell.id);
+    if (cell.t === 'p_high') { addLog(`${I('p_high')} 能量耗盡，冷卻成普通質子。`, 'text-gray-400'); return; }
+    const cls = cell.t === 'He-2' ? (o.to === 'H-2' ? 'text-purple-700 font-bold' : 'text-gray-500') : 'text-red-600';
+    record([cell.t], [o.to, ...o.emit, ...o.lep], o.Q, o.kind, cls);
+    emitAt(o.emit, r, c);
+    onCreated(o.to);
+    if (cell.t === 'He-2') { if (o.to === 'H-2') { S.stats.weak++; unlock('weak'); } else S.stats.split++; }
+    if (cell.t === 'N-13') unlock('cno');
+    if (cell.t === 'Co-56') unlock('nickel');
+    audio.play('decay', off); off += 0.05;
+  });
+}
+function checkStage() {
+  const st = star();
+  while (S.stage < st.maxStage && S.energy >= st.th[S.stage + 1]) {
+    S.stage++;
+    const sg = STAGES[S.stage];
+    addLog(`🔥 <strong>核心升溫到${sg.temp}，進入「${sg.name}」！</strong>`, 'text-orange-600 font-bold');
+    toast(`<div class="font-bold text-orange-600">🔥 進入${sg.name}</div><div class="text-xs text-gray-600">核心溫度${sg.temp}</div>`);
+    audio.play('stage');
+    if (S.stage === 2) unlock('stage2');
+    S.queue.push('p_high');
+  }
+}
+function endTurnCh2() {
+  for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+    const x = S.grid[r][c];
+    if (!x || x.t !== 'nuc' || x.mt) continue;
+    const ex = zStable(x.A) - x.Z;
+    if (ex > 0.5) {
+      const n = Math.min(Math.max(1, Math.floor(ex / 2)), Math.floor(ex + 0.5));
+      const Z0 = x.Z, Z1 = Z0 + n;
+      S.grid[r][c] = { id: x.id, t: 'nuc', A: x.A, Z: Z1 };
+      record([nucD(x.A, Z0)], [nucD(x.A, Z1), ...Array(n).fill('e⁻'), ...Array(n).fill('ν̄')], 1.5 * n, n > 1 ? `連續 ${n} 次 β⁻ 衰變` : 'β⁻ 衰變', 'text-red-600');
+      for (let z = Z0 + 1; z <= Z1; z++) discoverZ(z);
+      S.stats.beta += n; unlock('beta'); audio.play('decay');
+    }
+    const y = S.grid[r][c];
+    if (y.A >= 250) {
+      const Z1 = Math.round(y.Z * 0.42), Z2 = y.Z - Z1, A1 = Math.round((y.A - 2) * 0.42), A2 = y.A - 2 - A1;
+      S.grid[r][c] = { id: y.id, t: 'nuc', A: A1, Z: Z1 };
+      record([nucD(y.A, y.Z)], [nucD(A2, Z2), nucD(A1, Z1), nbD(1), nbD(1)], 200, '核分裂', 'text-purple-700 font-bold');
+      if (!placeNear(r, c, { id: newId(), t: 'nuc', A: A2, Z: Z2 })) addLog('分裂碎片逸出了。', 'text-gray-400');
+      emitAt(['nb1', 'nb1'], r, c);
+      discoverZ(Z1); discoverZ(Z2); S.stats.fiss++; unlock('fission');
+    }
+  }
+}
+function spawnOne() {
+  if (S.queue.length) { const t = S.queue.shift(); placeRandom(mkCell(t)); onCreated(t); return; }
+  if (S.mode === 'ch2') {
+    const nucs = S.grid.flat().filter(x => x && x.t === 'nuc').length;
+    if ((nucs < 2 && Math.random() < 0.3) || (nucs < 4 && Math.random() < 0.06)) placeRandom({ id: newId(), t: 'nuc', A: 56, Z: 26 });
+    else placeRandom({ id: newId(), t: 'nb', k: pickWeighted([[1, 20], [2, 30], [4, 30], [8, 15], [16, 5]]) });
+    return;
+  }
+  const st = star();
+  const table = SPAWN[S.stage].map(([t, w]) => [t, t === 'n' ? w * st.nBoost : w]);
+  let t = pickWeighted(table);
+  if (t === 'p' && Math.random() < HIGH_FRAC[S.stage] + (S.stage >= 2 ? st.pBoost : 0)) t = 'p_high';
+  if (placeRandom(mkCell(t))) {
+    onCreated(t);
+    if (t === 'p_high' && S.highLogged < 3) { S.highLogged++; addLog(`一個<strong>高能質子</strong> ${I('p_high')} 出現了！它能撞進較重的原子核，但很快會冷卻。`, 'text-yellow-700'); }
+  }
+}
+function endTurn() {
+  S.turn++;
+  if (S.mode === 'ch2') endTurnCh2();
+  else { flushEmits(); tripleAlpha(); decayPass(); checkStage(); }
+  spawnOne();
+  S.grid.flat().forEach(x => { if (x) delete x.mt; });
+  checkMilestones();
+  renderBoard(); updateUI();
+  isMoving = false;
+  save();
+  checkEnd();
+}
+function checkMilestones() {
+  const f = z => S.found.includes(z);
+  if (f(3) && f(4) && f(5)) unlock('spall');
+  if (S.mode !== 'ch2' && CH1_Z.every(f)) unlock('collector');
+  if (S.found.some(z => z >= 57 && z <= 71)) unlock('lanth');
+  if (f(79)) unlock('gold');
+  if (f(82)) unlock('lead');
+  if (f(92)) unlock('uranium');
+}
+function isLocked() {
+  if (emptyCells().length) return false;
+  for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+    if (r < GRID - 1 && canMergeCells(S.grid[r][c], S.grid[r + 1][c])) return false;
+    if (c < GRID - 1 && canMergeCells(S.grid[r][c], S.grid[r][c + 1])) return false;
+  }
+  return true;
+}
+function checkEnd() {
+  if (S.over) return;
+  if (S.mode !== 'ch2') {
+    if (S.grid.flat().some(x => x && x.t === star().goal)) return finish(star().ending);
+    if (star().life && S.turn >= star().life) return finish('shortLife');
+  }
+  else if (!S.goldDone && S.found.includes(79)) return finish('gold');
+  if (isLocked()) finish('fizzle');
+}
+function finish(key) {
+  const E = ENDINGS[key];
+  S.over = true; S.ending = key; S.endings.push(key);
+  if (E.ach) unlock(E.ach);
+  if ((key === 'neutronStar' || key === 'blackHole') && S.undosUsed === 0) unlock('noundo');
+  if (key === 'gold') S.goldDone = true;
+  addLog(`<strong>${E.title}</strong>`, 'text-orange-700 font-bold');
+  store.del('fusion2_save');
+  if (HEADLESS) return;
+  updateUI();
+  if (key === 'fizzle' || key === 'shortLife') { audio.play('lose'); showEndModal(key); return; }
+  let items = (E.anim || []).map(k => ({ html: nucHTML(k), cls: NUC[k].cls }));
+  if (key === 'gold') { const au = S.grid.flat().find(x => x && x.t === 'nuc' && x.Z >= 79) || { A: 197, Z: 79 }; items = [{ html: isoHTML(au.A, au.Z, SYMBOLS[au.Z - 1]), cls: 'bg-yellow-300 text-yellow-900' }]; }
+  animRunning = true;
+  $('main-container').classList.add('opacity-0'); $('win-animation-container').classList.remove('hidden');
+  const card = $('win-animation-card');
+  items.forEach((it, i) => endTimers.push(setTimeout(() => {
+    card.classList.remove('win-animation-card');
+    card.className = `w-48 h-48 sm:w-64 sm:h-64 p-2 flex items-center justify-center text-5xl sm:text-7xl font-bold rounded-lg ${it.cls}`;
+    card.innerHTML = it.html; void card.offsetWidth; card.classList.add('win-animation-card');
+    audio.play('end', E.sound);
+  }, i * 2200)));
+  endTimers.push(setTimeout(() => {
+    animRunning = false;
+    $('win-animation-container').classList.add('hidden'); $('main-container').classList.remove('opacity-0');
+    showEndModal(key);
+  }, items.length * 2200 + 200));
+}
+function showEndModal(key) {
+  const E = ENDINGS[key];
+  $('modal-title').textContent = E.title;
+  $('modal-content').innerHTML = E.text + `<p class="mt-4 font-bold text-center">共 ${S.turn} 回合・釋放 ${fmtE(S.energy)} MeV・發現 ${S.found.length} 種元素</p>`;
+  const btns = [['📝 查看我的恆星報告', 'bg-orange-500 hover:bg-orange-600 text-white', () => { closeModal('game-modal'); openReport(); }]];
+  if (key === 'neutronStar' || key === 'blackHole') btns.push(['✨ 前往第二章：重元素的誕生', 'bg-sky-600 hover:bg-sky-700 text-white', () => { closeModal('game-modal'); newGame('ch2', false); }]);
+  if (key === 'gold') btns.push(['☢️ 繼續挑戰：合成鈾', 'bg-green-600 hover:bg-green-700 text-white', () => { S.over = false; closeModal('game-modal'); save(); updateUI(); }]);
+  btns.push(['選擇新的恆星', 'bg-gray-500 hover:bg-gray-600 text-white', () => { closeModal('game-modal'); openStart(); }]);
+  const box = $('modal-buttons'); box.innerHTML = '';
+  btns.forEach(([t, cls, fn]) => { const b = document.createElement('button'); b.className = `w-full px-5 py-3 font-bold rounded-lg ${cls}`; b.textContent = t; b.onclick = fn; box.appendChild(b); });
+  openModal('game-modal');
+}
+
+// ======================= 畫面 =======================
+function visual(cell) {
+  if (cell.t === 'nb') {
+    const k = cell.k, cls = { 1: 'bg-gray-300 text-gray-800', 2: 'bg-gray-400 text-gray-900', 4: 'bg-slate-500 text-white', 8: 'bg-slate-600 text-white', 16: 'bg-slate-700 text-white', 32: 'bg-slate-800 text-white' }[k];
+    const html = k === 1 ? isoHTML(1, 0, 'n') : `<div class="text-center">${isoHTML(1, 0, 'n')}×${k}<div class="text-[10px] font-normal opacity-80 mt-1">中子束</div></div>`;
+    return { key: 'nb' + k, cls: cls + ' text-base md:text-xl', html };
+  }
+  if (cell.t === 'nuc') {
+    const Z = cell.Z;
+    const cls = Z === 79 ? 'bg-yellow-300 text-yellow-900' : Z >= 84 ? 'bg-emerald-400 text-emerald-950' : Z >= 80 ? 'bg-gray-400 text-gray-900' : Z >= 72 ? 'bg-slate-300 text-slate-900'
+      : Z >= 57 ? 'bg-violet-300 text-violet-900' : Z >= 39 ? 'bg-sky-300 text-sky-900' : Z >= 29 ? 'bg-teal-300 text-teal-900' : 'bg-orange-500 text-white';
+    return { key: `nuc${cell.A}-${Z}`, cls: cls + ' text-sm md:text-lg', html: `<div class="text-center">${isoHTML(cell.A, Z, SYMBOLS[Z - 1])}<div class="text-[10px] font-normal mt-1">${elName(Z)}</div></div>`, rich: zStable(cell.A) - Z > 0.5 };
+  }
+  const d = NUC[cell.t];
+  return { key: cell.t, cls: d.cls + ' text-base md:text-xl', html: nucHTML(cell.t), high: d.high, quiet: d.quiet };
+}
+function renderBoard() {
+  if (HEADLESS) return;
+  const layer = $('board-layer'), seen = new Set();
+  for (let r = 0; r < GRID; r++) for (let c = 0; c < GRID; c++) {
+    const cell = S.grid[r][c]; if (!cell) continue;
+    seen.add(cell.id);
+    let w = tileEls.get(cell.id), inner;
+    if (!w) {
+      w = document.createElement('div'); w.className = 'tile-wrap';
+      inner = document.createElement('div'); w.appendChild(inner);
+      layer.appendChild(w); tileEls.set(cell.id, w);
+      inner.classList.add('tile-spawned');
+      inner.addEventListener('animationend', () => inner.classList.remove('tile-spawned'), { once: true });
+    }
+    inner = w.firstChild;
+    w.style.setProperty('--x', `${c * 100}%`); w.style.setProperty('--y', `${r * 100}%`);
+    const v = visual(cell);
+    if (w.dataset.key !== v.key) {
+      const isNew = !w.dataset.key;
+      inner.className = `tile-inner ${v.cls}` + (isNew ? ' tile-spawned' : '');
+      inner.innerHTML = v.html;
+      if (!isNew) { inner.classList.add('tile-merged'); inner.addEventListener('animationend', () => inner.classList.remove('tile-merged'), { once: true }); }
+      w.dataset.key = v.key;
+    }
+    inner.classList.toggle('high-energy-pulse', !!v.high);
+    inner.classList.toggle('unstable-pulse', (!v.high && cell.cd != null && !v.quiet) || !!v.rich);
+    let badge = inner.querySelector('.badge');
+    const btxt = v.rich ? 'β⁻' : cell.cd != null ? String(cell.cd) : '';
+    if (btxt) { if (!badge) { badge = document.createElement('span'); inner.appendChild(badge); } badge.className = 'badge' + (v.quiet ? ' badge-quiet' : ''); badge.textContent = btxt; }
+    else if (badge) badge.remove();
+  }
+  for (const [id, w] of tileEls) if (!seen.has(id)) { w.remove(); tileEls.delete(id); }
+}
+function setupBoard() {
+  const layer = $('board-layer'); layer.innerHTML = ''; tileEls.clear();
+  for (let i = 0; i < 16; i++) {
+    const w = document.createElement('div'); w.className = 'cell-wrap';
+    w.style.setProperty('--x', `${(i % 4) * 100}%`); w.style.setProperty('--y', `${Math.floor(i / 4) * 100}%`);
+    w.innerHTML = '<div class="w-full h-full bg-gray-300 rounded-md"></div>'; layer.appendChild(w);
+  }
+}
+let originOn = store.get('fusion2_origin', false), conserveOn = store.get('fusion2_conserve', true);
+function setupPeriodicTable() {
+  const pt = $('periodic-table'); pt.innerHTML = '';
+  for (let Z = 1; Z <= 118; Z++) {
+    const [r, c] = ptPos(Z), d = document.createElement('div');
+    d.className = 'pt-cell'; d.textContent = SYMBOLS[Z - 1]; d.dataset.z = Z;
+    d.style.gridRow = r; d.style.gridColumn = c; d.title = `${Z} ${elName(Z)}`;
+    pt.appendChild(d);
+  }
+  [[6, '57–71'], [7, '89–103']].forEach(([r, t]) => { const d = document.createElement('div'); d.className = 'pt-cell text-gray-400'; d.style.cursor = 'default'; d.style.fontSize = '6px'; d.style.gridRow = r; d.style.gridColumn = 3; d.textContent = t; pt.appendChild(d); });
+  updatePeriodicTable();
+}
+function updatePeriodicTable() {
+  if (HEADLESS || !S) return;
+  const reach = S.mode === 'ch2' ? (Z => Z >= 26 && Z <= 92) : (Z => CH1_Z.includes(Z));
+  $('periodic-table').querySelectorAll('[data-z]').forEach(d => {
+    const Z = +d.dataset.z, found = S.found.includes(Z);
+    d.style.background = ''; d.style.color = '';
+    if (originOn) {
+      const o = originOf(Z);
+      d.className = 'pt-cell' + (found ? ' pt-found-ring' : '');
+      d.style.background = o.hex; d.style.color = o.fg; d.style.opacity = found ? '1' : '0.55';
+    } else {
+      d.style.opacity = '1';
+      d.className = 'pt-cell ' + (found ? 'bg-green-300 text-green-900' : reach(Z) ? 'bg-gray-200 text-gray-500 hover:bg-gray-300' : 'bg-gray-50 text-gray-300');
+    }
+  });
+  $('pt-legend').innerHTML = originOn
+    ? ORIGIN_ORDER.map(k => `<span class="inline-flex items-center gap-1"><i style="background:${ORIGINS[k].hex};width:10px;height:10px;display:inline-block;border-radius:2px"></i>${ORIGINS[k].name}</span>`).join('') + '<span>（黑框＝已發現；主要來源，簡化示意）</span>'
+    : `<span><i class="inline-block w-2.5 h-2.5 rounded-sm bg-green-300 align-middle"></i> 已發現 ${S.found.length} 種</span><span><i class="inline-block w-2.5 h-2.5 rounded-sm bg-gray-200 align-middle"></i> 這一章可以合成</span>`;
+}
+function stageBar() {
+  const bar = $('stage-bar');
+  if (S.mode === 'ch2') {
+    bar.className = 'grid grid-cols-2 gap-1 text-center text-xs';
+    bar.innerHTML = '<div class="rounded p-1.5 bg-teal-100 text-teal-900"><strong>s 過程</strong><br>一次一顆中子・慢</div><div class="rounded p-1.5 bg-amber-100 text-amber-900"><strong>r 過程</strong><br>n×8 以上中子束・快</div>';
+    const heavy = S.grid.flat().filter(x => x && x.t === 'nuc').reduce((m, x) => x.Z > m ? x.Z : m, 26);
+    $('stage-progress').innerHTML = `目前最重的元素：<strong>${elName(heavy)}（Z=${heavy}）</strong>${heavy < 79 ? `・離金還差 ${79 - heavy} 個質子` : heavy < 92 ? `・離鈾還差 ${92 - heavy} 個質子` : ''}`;
+    return;
+  }
+  bar.className = 'grid grid-cols-5 gap-1 text-center text-xs';
+  const st = star();
+  bar.innerHTML = STAGES.slice(1).map((sg, i) => {
+    const n = i + 1;
+    const cls = n === S.stage ? 'bg-orange-500 text-white font-bold' : n < S.stage ? 'bg-orange-200 text-orange-900' : n <= st.maxStage ? 'bg-gray-200 text-gray-600' : 'bg-gray-100 text-gray-300';
+    return `<div class="rounded p-1 ${cls}" title="${sg.temp}">${sg.name}<div class="text-[10px] opacity-80">${n <= st.maxStage ? sg.temp.replace('約 ', '') : '無法到達'}</div></div>`;
+  }).join('');
+  $('stage-progress').innerHTML = S.stage < st.maxStage
+    ? `再釋放 <strong>${fmtE(st.th[S.stage + 1] - S.energy)} MeV</strong>，核心就會升溫到「${STAGES[S.stage + 1].name}」`
+    : st.maxStage < 5 ? `這顆恆星質量不夠，最高只能到「${STAGES[st.maxStage].name}」。目標：合成 ${I(st.goal)}` : `已到最高溫階段。目標：合成 ${I(st.goal)}`;
+  if (st.life) $('stage-progress').innerHTML += `<span class="${st.life - S.turn <= 15 ? 'text-red-600 font-bold' : ''}">・恆星壽命剩 ${Math.max(0, st.life - S.turn)} 回合</span>`;
+}
+function computeHint() {
+  if (S.over) return S.ending === 'fizzle' ? '這顆恆星熄滅了。按「新遊戲」再試一次！' : '這顆恆星走完了它的一生。看看「📝 報告」，或選擇新的恆星。';
+  if (S.mode === 'ch2') {
+    const nucs = S.grid.flat().filter(x => x && x.t === 'nuc');
+    const heavy = nucs.reduce((m, x) => (!m || x.Z > m.Z) ? x : m, null);
+    let s = `把中子 ${isoHTML(1, 0, 'n')} 推進原子核（中子捕獲）。中子太多時會 <strong>β⁻ 衰變</strong>：中子變質子，原子序 +1。<br>兩個相同的中子束相撞會變成更強的中子束。`;
+    if (heavy) s += `<br>目前最重：${isoHTML(heavy.A, heavy.Z, SYMBOLS[heavy.Z - 1])}（${elName(heavy.Z)}）。` + (heavy.Z < 79 ? `離<strong>金 (Z=79)</strong> 還差 ${79 - heavy.Z} 個質子。` : '已經超過金了！挑戰<strong>鈾 (Z=92)</strong>。');
+    return s;
+  }
+  const st = star();
+  if (S.stage === 1) {
+    if (!hasIso('H-2')) return `把兩個 ${I('p')} 推在一起。大多數 ${I('He-2')} 會立刻分裂回質子，少數會經由弱作用變成氘 ${I('H-2')}——多試幾次！`;
+    if (!hasIso('He-3')) return `${I('H-2')} + ${I('p')} → ${I('He-3')}：把氘和質子推在一起。`;
+    if (!hasIso('He-4')) return `${I('He-3')} + ${I('He-3')} → ${I('He-4')} + 2 ${I('p')}（或 ${I('H-2')} + ${I('H-3')} → ${I('He-4')} + n）`;
+    return `${I('He-4')} 在這個溫度還不會再融合。繼續製造 ${I('He-4')}，累積能量讓核心升溫。`;
+  }
+  if (S.stage === 2) {
+    if (!hasIso('C-12')) return `把三個 ${I('He-4')} 排成一直線或 L 形，觸發 <strong>3α 反應</strong>產生 ${I('C-12')}！（只撞兩個會變成 ${I('Be-8')}，它會立刻分裂）`;
+    if (!hasIso('O-16')) return `<strong>α 捕獲</strong>：${I('C-12')} + ${I('He-4')} → ${I('O-16')}`;
+    return `${I('O-16')} + ${I('He-4')} → ${I('Ne-20')}。出現 ${I('p_high')} 時，試試 ${I('C-12')} + ${I('p_high')} 啟動 CNO 循環。`;
+  }
+  if (S.stage === 3) return `<strong>碳燃燒</strong>：${I('C-12')} + ${I('C-12')} → ${I('Ne-20')} + ${I('He-4')} 或 ${I('Na-23')} + ${I('p')}<br>${I('Ne-20')} + ${I('He-4')} → ${I('Mg-24')}，${I('Mg-24')} + ${I('He-4')} → ${I('Si-28')}`;
+  if (S.stage === 4) return `<strong>氧燃燒</strong>：${I('O-16')} + ${I('O-16')} → ${I('Si-28')} + ${I('He-4')} 或 ${I('P-31')} + ${I('p')}<br>${I('Si-28')} + ${I('He-4')} → ${I('S-32')}`;
+  const ladder = ['S-32', 'Ar-36', 'Ca-40', 'Ti-44', 'Cr-48', 'Fe-52', 'Ni-56'];
+  return `<strong>矽燃燒</strong>：一路用 ${I('He-4')} 往上爬：<br>` + ladder.map(k => hasIso(k) ? `<strong>${I(k)}</strong>` : `<span class="opacity-50">${I(k)}</span>`).join(' → ') + ` → 衰變成 ${I('Fe-56')}！<br><span class="text-xs text-gray-500">不穩定的 ⁴⁴Ti、⁴⁸Cr、⁵²Fe 衰變後，也能繼續用 ⁴He 捕獲走到 ⁵⁶Fe。</span>`;
+}
+const TUT = [
+  { done: () => hasIso('He-2') || hasIso('H-2'), text: () => `這是恆星的核心，最多的原料是質子 ${I('p')}。用方向鍵或滑動，把兩個質子推在一起！` },
+  { done: () => hasIso('H-2'), text: () => `兩個質子結合成 ${I('He-2')}，但它極不穩定：大多數立刻分裂回兩個質子，少數會經由「弱作用」變成氘 ${I('H-2')}。多撞幾次！` },
+  { done: () => hasIso('He-3'), text: () => `成功得到氘了！現在把 ${I('H-2')} 和一個 ${I('p')} 推在一起。` },
+  { done: () => hasIso('He-4'), text: () => `兩個 ${I('He-3')} 相撞會變成 ${I('He-4')}，並放出 2 個質子——注意看棋盤上冒出來的質子！` },
+  { done: () => S.stage >= 2, text: () => `你完成了質子-質子鏈：4 個質子 → 1 個氦，共放出約 26.7 MeV。勾選日誌的「顯示守恆檢查」看看質量數和原子序。繼續累積能量讓核心升溫。` },
+  { done: () => hasIso('C-12'), text: () => `核心升溫到約 1 億 K，<strong>氦燃燒</strong>開始！把三個 ${I('He-4')} 排成一直線或 L 形，觸發 3α 反應產生碳。` },
+  { done: () => hasIso('O-16'), text: () => `碳誕生了！把 ${I('C-12')} 和 ${I('He-4')} 推在一起，合成氧。` },
+];
+function updateTutorial() {
+  const ban = $('tutorial-banner');
+  if (!S || S.tut < 0 || S.mode === 'ch2') { ban.classList.add('hidden'); return; }
+  const i = TUT.findIndex(s => !s.done());
+  if (i < 0) { S.tut = -1; store.set('fusion2_tut_seen', true); ban.classList.add('hidden'); toast('<div class="font-bold">🎓 教學完成！</div><div class="text-xs text-gray-600">接下來靠你自己了。</div>'); return; }
+  S.tut = i;
+  $('tut-step').textContent = `新手教學 ${i + 1} / ${TUT.length}`;
+  $('tut-text').innerHTML = TUT[i].text();
+  ban.classList.remove('hidden');
+}
+function updateUI() {
+  if (HEADLESS || !S) return;
+  $('energy').textContent = fmtE(S.energy);
+  $('turn-counter').textContent = S.turn;
+  $('stage-label').textContent = S.mode === 'ch2' ? '中子捕獲' : STAGES[S.stage].name;
+  $('mode-subtitle').textContent = S.mode === 'ch2' ? '第二章：重元素的誕生' : `第一章：${star().name}（${star().mass}）`;
+  $('undo-left').textContent = S.undosLeft;
+  $('undo-button').disabled = !prevSnap || S.undosLeft <= 0 || S.over;
+  $('ach-count').textContent = achAll.length;
+  $('hint-content').innerHTML = computeHint();
+  stageBar(); updatePeriodicTable(); updateTutorial();
+}
+function rebuildAll() { if (HEADLESS) return; setupBoard(); renderBoard(); renderLog(); updateUI(); }
+function toast(html) {
+  if (HEADLESS) return;
+  const d = document.createElement('div');
+  d.className = 'toast bg-white border border-gray-200 shadow-lg rounded-lg px-4 py-2 text-sm max-w-xs';
+  d.innerHTML = html; $('toast-container').appendChild(d);
+  setTimeout(() => { d.classList.add('toast-out'); setTimeout(() => d.remove(), 400); }, 3200);
+}
+function save() { if (!S || HEADLESS) return; if (S.over && S.mode !== 'ch2') store.del('fusion2_save'); else if (!S.over) store.set('fusion2_save', S); }
+
+// ======================= 視窗 =======================
+const anyModal = () => !!document.querySelector('.modal:not(.hidden)');
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModal(id) { $(id).classList.add('hidden'); }
+function openStart() {
+  const saved = store.get('fusion2_save', null);
+  $('continue-btn').classList.toggle('hidden', !(saved && saved.v === 2 && !saved.over));
+  $('start-close').classList.toggle('hidden', !S);
+  $('tut-check').checked = !store.get('fusion2_tut_seen', false);
+  openModal('start-modal');
+}
+function wayLines(Z) {
+  const lines = [], seen = new Set(), add = (eq, st) => { if (!seen.has(eq)) { seen.add(eq); lines.push([eq, st]); } };
+  if (Z === 6) add(`3 ${I('He-4')} → ${I('C-12')} + γ（3α 反應）`, 2);
+  Object.values(RX).forEach(r => r.outs.forEach(o => { if ([o.to, ...o.emit].some(x => NUC[x].Z === Z) && !(Z === 1 && o.emit.includes('p') && NUC[o.to].Z !== 1)) add(formatSide(sortL([r.a, r.b])) + ' → ' + formatSide([o.to, ...o.emit, ...o.lep]), r.stage); }));
+  Object.entries(DK).forEach(([k, d]) => d.outs.forEach(o => { if (k !== 'p_high' && NUC[o.to].Z === Z && NUC[k].Z !== Z) add(formatSide([k]) + ' → ' + formatSide([o.to, ...o.emit, ...o.lep]), 0); }));
+  return lines;
+}
+function showElementInfo(Z) {
+  const o = originOf(Z), found = S.found.includes(Z);
+  $('info-title').innerHTML = `${elName(Z)} <span class="text-gray-500">${SYMBOLS[Z - 1]}</span> <span class="text-base font-normal text-gray-400">原子序 ${Z}</span>`;
+  let h = `<p class="mb-2">${found ? '✅ 你已經發現這個元素。' : '尚未發現。'}</p>`;
+  h += `<p class="mb-3"><span class="inline-block px-2 rounded text-sm font-bold" style="background:${o.hex};color:${o.fg}">宇宙主要來源：${o.name}</span><br><span class="text-sm text-gray-600">${o.desc}</span></p>`;
+  if (CH1_Z.includes(Z)) {
+    const maxS = S.mode === 'ch2' ? 5 : star().maxStage;
+    h += '<p class="font-bold mb-1">在第一章怎麼合成：</p><ul class="space-y-1 text-sm">' + wayLines(Z).map(([eq, st]) =>
+      `<li>• ${eq} <span class="text-xs ${st > maxS ? 'text-red-500' : 'text-gray-500'}">${st === 0 ? '（衰變）' : `（${STAGES[st].name}${st > maxS ? '，這顆恆星達不到' : ''}）`}</span></li>`).join('') + '</ul>';
+    if ([3, 4, 5].includes(Z)) h += '<p class="text-sm text-red-600 mt-2">注意：鋰、鈹、硼很容易被質子摧毀，所以宇宙中很稀少。</p>';
+  }
+  if (Z > 26 && Z <= 92) h += '<p class="mt-2 text-sm">在<strong>第二章</strong>：原子核捕獲中子後 β⁻ 衰變，原子序一格一格往上爬，就能得到它。</p>';
+  if (Z > 92) h += '<p class="mt-2 text-sm">比鈾重的元素在自然界幾乎不存在，主要在實驗室中合成。</p>';
+  $('info-body').innerHTML = h;
+  openModal('info-modal');
+}
+function showAchievements() {
+  $('ach-list').innerHTML = ACH.map(a => { const ok = achAll.includes(a.id); return `<div class="flex gap-2 items-start rounded-lg p-2 ${ok ? 'bg-amber-50 border border-amber-300' : 'bg-gray-50 border border-gray-200 opacity-60'}"><div class="text-2xl">${ok ? a.icon : '🔒'}</div><div><div class="font-bold text-sm">${a.name}</div><div class="text-xs text-gray-600">${a.desc}</div></div></div>`; }).join('');
+  openModal('ach-modal');
+}
+
+// ======================= 恆星報告（學習單） =======================
+const REPORT_CSS = `
+.rep{font-size:14px;color:#1f2937;line-height:1.6}
+.rep h1{font-size:22px;margin:0 0 2px;font-weight:700}
+.rep h2{font-size:16px;margin:18px 0 6px;font-weight:700;border-left:4px solid #f97316;padding-left:8px}
+.rep table{border-collapse:collapse;width:100%}
+.rep td,.rep th{border:1px solid #d1d5db;padding:4px 6px;text-align:left;vertical-align:top}
+.rep th{background:#f3f4f6;font-weight:700}
+.rep .meta td:first-child{width:28%;background:#f9fafb;font-weight:700}
+.rep .chips span{display:inline-block;border:1px solid #d1d5db;border-radius:999px;padding:0 8px;margin:2px;font-size:13px}
+.rep .ok{color:#15803d;font-weight:700}
+.rep .bad{color:#b91c1c;font-weight:700}
+.rep .muted{color:#6b7280;font-size:12px}
+.rep .chk{color:#4b5563;font-size:12px}
+.rep .line{border-bottom:1px solid #9ca3af;height:30px}
+.rep .q{margin-top:12px;font-weight:700}
+.rep .pt{display:grid;grid-template-columns:repeat(18,1fr);grid-template-rows:repeat(7,auto) 6px repeat(2,auto);gap:2px;max-width:680px}
+.rep .pt div{font-size:10px;text-align:center;padding:4px 0;border-radius:3px;line-height:1}
+.rep .pt .found{box-shadow:inset 0 0 0 2px #111827;font-weight:900}
+.rep .legend{margin-top:6px}
+.rep .legend span{display:inline-flex;align-items:center;margin-right:12px;font-size:12px}
+.rep .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px}
+.rep .iso{display:inline-flex;flex-direction:column;text-align:right;vertical-align:middle;margin-right:.08em;line-height:1}
+.rep .iso sup,.rep .iso sub{font-size:.55em;line-height:1.1;position:static;vertical-align:baseline}
+.rep svg text{font-family:inherit}
+@media print{.rep h2{break-after:avoid}.rep .avoid{break-inside:avoid}}
+`;
+{ const s = document.createElement('style'); s.textContent = REPORT_CSS; document.head.appendChild(s); }
+const SUP = s => String(s).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const BE = [['H-2', 2, 1, 1.112], ['H-3', 3, 1, 2.827], ['He-3', 3, 2, 2.573], ['He-4', 4, 2, 7.074], ['Li-6', 6, 3, 5.332], ['Be-9', 9, 4, 6.463], ['B-11', 11, 5, 6.928], ['C-12', 12, 6, 7.680],
+  ['N-14', 14, 7, 7.476], ['O-16', 16, 8, 7.976], ['Ne-20', 20, 10, 8.032], ['Na-23', 23, 11, 8.112], ['Mg-24', 24, 12, 8.261], ['Al-27', 27, 13, 8.332], ['Si-28', 28, 14, 8.448], ['P-31', 31, 15, 8.481],
+  ['S-32', 32, 16, 8.493], ['Cl-35', 35, 17, 8.520], ['Ar-36', 36, 18, 8.520], ['Ca-40', 40, 20, 8.551], ['Ti-48', 48, 22, 8.723], ['Cr-52', 52, 24, 8.776], ['Fe-56', 56, 26, 8.790], ['-', 62, 28, 8.795],
+  ['Z', 88, 38, 8.733], ['Z', 138, 56, 8.393], ['Z', 197, 79, 7.916], ['Z', 208, 82, 7.868], ['Z', 238, 92, 7.570]];
+function bindingChart() {
+  const W = 640, H = 300, L = 52, R = 16, T = 30, B = 46;
+  const x = A => L + (Math.sqrt(A) - Math.sqrt(1)) / (Math.sqrt(250) - 1) * (W - L - R);
+  const y = v => T + (1 - v / 9) * (H - T - B);
+  const pts = BE.map(([k, A, Z, v]) => ({ A, Z, v, lab: `${SUP(A)}${SYMBOLS[Z - 1]}`, got: k === 'Z' ? S.found.includes(Z) : k !== '-' && S.iso.includes(k) })).sort((a, b) => a.A - b.A);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px" role="img" aria-label="每個核子平均結合能與質量數的關係">`;
+  for (let v = 0; v <= 9; v += 1) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e7eb" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#6b7280">${v}</text>`;
+  [1, 4, 16, 56, 100, 200].forEach(A => { s += `<line x1="${x(A)}" x2="${x(A)}" y1="${H - B}" y2="${H - B + 4}" stroke="#9ca3af"/><text x="${x(A)}" y="${H - B + 17}" font-size="11" text-anchor="middle" fill="#6b7280">${A}</text>`; });
+  s += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#9ca3af"/>`;
+  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" font-size="12" text-anchor="middle" fill="#374151">質量數 A（平方根刻度）</text>`;
+  s += `<text x="14" y="${(T + H - B) / 2}" font-size="12" text-anchor="middle" fill="#374151" transform="rotate(-90 14 ${(T + H - B) / 2})">每個核子的平均結合能 (MeV)</text>`;
+  s += `<line x1="${x(58)}" x2="${x(58)}" y1="${T + 6}" y2="${H - B}" stroke="#9ca3af" stroke-dasharray="4 4"/><text x="${x(58) + 5}" y="${T + 14}" font-size="11" fill="#374151">鐵、鎳附近結合能最高</text>`;
+  s += `<polyline fill="none" stroke="#94a3b8" stroke-width="2" points="${pts.map(p => `${x(p.A).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ')}"/>`;
+  pts.forEach(p => {
+    s += `<circle cx="${x(p.A)}" cy="${y(p.v)}" r="5" fill="${p.got ? '#eb6834' : '#ffffff'}" stroke="${p.got ? '#ffffff' : '#94a3b8'}" stroke-width="${p.got ? 2 : 1.5}"><title>${p.lab}：${p.v.toFixed(3)} MeV／核子（${p.got ? '你合成過' : '尚未合成'}）</title></circle>`;
+    if (['⁴He', '¹²C', '¹⁶O', '⁵⁶Fe', '²³⁸U', '²H'].includes(p.lab)) s += `<text x="${x(p.A) + (p.lab === '⁵⁶Fe' ? -4 : 7)}" y="${y(p.v) + (p.lab === '⁵⁶Fe' ? -10 : p.lab === '²H' ? -6 : 14)}" font-size="11" fill="#374151" text-anchor="${p.lab === '⁵⁶Fe' ? 'end' : 'start'}">${p.lab}</text>`;
+  });
+  s += `<g transform="translate(${W - R - 170},${H - B - 46})"><circle cx="6" cy="6" r="5" fill="#eb6834" stroke="#fff" stroke-width="2"/><text x="16" y="10" font-size="11" fill="#374151">你合成過</text><circle cx="86" cy="6" r="5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/><text x="96" y="10" font-size="11" fill="#374151">尚未合成</text></g>`;
+  return s + '</svg>';
+}
+function originTable() {
+  let s = '<div class="pt">';
+  for (let Z = 1; Z <= 118; Z++) { const [r, c] = ptPos(Z), o = originOf(Z), f = S.found.includes(Z); s += `<div class="${f ? 'found' : ''}" style="grid-row:${r};grid-column:${c};background:${o.hex};color:${o.fg};opacity:${f ? 1 : 0.5}" title="${Z} ${elName(Z)}：${o.name}">${SYMBOLS[Z - 1]}</div>`; }
+  s += '</div><div class="legend">' + ORIGIN_ORDER.map(k => `<span><i style="background:${ORIGINS[k].hex}"></i>${ORIGINS[k].name}</span>`).join('') + '</div><div class="muted">黑框＝你發現的元素。顏色只標出最主要的來源（簡化示意），概念參考 Jennifer Johnson 的「元素起源週期表」。</div>';
+  return s;
+}
+function reportInner(stu) {
+  const ch2 = S.mode === 'ch2', st = ch2 ? null : star();
+  const end = S.endings.length ? S.endings.map(k => ENDINGS[k].title).join('、') : (S.over ? '' : '進行中');
+  const esc = t => String(t || '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  let h = `<h1>我的恆星報告</h1><div class="muted">恆星核融合 2048・${S.date}</div>`;
+  h += `<table class="meta" style="margin-top:8px"><tr><td>姓名／班級／座號</td><td>${esc(stu.name) || '＿＿＿＿＿＿'}　${esc(stu.cls) || '＿＿＿'} 班　${esc(stu.seat) || '＿＿'} 號</td></tr>`;
+  h += `<tr><td>章節／恆星</td><td>${ch2 ? '第二章：重元素的誕生' : `第一章：${st.name}（${st.mass}）`}</td></tr>`;
+  h += `<tr><td>結局</td><td>${end}</td></tr>`;
+  if (!ch2) h += `<tr><td>最高溫階段</td><td>${STAGES[S.stage].name}（${STAGES[S.stage].temp}）</td></tr>`;
+  h += `<tr><td>回合數／釋放能量</td><td>${S.turn} 回合・${fmtE(S.energy)} MeV</td></tr><tr><td>復原次數</td><td>${S.undosUsed} 次</td></tr></table>`;
+  const zs = S.found.slice().sort((a, b) => a - b);
+  h += `<h2>我發現的元素（${zs.length} 種）</h2><div class="chips">${zs.map(z => `<span>${z} ${elName(z)} ${SYMBOLS[z - 1]}</span>`).join('')}</div>`;
+  const rows = Object.values(S.rx).sort((a, b) => a.o - b.o);
+  h += `<h2>我做過的核反應（${rows.length} 種${S.rxCount > rows.length ? `，另有 ${S.rxCount - rows.length} 種未列出` : ''}）</h2><table><tr><th>反應式</th><th>次數</th><th>守恆檢查</th><th>能量 (MeV)</th></tr>`;
+  rows.slice(0, 60).forEach(r => { h += `<tr><td>${r.tag ? `<span class="muted">${r.tag}</span><br>` : ''}${r.eq}</td><td>${r.n}</td><td class="chk">${r.chk.replace(/✓/g, '<span class="ok">✓</span>').replace(/✗/g, '<span class="bad">✗</span>')}</td><td>${r.Q > 0 ? '+' + r.Q.toFixed(2) + '<br><span class="muted">放熱</span>' : r.Q < 0 ? r.Q.toFixed(2) + '<br><span class="muted">吸熱</span>' : '0'}</td></tr>`; });
+  if (rows.length > 60) h += `<tr><td colspan="4" class="muted">…其餘 ${rows.length - 60} 種反應省略</td></tr>`;
+  h += '</table>';
+  h += `<h2>獲得的成就</h2><div class="chips">${S.ach.length ? S.ach.map(id => { const a = ACH.find(x => x.id === id); return `<span>${a.icon} ${a.name}</span>`; }).join('') : '<span class="muted" style="border:none">這局還沒有</span>'}</div>`;
+  h += `<div class="avoid"><h2>結合能曲線：為什麼到鐵就停了？</h2>${bindingChart()}<div class="muted">每個核子的平均結合能越高，原子核越穩定。往曲線高處走的反應會釋放能量；到了鐵、鎳附近已經是最高點，再融合得不到能量。</div></div>`;
+  h += `<div class="avoid"><h2>元素的宇宙起源</h2>${originTable()}</div>`;
+  const s0 = S.stats, Q = [];
+  if (!ch2) {
+    Q.push(`這局你一共撞出 ${s0.he2} 個 ²He，其中 ${s0.weak} 個經由弱作用變成氘、${s0.split} 個分裂回質子。真實太陽中，兩個質子變成氘的機會比遊戲裡小非常多。這和太陽能穩定發光約一百億年有什麼關係？`);
+    Q.push('從上面的反應表選一條反應，寫出它的質量數守恆與原子序守恆算式。');
+    Q.push('看結合能曲線：為什麼恆星的核融合走到鐵附近就停止了？');
+    Q.push(S.mode === 'sun' ? '為什麼太陽型恆星最後會變成白矮星，而不會發生超新星爆炸？' : '超新星爆炸和地球上的元素（例如骨骼裡的鈣、血液裡的鐵）有什麼關係？');
+  } else {
+    Q.push(`這局你捕獲中子 ${s0.capt} 次、發生 β⁻ 衰變 ${s0.beta} 次。請用「中子捕獲」和「β⁻ 衰變」說明原子序是怎麼一格一格往上增加的。`);
+    Q.push('從上面的反應表選一條 β⁻ 衰變，寫出它的質量數守恆與原子序守恆算式。電子 e⁻ 的原子序要算成多少？');
+    Q.push('比較 s 過程（一次捕獲一個中子）和 r 過程（一次捕獲大量中子）：哪一種比較容易造出金、鈾這類很重的元素？為什麼？');
+    Q.push('看元素起源週期表：你戴的金飾、手機裡的稀土元素，可能來自宇宙中的什麼事件？');
+  }
+  h += `<div class="avoid"><h2>想一想</h2>${Q.map((q, i) => `<div class="q">${i + 1}. ${q}</div><div class="line"></div><div class="line"></div><div class="line"></div>`).join('')}</div>`;
+  return h;
+}
+function studentInfo() { return { name: $('stu-name').value.trim(), cls: $('stu-class').value.trim(), seat: $('stu-seat').value.trim() }; }
+function openReport() {
+  const stu = store.get('fusion2_student', {});
+  $('stu-name').value = stu.name || ''; $('stu-class').value = stu.cls || ''; $('stu-seat').value = stu.seat || '';
+  $('report-body').innerHTML = `<div class="rep">${reportInner(studentInfo())}</div>`;
+  openModal('report-modal');
+}
+
+// ======================= 復原 =======================
+function undo() {
+  if (!prevSnap || !S || S.undosLeft <= 0 || S.over || isMoving) return;
+  const left = S.undosLeft - 1, used = S.undosUsed + 1;
+  S = JSON.parse(prevSnap); S.undosLeft = left; S.undosUsed = used; prevSnap = null;
+  addLog(`↶ 復原一步（這局還能復原 ${left} 次）`, 'text-gray-400');
+  rebuildAll(); save();
+}
+
+// ======================= 輸入 =======================
+const isInputBlocked = () => !S || isMoving || S.over || animRunning || anyModal();
+function doMove(dir) {
+  if (isInputBlocked()) return;
+  audio.init();
+  const snap = JSON.stringify(S);
+  if (!move(dir)) return;
+  prevSnap = snap; isMoving = true;
+  setTimeout(endTurn, 150);
+}
+window.addEventListener('keydown', e => {
+  const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  if (!map[e.key]) return;
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (!anyModal()) e.preventDefault();
+  doMove(map[e.key]);
+});
+let tsx = 0, tsy = 0;
+$('board').addEventListener('touchstart', e => { audio.init(); tsx = e.changedTouches[0].screenX; tsy = e.changedTouches[0].screenY; }, { passive: true });
+$('board').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].screenX - tsx, dy = e.changedTouches[0].screenY - tsy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) <= 30) return;
+  doMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+});
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+document.querySelectorAll('.mode-card').forEach(b => b.addEventListener('click', () => {
+  audio.init(); closeModal('start-modal'); newGame(b.dataset.mode, $('tut-check').checked);
+}));
+$('continue-btn').addEventListener('click', () => {
+  const saved = store.get('fusion2_save', null); if (!saved) return;
+  audio.init(); S = saved; prevSnap = null; closeModal('start-modal'); rebuildAll();
+});
+$('start-close').addEventListener('click', () => closeModal('start-modal'));
+$('start-rules-btn').addEventListener('click', () => openModal('instruction-modal'));
+$('menu-button').addEventListener('click', openStart);
+$('undo-button').addEventListener('click', undo);
+$('report-button').addEventListener('click', () => { if (S) openReport(); });
+$('ach-button').addEventListener('click', showAchievements);
+$('open-instruction-button').addEventListener('click', () => openModal('instruction-modal'));
+$('sound-toggle-button').addEventListener('click', () => { audio.init(); audio.toggle(); });
+$('tut-skip').addEventListener('click', () => { S.tut = -1; store.set('fusion2_tut_seen', true); updateTutorial(); save(); });
+$('periodic-table').addEventListener('click', e => { const t = e.target.closest('[data-z]'); if (t && S) showElementInfo(+t.dataset.z); });
+$('origin-toggle').checked = originOn;
+$('origin-toggle').addEventListener('change', e => { originOn = e.target.checked; store.set('fusion2_origin', originOn); updatePeriodicTable(); });
+$('conserve-toggle').checked = conserveOn;
+$('conserve-toggle').addEventListener('change', e => { conserveOn = e.target.checked; store.set('fusion2_conserve', conserveOn); document.querySelectorAll('.log-chk').forEach(d => d.classList.toggle('hidden', !conserveOn)); });
+['stu-name', 'stu-class', 'stu-seat'].forEach(id => $(id).addEventListener('input', () => {
+  const stu = studentInfo(); store.set('fusion2_student', stu);
+  $('report-body').innerHTML = `<div class="rep">${reportInner(stu)}</div>`;
+}));
+$('report-print').addEventListener('click', () => { $('print-area').innerHTML = `<div class="rep" style="padding:8px">${reportInner(studentInfo())}</div>`; window.print(); });
+$('report-download').addEventListener('click', () => {
+  const stu = studentInfo();
+  const html = `<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>我的恆星報告</title><style>body{font-family:system-ui,"Microsoft JhengHei","PingFang TC",sans-serif;max-width:820px;margin:24px auto;padding:0 16px}${REPORT_CSS}</style></head><body><div class="rep">${reportInner(stu)}</div></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  a.download = `恆星報告_${stu.name || '未命名'}_${S.mode}.html`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+$('sound-on-icon').classList.toggle('hidden', audio.muted);
+$('sound-off-icon').classList.toggle('hidden', !audio.muted);
+
+
+// ======================= 啟動 =======================
+setupPeriodicTable();
+setupBoard();
+$('ach-count').textContent = achAll.length;
+openStart();
+});
+</script>
+</body>
+</html>
