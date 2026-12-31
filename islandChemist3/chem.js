@@ -942,5 +942,5 @@ function ico(id){if(!ICO[id]){const cv=document.createElement('canvas');cv.width
   c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2.4;c.beginPath();c.moveTo(20,24);c.lineTo(20,43);c.stroke();}
  else if(GAS.has(id)){/* 氣體：集氣瓶裡的氣泡 */[[20,36,11],[36,30,9],[28,17,7]].forEach(b=>{c.beginPath();c.arc(b[0],b[1],b[2],0,7);c.fillStyle=col;c.globalAlpha=.75;c.fill();c.globalAlpha=1;c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1.6;c.stroke();c.beginPath();c.arc(b[0]-b[2]*.35,b[1]-b[2]*.35,b[2]*.22,0,7);c.fillStyle='#fff';c.fill();});}
  else drawItem(c,id,28,28,22);ICO[id]=cv.toDataURL();}return `<img class="ii" alt="" src="${ICO[id]}">`;}
-return {ITEMS,LIQ,GAS,ORG,CATS,CHEM,KIND,BUILD,BMAP,hasReq,FUEL,FUELS,STN,REACTIONS,RMAP,isBalanced,newState,recipeOf,mixReact,newFire,eligible,fireTick,fireSummary,fireCollect,toolLv,nodeYield,hitsNeed,waterYield,fh,ico};
+return {ITEMS,LIQ,GAS,ORG,CATS,CHEM,KIND,BUILD,BMAP,hasReq,FUEL,FUELS,STN,REACTIONS,RMAP,isBalanced,newState,recipeOf,mixReact,newFire,eligible,fireTick,fireSummary,fireCollect,pileAdd,pileFix,pileDan,toolLv,nodeYield,hitsNeed,waterYield,fh,ico};
 })();

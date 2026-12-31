@@ -1,7 +1,7 @@
 /* ================= 世界：島、地形、資源（純資料，不碰畫面） ================= */
 const SEA=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,LAKE=5,MUD=6,SALT=7,ACID=8;
 const W=560,H=400,SEED=20261231;
-const SPEED={walk:5.5,raft:4,sail:7};   /* 木筏 4 格／秒：群內約 60 格＝15 秒，群與群約 120 格＝30 秒 */
+const SPEED={walk:5.5,raft:4,sail:7,ship:10};   /* 木筏 4 格／秒：群內約 60 格＝15 秒，群與群約 120 格＝30 秒 */
 /* 出生島分成 3、2、1 三群，像同一艘船的碎片漂散開來。每座都有做木筏需要的東西（COMMON），另外各有特產 */
 const COMMON=[['tree',34,[FOREST]],['vine',9,[FOREST,GRASS]],['stone',14,[SAND,GRASS,ROCK]],['plank',12,[SAND]],['clay',9,[MUD]]];
 const ISLANDS=[
@@ -14,13 +14,14 @@ const ISLANDS=[
  /* 大島：big 的地形比較高，沒有出生點的配備。之後的島一律往後加，編號不會動 */
  {name:'綠岩島',big:1,cx:110,cy:110,r:37,sx:1.08,sy:.95,rot:.4,rock:.62,lake:[9,8,4.1],nodes:[['malachite',14,[ROCK]],['cassiterite',13,[ROCK]],['limestone',13,[ROCK]],['quartz',10,[ROCK]],['tree',120,[FOREST]],['coconut',14,[SAND]],['vine',20,[FOREST,GRASS]],['cabbage',7,[GRASS]],['wildgrain',8,[GRASS]],['stone',20,[SAND,ROCK]],['plank',6,[SAND]],['clay',8,[MUD]],['sandpile',8,[SAND]]]},
  /* deep：這個半徑內風浪大，木筏進不去；crater：火山口 */
- {name:'火山島',big:1,dark:1,soda:1,deep:92,rank:2,cx:492,cy:102,r:39,sx:1.02,sy:.98,rot:.2,rock:.58,lake:[-15,-8,4.2],crater:4.2,nodes:[['hematite',16,[ROCK]],['magnetite',10,[ROCK]],['vitriol',11,[ROCK]],['quartz',10,[ROCK]],['limestone',6,[ROCK]],['natron',13,[SALT]],['tree',105,[FOREST]],['coconut',10,[SAND]],['vine',18,[FOREST,GRASS]],['stone',18,[SAND,ROCK]],['sandpile',12,[SAND]],['clay',5,[GRASS]],['wildgrain',6,[GRASS]]]}
+ {name:'火山島',big:1,dark:1,soda:1,deep:92,rank:2,cx:492,cy:102,r:39,sx:1.02,sy:.98,rot:.2,rock:.58,lake:[-15,-8,4.2],crater:4.2,nodes:[['hematite',16,[ROCK]],['magnetite',10,[ROCK]],['vitriol',11,[ROCK]],['quartz',10,[ROCK]],['limestone',6,[ROCK]],['natron',13,[SALT]],['tree',105,[FOREST]],['coconut',10,[SAND]],['vine',18,[FOREST,GRASS]],['stone',18,[SAND,ROCK]],['sandpile',12,[SAND]],['clay',5,[GRASS]],['wildgrain',6,[GRASS]]]},
+ {name:'雷鳴島',big:1,storm:1,deep:80,rank:3,cx:505,cy:330,r:30,sx:.98,sy:1.03,rot:-.3,rock:.6,lake:[12,7,3.7],nodes:[['coal',12,[ROCK]],['smithsonite',11,[ROCK]],['limestone',8,[ROCK]],['quartz',6,[ROCK]],['hematite',8,[ROCK]],['tree',80,[FOREST]],['vine',12,[FOREST,GRASS]],['stone',12,[SAND,ROCK]],['sandpile',8,[SAND]],['coconut',6,[SAND]],['cabbage',6,[GRASS]]]}
 ];
 const SPAWN=6;   /* 前 6 座是出生島 */
 /* 之後各階段才會放進來的島，位置先保留 */
-const LATER=[['雷鳴島',505,330,30],['雲頂島',46,352,20],['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26],['樟樹島',40,225,10],['香茅島',118,352,10],['香草島',532,225,10]];
+const LATER=[['雲頂島',46,352,20],['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26],['樟樹島',40,225,10],['香茅島',118,352,10],['香草島',532,225,10]];
 /* pick：手就能撿；need：沒有工具時的提示；regrow：幾秒後長回來 */
-const HARD2='這裡的石頭硬得多，石鎚敲下去只會彈回來。',HARD0='空手敲不開這塊岩石。',HARD1='石斧砍下去，只在岩石上留了一道白痕。要更重的東西。';
+const HARD3='刃口在石頭上磨出一道白痕，石頭一點事也沒有。要更硬的工具。',HARD2='這裡的石頭硬得多，石鎚敲下去只會彈回來。',HARD0='空手敲不開這塊岩石。',HARD1='石斧砍下去，只在岩石上留了一道白痕。要更重的東西。';
 const NODES={
  stone:{item:'stone',label:'石頭',pick:1,regrow:180,block:0},
  plank:{item:'plank',label:'碎木條',pick:1,regrow:240,block:0},
@@ -38,6 +39,8 @@ const NODES={
  natron:{item:'natron',n:3,label:'湖邊的白色結晶',pick:1,regrow:360},
  hematite:{item:'hematite',n:4,hp:3,vein:'紅褐色',label:'岩石（露出一點紅褐色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
  magnetite:{item:'magnetite',n:4,hp:3,vein:'黑色',label:'岩石（露出一點黑色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
+ coal:{item:'coal',n:5,hp:3,vein:'烏黑發亮',label:'岩石（露出一點烏黑發亮）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
+ smithsonite:{item:'smithsonite',n:4,hp:3,vein:'淺藍色',label:'岩石（露出一點淺藍色）',tool:'iron',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD3},
  vitriol:{item:'vitriol',n:4,hp:3,vein:'藍綠色',label:'岩石（露出一點藍綠色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
  malachite:{item:'malachite',n:4,hp:3,vein:'翠綠色',label:'岩石（露出一點翠綠色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1},
  cassiterite:{item:'cassiterite',n:4,hp:3,vein:'深褐色',label:'岩石（露出一點深褐色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1}
