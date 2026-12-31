@@ -502,7 +502,7 @@
       <div class="overflow-y-auto text-xs leading-relaxed text-slate-200 space-y-3 flex-1">
         <div><h3 class="font-bold text-cyan-300">玩法</h3><p>看「當前任務」，吃掉符合條件的元素豆子。蛇穿過邊界會從另一側出現，咬到自己則遊戲結束。</p></div>
         <div><h3 class="font-bold text-emerald-300">得分與扣分</h3><p>吃對：加上該元素的原子序，蛇身增加 1 節。<br>吃錯：扣掉該元素的原子序，並依週期數斷掉蛇身；節數不夠扣就遊戲結束。</p></div>
-        <div><h3 class="font-bold text-pink-300">階段</h3><p>Lv.1～2：元素名稱與符號對應<br>Lv.3～4：加入元素特性題<br>Lv.5 以上：以特性題為主<br>升級分數：45、110、220、400 分</p></div>
+        <div><h3 class="font-bold text-pink-300">階段</h3><p>Lv.1～2：元素名稱與符號對應<br>Lv.3～4：加入元素特性題<br>Lv.4：另外會出「族」題（第 1、2、13～18 族）<br>Lv.5 以上：以特性題為主<br>升級分數：45、110、220、400 分</p></div>
         <div><h3 class="font-bold text-purple-300">操作</h3><p>方向鍵或 WASD、畫面方向按鈕、在遊戲區滑動手指。空白鍵暫停。</p></div>
       </div>
       <button id="gotItBtn" class="mt-3 py-2 rounded-xl font-tech font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 text-sm shrink-0">我知道了</button>
@@ -597,6 +597,36 @@
       { z: 47, symbol: 'Ag', name: '銀', period: 5, group: 11, state: 'solid', isMetal: true, props: ['所有金屬中導電性與導熱性第一名', '亮白色貴金屬飾品常見原料'] },
       { z: 53, symbol: 'I', name: '碘', period: 5, group: 17, state: 'solid', isMetal: false, props: ['紫黑色晶體且易昇華的非金屬', '遇澱粉會變藍紫色的元素', '加在食鹽中可預防甲狀腺腫大的元素'] }
     ];
+
+    // Lv.4 「族」題專用元素（國中範圍，兩種難度共用）
+    const GROUP_ELEMENTS = [
+      { z: 1, symbol: 'H', name: '氫', period: 1, group: 1 },
+      { z: 2, symbol: 'He', name: '氦', period: 1, group: 18 },
+      { z: 3, symbol: 'Li', name: '鋰', period: 2, group: 1 },
+      { z: 4, symbol: 'Be', name: '鈹', period: 2, group: 2 },
+      { z: 5, symbol: 'B', name: '硼', period: 2, group: 13 },
+      { z: 6, symbol: 'C', name: '碳', period: 2, group: 14 },
+      { z: 7, symbol: 'N', name: '氮', period: 2, group: 15 },
+      { z: 8, symbol: 'O', name: '氧', period: 2, group: 16 },
+      { z: 9, symbol: 'F', name: '氟', period: 2, group: 17 },
+      { z: 10, symbol: 'Ne', name: '氖', period: 2, group: 18 },
+      { z: 11, symbol: 'Na', name: '鈉', period: 3, group: 1 },
+      { z: 12, symbol: 'Mg', name: '鎂', period: 3, group: 2 },
+      { z: 13, symbol: 'Al', name: '鋁', period: 3, group: 13 },
+      { z: 14, symbol: 'Si', name: '矽', period: 3, group: 14 },
+      { z: 15, symbol: 'P', name: '磷', period: 3, group: 15 },
+      { z: 16, symbol: 'S', name: '硫', period: 3, group: 16 },
+      { z: 17, symbol: 'Cl', name: '氯', period: 3, group: 17 },
+      { z: 18, symbol: 'Ar', name: '氬', period: 3, group: 18 },
+      { z: 19, symbol: 'K', name: '鉀', period: 4, group: 1 },
+      { z: 20, symbol: 'Ca', name: '鈣', period: 4, group: 2 },
+      { z: 31, symbol: 'Ga', name: '鎵', period: 4, group: 13 },
+      { z: 35, symbol: 'Br', name: '溴', period: 4, group: 17 },
+      { z: 53, symbol: 'I', name: '碘', period: 5, group: 17 },
+      { z: 82, symbol: 'Pb', name: '鉛', period: 6, group: 14 }
+    ];
+    const GROUP_NUMBERS = [1, 2, 13, 14, 15, 16, 17, 18];
+    let lastGroupAsked = null; // 避免連續出同一族
 
     // Difficulty State
     let selectedDifficulty = 'senior'; // 'junior' or 'senior'
@@ -1013,7 +1043,25 @@
         }
       }
 
-      if (qType === "NAME_TO_SYM" && symNamePool.length > 0) {
+      // Lv.4：約四成出「族」題
+      if (level === 4 && Math.random() < 0.4) qType = "GROUP";
+
+      if (qType === "GROUP") {
+        const choices = GROUP_NUMBERS.filter(g => g !== lastGroupAsked);
+        const group = choices[Math.floor(Math.random() * choices.length)];
+        lastGroupAsked = group;
+        activeQuestion = {
+          type: "PROPERTY", // 答題紀錄歸在「元素性質對應」
+          prompt: `第 ${group} 族元素`,
+          category: "請尋找同族元素 (尋找符號)",
+          badge: "族題",
+          reward: "依原子序",
+          hint: `選出第 ${group} 族的元素！場上只有一個正確答案。`,
+          foodDisplayMode: "SYMBOL",
+          pool: GROUP_ELEMENTS,
+          checkCorrect: (elem) => elem.group === group
+        };
+      } else if (qType === "NAME_TO_SYM" && symNamePool.length > 0) {
         const targetElem = symNamePool[Math.floor(Math.random() * symNamePool.length)];
         activeQuestion = {
           type: "NAME_TO_SYM",
@@ -1109,7 +1157,7 @@
     function spawnFoods() {
       foods = [];
       const totalCount = getFoodCountForLevel();
-      const availablePool = ELEMENTS_DB;
+      const availablePool = activeQuestion.pool || ELEMENTS_DB;
 
       const correctCandidates = availablePool.filter(e => activeQuestion.checkCorrect(e));
       const validPool = correctCandidates.length > 0 ? correctCandidates : ELEMENTS_DB;
@@ -1123,11 +1171,13 @@
         displayMode: activeQuestion.foodDisplayMode
       });
 
-      const wrongPool = availablePool.filter(e => !activeQuestion.checkCorrect(e));
+      let wrongPool = availablePool.filter(e => !activeQuestion.checkCorrect(e));
 
       for (let i = 1; i < totalCount; i++) {
         let pos = getRandomEmptyPos();
         let wrongElem = wrongPool.length > 0 ? wrongPool[Math.floor(Math.random() * wrongPool.length)] : ELEMENTS_DB[0];
+        // 族題的干擾選項不重複
+        if (activeQuestion.pool) wrongPool = wrongPool.filter(e => e !== wrongElem);
         
         foods.push({
           x: pos.x,
