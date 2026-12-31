@@ -35,12 +35,12 @@ const lockSt=(o,ms)=>Net.change('b',o.id,stStr(o,o.user,o.until,o.on),v=>{const 
 const inPan=()=>Object.keys(FS.f.charge).filter(k=>FS.f.charge[k]>=.5),fuelSum=f=>C.FUELS.reduce((a,k)=>a+f.fuel[k],0);
 function drawFire(){const {o,f,shared}=FS||{};if(!FS)return;if(!things.has('b'+o.id))return closeModal();const s=shared?fireNow(o):null,d=C.STN[f.type],lit=shared?s.lit:f.lit,fu=shared?s.fuel:fuelSum(f);
  const fuels=(shared?['wood']:C.FUELS).filter(k=>S.inv[k]>0),can=Object.keys(S.inv).filter(id=>S.inv[id]>0&&!C.GAS.has(id)),P0=inPan();
- $('fp').innerHTML=`<h2><span>${FS.n}</span><button class="x" data-act="close">離開</button></h2><div class="gauge"><i id="gT"></i></div><div class="two"><div><b id="tT"></b></div><div id="tF"></div></div>
+ $('fp').innerHTML=`<h2><span>${FS.n}</span><button class="x" data-act="close">離開</button></h2><div class="gauge"><i id="gT"></i></div><div class="two"><div><b id="tT"></b></div><div id="tF"></div></div><div id="seen" aria-live="polite"></div>
  <div class="row">${fuels.map(k=>`<span class="pairb"><button class="btn" data-fire="add:${k}:1">添 1 ${nameOf(k)}</button>${S.inv[k]>3?`<button class="btn alt" data-fire="add:${k}:4">4</button>`:''}</span>`).join('')||'<span class="muted">背包裡沒有燃料。</span>'}${lit?'':`<button class="btn warn" data-fire="light" ${fu>=1?'':'disabled'}>點火</button>`}${d.bellows?`<button class="btn air" data-fire="blow">踩風箱</button>`:''}${f.type==='still'?`<button class="btn alt" data-fire="cond">冷凝管：${f.cond?'接上了':'沒有接'}</button>`:''}</div>
  <div class="lab">${shared?'火上':f.type==='kiln'?'窯室（隔絕空氣）':f.type==='still'?'燒瓶':'爐料'}</div>${P0.length?`<div class="opts">${P0.map(id=>`<button class="opt" data-fire="back:${id}">${icon(id)} ${nameOf(id)} ×${Math.round(f.charge[id])}</button>`).join('')}</div>`:'<p class="muted" style="margin:0">空的。從下面放東西進去，也可以一次放好幾種。</p>'}<p id="panT" class="muted"></p><div id="fres"></div>
  ${Object.keys(f.did).length||P0.length?'<div class="row"><button class="btn" data-fire="out">全部拿出來</button></div>':''}
  <div class="lab">放進去</div><div class="opts">${can.map(id=>`<button class="opt" data-pan="${id}">${icon(id)} ${nameOf(id)} ×${S.inv[id]}</button>`).join('')||'<span class="muted">背包是空的。</span>'}</div><p id="tried" class="muted">${triedText(P0,FS.n)}</p>
- ${shared&&!s.lit&&s.T<60&&s.fuel<.4?'<button class="link" data-fire="clear">把這堆營火清掉</button>':''}`;showRes();fireTickUI(0);}
+ ${shared&&!s.lit&&s.T<60&&s.fuel<.4?'<button class="link" data-fire="clear">把這堆營火清掉</button>':''}`;showRes();drawSeen();fireTickUI(0);}
 const triedText=(ids,w)=>{if(!ids.length)return '';const k=ids.slice().sort().join('+'),l=(S.log||[]).filter(l=>l.k===k&&l.w===w)[0];return l?'📓 試過了：'+l.r+(l.T!=null&&w!=='實驗桌'?'（最高 '+l.T+' °C）':''):'';};
 function showRes(){if($('fres'))$('fres').innerHTML=FS.res.slice(-2).map(r=>entry(r)).join('');}
 const entry=r=>`<div class="page ${r.kind==='obs'?'':'ok'}"><b>${r.name}</b> <span class="kd">${C.KIND[r.kind]}</span><br>${r.eq?`<span class="eq">${C.fh(r.eq)}</span><br>`:r.eqx?`<span class="eq">${r.eqx}</span><br>`:''}${r.phen}<br><span class="why">${r.use}</span>${r.note?`<br><span class="muted">${r.note}</span>`:''}</div>`;
@@ -48,21 +48,21 @@ let fAcc=0;
 function fireTickUI(dt){if(!FS||!$('gT'))return;const {o,f,shared}=FS;if(!shared&&wheelNear(o))f.bell=Math.max(f.bell||0,.95);fAcc+=dt;if(dt&&fAcc<.1)return;const d=fAcc;fAcc=0;
  if(shared){const s=fireNow(o),was=FS.last==null?s.fuel:FS.last;if(was>s.fuel)f.burned+=was-s.fuel;FS.last=s.fuel;for(const k of C.FUELS)f.fuel[k]=0;f.fuel.wood=s.fuel;f.lit=!!s.lit;f.T=s.T;}
  if(d){const T=f.T,ev=C.fireTick(f,d,S);if(shared){const s=fireNow(o);f.T=s.T;f.fuel.wood=s.fuel;f.lit=!!s.lit;f.peak=Math.max(FS.pk||25,s.T);FS.pk=f.peak;}
-  for(const e of ev){if(e.t==='react'){FS.res=FS.res.filter(r=>r!==e.r);FS.res.push(e.r);(FS.now=FS.now||new Set()).add(e.r);e.isNew?SFX.discover():SFX.react();if(e.isNew)toast('📓 筆記多了一頁：'+e.r.name);FS.key='';}if(e.t==='out'&&!shared){SFX.out();toast('火熄了。');FS.key='';}}
+  for(const e of ev){if(e.t==='react'){FS.res=FS.res.filter(r=>r!==e.r);FS.res.push(e.r);(FS.now=FS.now||new Set()).add(e.r);e.isNew?SFX.discover():SFX.react();see(nowOnly(e.r.phen),'r_'+e.r.id);if(e.isNew)toast('📓 筆記多了一頁：'+e.r.name);FS.key='';}if(e.t==='out'&&!shared){SFX.out();toast('火熄了。');FS.key='';}}
   if(shared&&f.lit&&f.T>=150&&!FS.smoked){const w=WET.filter(k=>f.charge[k]>0);if(w.length){FS.smoked=1;const n=w.reduce((a,k)=>a+f.charge[k],0);learn('obs_smoke');toast('冒出又濃又白的煙。');changeFire(o,x=>{x.smk=Net.now()+60000+20000*Math.min(6,n);});}}}
- burnPlank(d);
+ burnPlank(d);observe(d);
  if(!shared&&performance.now()>FS.lockT){FS.lockT=performance.now()+15000;lockSt(o,40000);}
  const T=Math.round(f.T),top=C.STN[f.type].scale,fu=fuelSum(f);$('gT').style.width=Math.min(100,T/top*100)+'%';$('tT').textContent=T+' °C';$('tF').textContent=f.lit?'燃料剩 '+fu.toFixed(1)+(fu<2?'，快熄了':''):fu>=1?'燃料 '+fu.toFixed(0)+'，還沒點火':'沒有燃料';
  const P0=inPan();$('panT').textContent=P0.length&&f.peak>30?'最高燒到 '+Math.round(f.peak/10)*10+' °C':'';
  const k=[f.lit?1:0,fu>=1,T<60,P0.map(i=>i+Math.round(f.charge[i])).join()].join('|');if(k!==FS.key){FS.key=k;const y=$('modal').scrollTop;drawFire();$('modal').scrollTop=y;}}
 /* 碎木條也是木頭：通風的火裡會燒光、讓火旺一點；窯室裡隔絕空氣，會悶成木炭。不提醒，燒了就沒了 */
-function burnPlank(d){const {o,f,shared}=FS,n=f.charge.plank||0;if(!d||!(n>=1)||!f.lit||f.T<280){FS.pt=0;return;}FS.pt=(FS.pt||0)+d;if(FS.pt<2)return;FS.pt=0;f.charge.plank=n-1;FS.burnt=1;if(f.type==='kiln'){f.out.charcoal=(f.out.charcoal||0)+.5;return;}if(f.type==='still')return;SFX.react();if(shared)changeFire(o,x=>{x.fuel+=.4;});else f.fuel.wood+=.4;FS.key='';}
+function burnPlank(d){const {o,f,shared}=FS,n=f.charge.plank||0;if(!d||!(n>=1)||!f.lit||f.T<280){FS.pt=0;return;}FS.pt=(FS.pt||0)+d;if(FS.pt<2)return;FS.pt=0;f.charge.plank=n-1;FS.burnt=1;if(f.type==='kiln'){f.out.charcoal=(f.out.charcoal||0)+.5;f.made.charcoal=1;(FS.now=FS.now||new Set()).add(C.RMAP.charcoal);if(!S.found.charcoal)learn('charcoal');return;}if(f.type==='still')return;SFX.react();if(shared)changeFire(o,x=>{x.fuel+=.4;});else f.fuel.wood+=.4;FS.key='';}
 function note(ids,w,T,ok,txt){S.log=S.log||[];const k=[].concat(ids).slice().sort().join('+');T=T==null?null:Math.round(T/10)*10;let l=S.log.find(l=>l.k===k&&l.w===w&&l.ok===ok);if(l){l.c++;if(T==null||T>=l.T){l.T=T;l.r=txt;}S.log.splice(S.log.indexOf(l),1);}else l={k,w,T,ok,r:txt,c:1};S.log.unshift(l);S.log=S.log.slice(0,120);}
 function give(id,n){if(n>0)S.inv[id]=Math.min(BAGCAP,(S.inv[id]||0)+n);}
 /* 拿出來：先結算「哪些沒反應、為什麼」，記進筆記，再把東西放回背包 */
 function finishFire(quiet){if(!FS)return;const {o,f,shared}=FS,w=FS.n,ids=FS.put||[],T=f.peak,did=Object.keys(f.did);if(shared)for(const k of C.FUELS)f.fuel[k]=0;
- const had=ids.length>0,made=f.made,sum=had?C.fireSummary(f,S):{obs:[],hints:[],why:[]},got=C.fireCollect(f,S);if(!had){FS.f=C.newFire(f.type,f.indoor);FS.f.T=f.T;FS.f.cond=f.cond;return;}
- const burnt=FS.burnt&&!(f.type==='kiln');FS.burnt=0;const rs=[...(FS.now||[])],good=rs.filter(r=>r.kind!=='obs'),txt=burnt&&!good.length&&!sum.obs.length?'碎木條燒光了，只剩一點灰。':good.length?good.map(r=>r.name).join('、'):sum.obs.length?sum.obs.map(x=>x.r.phen).join(''):[...sum.why,...sum.hints.map(h=>h.replace(/^[^：]*：/,''))].join('；')||'沒有明顯變化';
+ const had=ids.length>0,made=f.made,sum=had?C.fireSummary(f,S):{obs:[],hints:[],why:[]},got=C.fireCollect(f,S);if(!had){FS.f=C.newFire(f.type,f.indoor);FS.f.T=f.T;FS.f.cond=f.cond;FS.log=[];FS.saw=null;FS.why=null;return;}
+ const why0=(FS.why||[]).join('；');FS.why=null;FS.log=[];FS.saw=null;FS.dw={};const burnt=FS.burnt&&!(f.type==='kiln');FS.burnt=0;const rs=[...(FS.now||[])],good=rs.filter(r=>r.kind!=='obs'),txt=burnt&&!good.length&&!sum.obs.length?'碎木條燒光了，只剩一點灰。':good.length?good.map(r=>r.name).join('、'):sum.obs.length?sum.obs.map(x=>x.r.phen).join(''):[...rs.filter(r=>r.kind==='obs').map(r=>r.phen),...(why0?[why0]:[]),...sum.why,...sum.hints.map(h=>h.replace(/^[^：]*：/,''))].join('；')||'沒有明顯變化';
  note(ids,w,T,good.length?1:0,txt.slice(0,90));const L=Object.keys(got).filter(k=>got[k]>0&&!(C.FUELS.includes(k)&&!ids.includes(k)&&!made[k]));
  for(const x of sum.obs)if(x.isNew){SFX.discover();}
  toast(good.length?'拿出 '+L.map(k=>nameOf(k)+' ×'+got[k]).join('、'):txt.length>60?txt.slice(0,58)+'…':txt);

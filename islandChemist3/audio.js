@@ -1,13 +1,16 @@
-/* ================= 聲音：沿用第二版的音效與音樂，全部即時合成，沒有外部檔案 ================= */
+/* ================= 聲音：音效沿用第二版，全部即時合成，沒有外部檔案。音樂在 music.js ================= */
 const now=()=>performance.now()/1000;
 const AU={ctx:null,sfx:true,bgm:true,mood:0};
 try{const p=JSON.parse(localStorage.getItem('island_audio')||'{}');if(p.sfx===false)AU.sfx=false;if(p.bgm===false)AU.bgm=false;}catch(e){}
+/* 音樂的出口：直接聲 ＋ 一點點殘響，最後用壓縮器避免太大聲 */
+function musicBus(c){const lim=c.createDynamicsCompressor();lim.threshold.value=-14;lim.ratio.value=4;lim.connect(c.destination);AU.mg.connect(lim);AU.mIn=c.createGain();AU.mIn.connect(AU.mg);
+ const n=Math.floor(c.sampleRate*1.9),ir=c.createBuffer(2,n,c.sampleRate);for(let k=0;k<2;k++){const a=ir.getChannelData(k);let y=0;for(let i=0;i<n;i++){y+=((Math.random()*2-1)-y)*.42;a[i]=y*Math.pow(1-i/n,2.6);}}const rv=c.createConvolver(),wet=c.createGain();rv.buffer=ir;wet.gain.value=.34;AU.mIn.connect(rv);rv.connect(wet);wet.connect(AU.mg);}
 function audioInit(){
  if(AU.ctx){if(AU.ctx.state==='suspended'){try{AU.ctx.resume().catch(()=>{});}catch(e){}}return;}
  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=AU.ctx=new C();
   AU.sg=c.createGain();AU.sg.gain.value=AU.sfx?.55:0;AU.sg.connect(c.destination);
-  AU.mg=c.createGain();AU.mg.gain.value=AU.bgm?.5:0;AU.mg.connect(c.destination);
-  AU.mIn=c.createGain();AU.mIn.connect(AU.mg);const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.39;fb.gain.value=.3;wet.gain.value=.4;AU.mIn.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(AU.mg);
+  AU.mg=c.createGain();AU.mg.gain.value=AU.bgm?.5:0;
+  musicBus(c);
   const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;AU.nbuf=buf;
   const loop=(freq,type)=>{const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=buf;src.loop=true;f.type=type;f.frequency.value=freq;g.gain.value=0;src.connect(f);f.connect(g);g.connect(AU.sg);src.start();return{g,f};};
   const sea=loop(520,'lowpass');AU.seaG=sea.g;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.13;lg.gain.value=260;lfo.connect(lg);lg.connect(sea.f.frequency);lfo.start();   /* 海浪 */
@@ -51,34 +54,3 @@ const SFX={
  dig(){noise(.12,.3,380,1,'lowpass');},
  arrive(){[392,523,659].forEach((f,i)=>tone(f,.4,'triangle',.25,i*.12));}
 };
-/* 背景音樂：每座島一首主題曲，出海時換成海的主題。旋律寫成音階上的第幾個音，_ 是休止 */
-const SCL={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10]},_=null;
-const THEMES={
- 0:{name:'出生島',bpm:76,spb:8,root:48,sc:SCL.maj,ch:[0,5,3,4,0,5,4,0],lead:'triangle',lv:.085,     /* C 大調，安靜的家 */
-  mel:[4,_,2,_,4,5,4,_, 2,_,0,_,2,4,2,_, 5,_,7,_,5,4,2,_, 1,_,4,_,1,_,_,_, 4,_,2,_,4,5,7,_, 9,_,7,_,5,_,4,_, 5,4,2,1,_,2,1,_, 0,_,_,_,_,_,_,_]},
- 1:{name:'綠岩島',bpm:96,spb:8,root:53,sc:SCL.maj,ch:[0,3,0,4,0,3,4,0],lead:'triangle',lv:.08,bell:1,   /* F 大調，輕快的勞動歌，帶打鐵的叮噹聲 */
-  mel:[0,2,4,_,4,2,4,_, 5,_,3,_,5,7,5,_, 4,2,0,_,2,4,7,_, 6,_,4,_,1,_,_,_, 0,2,4,_,4,2,4,_, 5,7,9,_,7,5,3,_, 4,6,8,_,6,4,1,_, 7,_,_,_,7,_,_,_]},
- 2:{name:'火山島',bpm:66,spb:8,root:50,sc:SCL.min,ch:[0,5,3,4,0,5,3,0],lead:'sine',lv:.11,drone:1,     /* D 小調，緩慢、低沉 */
-  mel:[4,_,_,_,2,_,0,_, 5,_,_,_,4,_,2,_, 3,_,_,4,3,_,1,_, 4,_,_,_,_,_,_,_, 7,_,_,_,6,_,4,_, 5,_,_,4,2,_,0,_, 3,_,2,_,1,_,0,_, 0,_,_,_,_,_,_,_]},
- 3:{name:'雷鳴島',bpm:104,spb:8,root:52,sc:SCL.min,ch:[0,5,2,6,0,5,2,6],lead:'square',lv:.04,arp:'square',  /* E 小調，急促的分解和弦，像電流 */
-  mel:[0,_,4,_,7,_,4,_, 5,_,7,_,9,_,7,_, 4,_,6,_,9,_,6,_, 8,_,6,_,3,_,_,_, 7,_,_,9,7,_,4,_, 5,_,_,7,5,_,2,_, 4,_,2,_,4,6,9,_, 8,_,7,_,6,_,8,_]},
- sea:{name:'海',bpm:84,spb:6,root:50,sc:SCL.maj,ch:[0,3,0,4,5,3,4,0],lead:'sine',lv:.11,arp:'triangle',   /* D 大調，六八拍，像浪一樣搖 */
-  mel:[4,_,_,2,_,4, 5,_,_,3,_,5, 4,_,2,0,_,2, 1,_,_,_,_,_, 7,_,_,5,_,7, 5,_,3,5,_,7, 8,_,6,4,_,1, 0,_,_,_,_,_]}
-};
-const noteOf=(T,deg,oct)=>T.root+oct*12+T.sc[((deg%7)+7)%7]+12*Math.floor(deg/7);
-let mNext=0,mStep=0;
-function mNote(midi,t,dur,vol,type,att){try{const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(midi-69)/12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+(att||.015));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AU.mIn);o.start(t);o.stop(t+dur+.05);}catch(e){}}
-function musicStep(T,step,t){const sd=60/T.bpm/2,bar=Math.floor(step/T.spb)%T.ch.length,st=step%T.spb,c=T.ch[bar];
- if(st===0){[0,2,4].forEach(k=>mNote(noteOf(T,c+k,0),t,sd*T.spb*1.05,.07,'sine',.3));mNote(noteOf(T,c,-1),t,sd*T.spb*.55,.14,'sine',.05);if(T.drone&&bar%2===0)mNote(noteOf(T,0,-1),t,sd*T.spb*2,.025,'sawtooth',.6);}   /* 和弦與低音 */
- if(st===T.spb/2)mNote(noteOf(T,c,-1),t,sd*T.spb*.4,.09,'sine',.05);
- if(T.arp)mNote(noteOf(T,c+[0,2,4,2,4,2][st%6],1),t,sd*1.3,T.arp==='square'?.018:.04,T.arp,.01);                                                                      /* 分解和弦 */
- if(T.bell&&(st===2||st===6))mNote(noteOf(T,c+4,2),t,.3,.028,'sine',.004);                                                                                           /* 叮噹 */
- const m=T.mel[step%T.mel.length];if(m!=null){let k=1;while(k<6&&T.mel[(step+k)%T.mel.length]==null)k++;mNote(noteOf(T,m,1),t,sd*k*1.1,T.lv,T.lead,.03);}}            /* 主旋律 */
-function musicTick(){const c=AU.ctx;if(!c||!AU.bgm||c.state!=='running'){mNext=0;return;}if(mNext<c.currentTime)mNext=c.currentTime+.12;
- while(mNext<c.currentTime+.5){let T=THEMES[AU.cur];
-  if(!T||(AU.want!==AU.cur&&mStep%T.spb===0)){AU.cur=THEMES[AU.want]?AU.want:0;T=THEMES[AU.cur];mStep=0;}   /* 換場景時，等這一小節結束再換曲子 */
-  musicStep(T,mStep,mNext);mNext+=60/T.bpm/2;mStep++;}}
-setInterval(musicTick,150);
-let auT=0;
-/* scene：0 出生島；sea 海上。sea 是 0～1，離海越近浪聲越大 */
-function audioTick(scene,sea,muted){const c=AU.ctx;if(!c||c.state!=='running')return;const tn=now();if(tn<auT)return;auT=tn+.25;AU.want=scene;AU.seaG.gain.setTargetAtTime(muted?.02:.02+sea*.11,c.currentTime,.5);}

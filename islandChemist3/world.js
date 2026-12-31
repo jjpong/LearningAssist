@@ -33,7 +33,7 @@ const HARD3='刃口在石頭上磨出一道白痕，石頭一點事也沒有。�
 const NODES={
  stone:{item:'stone',label:'石頭',pick:1,regrow:180,block:0},
  plank:{item:'plank',label:'碎木條',pick:1,regrow:240,block:0},
- shell:{item:'caco3',n:2,label:'貝殼',pick:1,regrow:240},
+ shell:{item:'shell',n:2,label:'貝殼',pick:1,regrow:240},
  sandpile:{item:'sand',n:3,label:'沙堆',pick:1,regrow:300},
  clay:{item:'clay',n:8,label:'黏土',pick:1,regrow:420},
  cabbage:{item:'cabbage',label:'紫色高麗菜',pick:1,regrow:180},
@@ -72,7 +72,6 @@ const ITEMS={
  seawater:{n:'海水',ic:'🌊',d:'溶有食鹽等多種鹽類的混合物，不能直接喝。'},
  salt:{n:'食鹽',ic:'🧂',d:'氯化鈉，白色晶體。可以醃漬保存食物。'},
  plank:{n:'碎木條',ic:'🪚',d:'船解體後漂上岸的木條，有長有短。'},
- caco3:{n:'貝殼',ic:'🐚',d:'空的貝殼。主要成分是碳酸鈣。'},
  sand:{n:'沙',ic:'⏳',d:'細細的白沙，裡面有許多透明的小顆粒。'},
  clay:{n:'黏土',ic:'🟤',d:'水塘邊挖來的，濕的時候可以捏出形狀。'},
  cabbage:{n:'紫色高麗菜',ic:'🥬',d:'葉子紫得很深，汁液會把手染上顏色。'},

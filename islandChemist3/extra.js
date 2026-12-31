@@ -15,6 +15,10 @@
   alumina:{n:'氧化鋁',f:'Al2O3',c:'#ffffff',d:'白色的硬粉末，要兩千多度才會熔化。'},
   cryolite:{n:'冰晶石',f:'Na3AlF6',c:'#dff0f8',d:'放進水裡幾乎看不見的白色石頭，大約一千度就熔化。'},
   aluminum:{n:'鋁',f:'Al',c:'#d6dbe0',d:'銀白色的金屬，重量只有鐵的三分之一。'}});
+ /* 石灰石、貝殼、實驗做出來的白色沉澱，成分都是碳酸鈣，反應一樣，但拿在手上是不同的東西 */
+ Object.assign(C.ITEMS.caco3,{n:'石灰石',d:'灰白色的石頭，主要成分是碳酸鈣。大理石也是。'});C.ITEMS.shell={n:'貝殼',f:'CaCO3',c:'#efe3d0',d:'空的貝殼。主要成分和石灰石一樣，都是碳酸鈣。'};C.ITEMS.chalk={n:'碳酸鈣（白色粉末）',f:'CaCO3',c:'#fbfbf8',d:'從溶液裡沉澱出來的細粉，和石灰石是同一種物質。'};C.ITEMS.limeic={n:'',f:'',c:'#bdb9ab',d:''};
+ for(const r of C.REACTIONS){for(const a of r.inputs.slice())if(a.includes('caco3'))for(const k of ['shell','chalk'])r.inputs.push(a.map(i=>i==='caco3'?k:i));if(r.not&&r.not.includes('caco3'))r.not.push('shell','chalk');if(r.out&&r.out.caco3){r.out.chalk=r.out.caco3;delete r.out.caco3;}}
+ const ic0=C.ico;C.ico=id=>ic0(id==='shell'?'caco3':id==='caco3'?'limeic':id);
  for(const k of ['crude','naphtha','kerosene','fueloil','aluminate'])C.LIQ.add(k);C.GAS.add('methane');
  C.FUEL.drypeat={hv:.85,cap:900,life:55};C.FUELS.push('drypeat');const nf=C.newFire;C.newFire=(...a)=>{const f=nf(...a);f.fuel.drypeat=0;return f;};
  const add=[
