@@ -10,11 +10,15 @@ const ISLANDS=[
  {name:'穀風島',cx:207,cy:308,r:17,sx:1.1,sy:1,rot:1.1,rock:1.2,lake:[2,-4,2.5],nodes:[['wildgrain',12,[GRASS]],['cabbage',5,[GRASS]],['shell',5,[SAND]]]},
  {name:'鳥岩島',cx:367,cy:292,r:16,sx:1.15,sy:.88,rot:-.7,rock:.7,lake:[-4,-2,2.2],nodes:[['guano',7,[SAND,ROCK]],['quartz',3,[ROCK,GRASS]],['coconut',4,[SAND]]]},
  {name:'紫葉島',cx:422,cy:222,r:17,sx:.92,sy:1.15,rot:.2,rock:.9,lake:[3,-3,2.5],nodes:[['cabbage',13,[GRASS]],['wildgrain',4,[GRASS]],['limestone',2,[ROCK,GRASS]]]},
- {name:'椰沙島',cx:292,cy:112,r:16,sx:1.25,sy:.85,rot:.1,rock:1.2,sand:.4,lake:[0,3,2.3],nodes:[['coconut',14,[SAND]],['sandpile',10,[SAND]],['shell',6,[SAND]]]}
+ {name:'椰沙島',cx:292,cy:112,r:16,sx:1.25,sy:.85,rot:.1,rock:1.2,sand:.4,lake:[0,3,2.3],nodes:[['coconut',14,[SAND]],['sandpile',10,[SAND]],['shell',6,[SAND]]]},
+ /* 大島：big 的地形比較高，沒有出生點的配備。之後的島一律往後加，編號不會動 */
+ {name:'綠岩島',big:1,cx:110,cy:110,r:37,sx:1.08,sy:.95,rot:.4,rock:.62,lake:[9,8,4.1],nodes:[['malachite',14,[ROCK]],['cassiterite',13,[ROCK]],['limestone',13,[ROCK]],['quartz',10,[ROCK]],['tree',120,[FOREST]],['coconut',14,[SAND]],['vine',20,[FOREST,GRASS]],['cabbage',7,[GRASS]],['wildgrain',8,[GRASS]],['stone',20,[SAND,ROCK]],['plank',6,[SAND]],['clay',8,[MUD]],['sandpile',8,[SAND]]]}
 ];
+const SPAWN=6;   /* 前 6 座是出生島 */
 /* 之後各階段才會放進來的島，位置先保留 */
-const LATER=[['綠岩島',110,110,38],['火山島',500,100,40],['雷鳴島',505,330,30],['雲頂島',46,352,20],['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26],['樟樹島',40,225,10],['香茅島',118,352,10],['香草島',532,225,10]];
+const LATER=[['火山島',500,100,40],['雷鳴島',505,330,30],['雲頂島',46,352,20],['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26],['樟樹島',40,225,10],['香茅島',118,352,10],['香草島',532,225,10]];
 /* pick：手就能撿；need：沒有工具時的提示；regrow：幾秒後長回來 */
+const HARD0='空手敲不開這塊岩石。',HARD1='石斧砍下去，只在岩石上留了一道白痕。要更重的東西。';
 const NODES={
  stone:{item:'stone',label:'石頭',pick:1,regrow:180,block:0},
  plank:{item:'plank',label:'碎木條',pick:1,regrow:240,block:0},
@@ -27,8 +31,10 @@ const NODES={
  guano:{item:'guano',n:3,label:'鳥糞石',pick:1,regrow:600},
  vine:{item:'fiber',n:2,label:'藤蔓',tool:'flake',regrow:200,need:'藤蔓很韌，拉不斷。要是有鋒利的東西就好了……海邊的石頭敲開來，邊緣好像很利。'},
  tree:{item:'wood',n:4,hp:3,label:'樹',tool:'axe',regrow:320,block:.36,need:'空手弄不倒這棵樹。得先做一把斧頭，把石頭敲出刃口，綁在木柄上。'},
- quartz:{label:'岩石（露出一點透明的白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。',hard:'石斧砍下去，只在岩石上留了一道白痕。'},
- limestone:{label:'岩石（露出一點灰白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。',hard:'石斧砍下去，只在岩石上留了一道白痕。'}
+ quartz:{item:'quartz',n:4,hp:3,vein:'白色透明',label:'岩石（露出一點透明的白色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1},
+ limestone:{item:'caco3',n:4,hp:3,vein:'灰白色',kn:'石灰石',label:'岩石（露出一點灰白色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1},
+ malachite:{item:'malachite',n:4,hp:3,vein:'翠綠色',label:'岩石（露出一點翠綠色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1},
+ cassiterite:{item:'cassiterite',n:4,hp:3,vein:'深褐色',label:'岩石（露出一點深褐色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1}
 };
 const ITEMS={
  stone:{n:'石頭',ic:'🪨',d:'海浪磨過的石頭，沉甸甸的。兩塊互相敲敲看會怎樣？'},
@@ -60,14 +66,14 @@ const world=(()=>{
   const lx=I.cx+I.lake[0],ly=I.cy+I.lake[1],lr=I.lake[2],lh=Math.max(.45,hOf(eOf(I,lx,ly))*.55);I.lakeH=lh;
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const e=eOf(I,x+.5,y+.5);let t;if(e<.16)continue;if(e<(I.sand||.33))t=SAND;else if(e>(I.rock||.8))t=ROCK;else t=noise(x/5,y/5,2)*.7+noise(x/2.6,y/2.6,4)*.3>.5?FOREST:GRASS;
    const dl=Math.hypot(x+.5-lx,y+.5-ly);if(dl<lr)t=LAKE;else if(dl<lr+1.9)t=MUD;tiles[y*W+x]=t;owner[y*W+x]=ii;}
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=eOf(I,x,y),i=y*(W+1)+x;ec[i]=e;let h=hOf(e);const dl=Math.hypot(x-lx,y-ly);if(e>.16){if(dl<lr+.7)h=lh-.12;else if(dl<lr+3){h=h+(lh-h)*(1-(dl-lr-.7)/2.3)*.85;if(dl<lr+2.3)h=Math.max(h,lh+.1);}}hc[i]=h;}});
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=eOf(I,x,y),i=y*(W+1)+x;ec[i]=e;let h=hOf(e)*(I.big&&e>.36?1+Math.min(1,(e-.36)*3)*.7:1);const dl=Math.hypot(x-lx,y-ly);if(e>.16){if(dl<lr+.7)h=lh-.12;else if(dl<lr+3){h=h+(lh-h)*(1-(dl-lr-.7)/2.3)*.85;if(dl<lr+2.3)h=Math.max(h,lh+.1);}}hc[i]=h;}});
  /* 資源：每座島各用自己的亂數，編號＝島×1000＋順序。之後加新的島，舊編號都不會動 */
  const nodes=[],used=new Set();
  ISLANDS.forEach((I,ii)=>{let a=(seed+ii*7919)>>>0,k=0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const [x0,y0,x1,y1]=I.box;
   /* 醒來的地方：島南邊的沙灘 */
   let sx=I.cx,sy=I.cy;for(let y=y1-1;y>I.cy;y--)if(tiles[y*W+I.cx]===SAND&&owner[y*W+I.cx]===ii){sx=I.cx;sy=y-1;break;}I.start={x:sx+.5,y:sy+.5};
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)used.add((sx+dx)+','+(sy+dy));
-  [...I.nodes,...COMMON].forEach(([type,n,ok])=>{const c=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(owner[y*W+x]===ii&&ok.includes(tiles[y*W+x])&&!used.has(x+','+y))c.push([x,y]);
+  [...I.nodes,...(I.big?[]:COMMON)].forEach(([type,n,ok])=>{const c=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(owner[y*W+x]===ii&&ok.includes(tiles[y*W+x])&&!used.has(x+','+y))c.push([x,y]);
    for(let i=c.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[c[i],c[j]]=[c[j],c[i]];}
    c.slice(0,n).forEach(p=>{used.add(p[0]+','+p[1]);nodes.push({id:ii*1000+k++,type,x:p[0]+.5+(rnd()-.5)*.3,y:p[1]+.5+(rnd()-.5)*.3,isl:ii,ready:0,rot:rnd()*6.28,sc:.85+rnd()*.3});});});
   I.count=k;});

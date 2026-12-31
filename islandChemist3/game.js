@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='0.3 測試版（第 3 階段）',SOLO='island3_solo_v1',BAGCAP=99;
+const VERSION='0.4 測試版（第二章）',SOLO='island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -57,9 +57,9 @@ let preview=null,previewOn=false;
 function showPreview(on){previewOn=on;if(preview){scene.remove(preview);preview=null;}if(on){preview=avatar(look);const I=ISLANDS[0];preview.position.set(I.start.x,hAt(I.start.x,I.start.y),I.start.y);scene.add(preview);}}
 
 /* ---------------- 開始、離開 ---------------- */
-const newState=()=>({v:1,isl:Math.floor(Math.random()*ISLANDS.length),inv:{},fog:'',ready:{},born:Date.now()});
+const newState=()=>({v:1,isl:Math.floor(Math.random()*SPAWN),inv:{},fog:'',ready:{},born:Date.now()});
 let lastWid=null;
-function begin(st,lk){S=st||newState();S.inv=S.inv||{};S.ready=S.ready||{};S.born=S.born||Date.now();S.known=S.known||{};S.tool=S.tool||{};S.log=S.log||[];S.seen=S.seen||{};if(S.rad==null)S.rad=RADIO;if(S.inv.shell){S.inv.caco3=(S.inv.caco3||0)+S.inv.shell;delete S.inv.shell;}S.seen[S.isl]=1;goalNo=-1;clearWorld();const I=ISLANDS[S.isl]||ISLANDS[0],ok=S.x!=null&&(walkable(S.x,S.y)||tileAt(S.x,S.y)===SEA);P.x=ok?S.x:I.start.x;P.y=ok?S.y:I.start.y;P.ang=0;P.mov=false;P.act=0;goTo=null;todo=null;
+function begin(st,lk){S=st||newState();S=Object.assign(C.newState(),{seen:{}},S);S.v=1;S.inv=S.inv||{};S.ready=S.ready||{};S.born=S.born||Date.now();S.known=S.known||{};S.tool=S.tool||{};S.log=S.log||[];S.seen=S.seen||{};for(const k in S.known)if(C.RMAP[k]){S.found[k]=true;delete S.known[k];}if(S.tool.axe)S.abil.axe=true;gotAbil();S.log.forEach(l=>{if(l.w==='互敲')l.T=null;});if(S.rad==null)S.rad=RADIO;if(S.inv.shell){S.inv.caco3=(S.inv.caco3||0)+S.inv.shell;delete S.inv.shell;}S.seen[S.isl]=1;goalNo=-1;clearWorld();const I=ISLANDS[S.isl]||ISLANDS[0],ok=S.x!=null&&(walkable(S.x,S.y)||tileAt(S.x,S.y)===SEA);P.x=ok?S.x:I.start.x;P.y=ok?S.y:I.start.y;P.ang=0;P.mov=false;P.act=0;goTo=null;todo=null;
  setHero(lk);cam.yaw=0;cam.pitch=.44;fogLoad(S.fog);nodes.forEach(n=>{n.ready=0;n.srv=0;n.busy=false;drawNode(n,0);});growing.clear();
  T.innerHTML='';showPreview(false);document.body.classList.remove('intitle','looking');playing=true;curIsl=-1;lastInput=performance.now();$('testbtn').style.display=CONFIG.testMode?'':'none';progress();who();fogReveal(true);setTimeout(resumeSea,2500);}
 function setHero(lk){const r=hero&&hero.rotation.y||0;if(hero)scene.remove(hero);heroLk=lk;hero=avatar(lk,S&&S.tool&&S.tool.axe);hero.rotation.y=r;scene.add(hero);}
@@ -69,7 +69,7 @@ function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));syn.x=P.x
 Net.on.link=c=>{$('link').classList.toggle('show',playing&&Net.mode==='online'&&!c);};
 Net.on.kicked=why=>{stopPlay();home();card(`<h2>已經離線</h2><p>${esc(why)}</p><div class="row"><button class="btn" data-act="rejoin">改在這裡玩</button><button class="link" data-act="home">回首頁</button></div>`);};
 Net.beforeHide=()=>store(true);
-function stopPlay(){if(pan)takeOut();playing=false;[...bubbles.keys()].forEach(dropBubble);clearWorld();$('talk').hidden=true;$('rfeed').innerHTML='';if(modalOpen)closeModal();$('link').classList.remove('show');mates.forEach(m=>scene.remove(m));mates.clear();if(hero){scene.remove(hero);hero=null;}nodes.forEach(n=>{n.ready=0;drawNode(n,0);});growing.clear();$('prompt').textContent='';marker.visible=false;}
+function stopPlay(){if(FS)finishFire(true);FS=null;playing=false;[...bubbles.keys()].forEach(dropBubble);clearWorld();$('talk').hidden=true;$('rfeed').innerHTML='';if(modalOpen)closeModal();$('link').classList.remove('show');mates.forEach(m=>scene.remove(m));mates.clear();if(hero){scene.remove(hero);hero=null;}nodes.forEach(n=>{n.ready=0;drawNode(n,0);});growing.clear();$('prompt').textContent='';marker.visible=false;}
 async function leaveGame(){store(true);const on=Net.mode==='online';if(on)Net.leave();stopPlay();if(on)await worldsCard();else{Net.mode='none';home();}}
 async function rejoin(){card('<h2>正在回到世界……</h2>');try{if(!(await Net.resume()))return authCard(false,'請重新登入。');if(lastWid)await enter(lastWid);else await worldsCard();}catch(x){home(x.message);}}
 function store(force){if(!S||!playing)return;S.x=+P.x.toFixed(2);S.y=+P.y.toFixed(2);S.fog=fogSave();if(Net.mode==='online'){const {ready,...o}=S;Net.save(o,force);}else if(Net.mode==='solo')try{localStorage.setItem(SOLO,JSON.stringify(S));}catch(e){}}
@@ -97,10 +97,11 @@ function who(){const w=$('who');if(!playing||Net.mode!=='online'){w.innerHTML=''
 const nodeById=new Map(),grid=new Map();nodes.forEach(n=>{nodeById.set(n.id,n);const k=Math.floor(n.y)*W+Math.floor(n.x);(grid.get(k)||grid.set(k,[]).get(k)).push(n);});
 const walkable=(x,y)=>{const t=tileAt(x,y);return t!==SEA&&t!==LAKE;};   /* 陸地 */
 const free=(x,y)=>B?seaOK(x,y,.75):walkable(x-.22,y-.22)&&walkable(x+.22,y-.22)&&walkable(x-.22,y+.22)&&walkable(x+.22,y+.22);
-function bumpAt(nx,ny){if(B)return null;for(const o of fires()){const d=Math.hypot(nx-o.x,ny-o.y);if(d<.85&&d<Math.hypot(P.x-o.x,P.y-o.y))return o;}const tx=Math.floor(nx),ty=Math.floor(ny),t=Net.now();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){const r=NODES[n.type].block;if(!r||growOf(n,t)<.4)continue;const d=Math.hypot(nx-n.x,ny-n.y);if(d<r+.25&&d<Math.hypot(P.x-n.x,P.y-n.y))return n;}return null;}   /* 只擋「越走越近」，萬一卡在裡面也走得出來 */
+const blockOf=o=>o.kind==='st'?ST[o.type].r+.2:.85;
+function bumpAt(nx,ny){if(B)return null;for(const o of things.values()){if(o.kind==='boat')continue;const d=Math.hypot(nx-o.x,ny-o.y);if(d<blockOf(o)&&d<Math.hypot(P.x-o.x,P.y-o.y))return o;}const tx=Math.floor(nx),ty=Math.floor(ny),t=Net.now();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){const r=NODES[n.type].block;if(!r||growOf(n,t)<.4)continue;const d=Math.hypot(nx-n.x,ny-n.y);if(d<r+.25&&d<Math.hypot(P.x-n.x,P.y-n.y))return n;}return null;}   /* 只擋「越走越近」，萬一卡在裡面也走得出來 */
 
 /* 找路：把附近切成半格的小方塊，用 A* 繞開樹、岩石、水塘和海，再把能直走的段落拉直 */
-const passable=(x,y)=>{if(!free(x,y))return false;if(B)return true;for(const o of fires())if(Math.hypot(x-o.x,y-o.y)<.87)return false;const tx=Math.floor(x),ty=Math.floor(y),t=Net.now();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){const r=NODES[n.type].block;if(r&&growOf(n,t)>=.4&&Math.hypot(x-n.x,y-n.y)<r+.27)return false;}return true;};
+const passable=(x,y)=>{if(!free(x,y))return false;if(B)return true;for(const o of things.values())if(o.kind!=='boat'&&Math.hypot(x-o.x,y-o.y)<blockOf(o)+.02)return false;const tx=Math.floor(x),ty=Math.floor(y),t=Net.now();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){const r=NODES[n.type].block;if(r&&growOf(n,t)>=.4&&Math.hypot(x-n.x,y-n.y)<r+.27)return false;}return true;};
 const clear=(ax,ay,bx,by)=>{const d=Math.hypot(bx-ax,by-ay),k=Math.ceil(d/.12);for(let i=1;i<=k;i++)if(!passable(ax+(bx-ax)*i/k,ay+(by-ay)*i/k))return false;return true;};
 function route(gx,gy,near){const R=48,N=R*4+1,q=.5,ox=P.x-R*q*2,oy=P.y-R*q*2,st=R*2*N+R*2,X=k=>ox+(k%N)*q,Y=k=>oy+Math.floor(k/N)*q,stop=near||0;
  if(Math.hypot(gx-P.x,gy-P.y)>R)return null;if(!stop&&clear(P.x,P.y,gx,gy))return[{x:gx,y:gy}];
@@ -109,12 +110,12 @@ function route(gx,gy,near){const R=48,N=R*4+1,q=.5,ox=P.x-R*q*2,oy=P.y-R*q*2,st=
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;if(!ok[n])ok[n]=passable(X(n),Y(n))?1:-1;if(ok[n]<0)continue;if(dx&&dy&&!clear(X(k),Y(k),X(n),Y(n)))continue;const c=g[k]+Math.hypot(dx,dy)*q;if(c<g[n]-1e-4){g[n]=c;from[n]=k;up(n,c+Math.hypot(X(n)-gx,Y(n)-gy));}}}
  const pts=[];for(let k=best;k!==st&&k>=0;k=from[k])pts.unshift({x:X(k),y:Y(k)});if(!stop&&bh<=.36&&passable(gx,gy))pts.push({x:gx,y:gy});
  const out=[];let ax=P.x,ay=P.y,i=0;while(i<pts.length){let j=i;for(let m=pts.length-1;m>i;m--)if(clear(ax,ay,pts[m].x,pts[m].y)){j=m;break;}out.push(pts[j]);ax=pts[j].x;ay=pts[j].y;i=j+1;}return out;}
-let path=[],pathFor=null,pathNo=0;const near=o=>o.kind==='boat'?3:o.kind?1.5:1.1;
+let path=[],pathFor=null,pathNo=0;const near=o=>o.kind==='boat'?3:o.kind==='st'?1.75:o.kind?1.5:1.1;
 const keys={};let goTo=null,todo=null,goT=0,curIsl=-1,stepT=0,lastInput=0,side=1,stuckT=0;
 function update(dt){P.mov=false;const t=performance.now();if(P.act&&t>P.act)P.act=0;if(modalOpen)return;if(B&&!iSteer())return;
  let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),fz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),dx=0,dy=0;
  if(fx||fz){goTo=null;todo=null;const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);dx=fx*c-fz*s;dy=-fx*s-fz*c;lastInput=t;}
- else{if(todo&&Math.hypot(todo.x-P.x,todo.y-P.y)<(todo.kind==='boat'?3.3:todo.kind?1.75:1.25)){const n=todo;todo=null;goTo=null;n.kind?useThing(n):use(n);return;}
+ else{if(todo&&Math.hypot(todo.x-P.x,todo.y-P.y)<(todo.kind==='boat'?3.3:todo.kind==='st'?2.2:todo.kind?1.75:1.25)){const n=todo;todo=null;goTo=null;n.kind?useThing(n):use(n);return;}
   if(goTo){if(B&&pathFor!==goTo&&!goTo.land&&walkable(goTo.x,goTo.y))goTo=landing(goTo)||goTo;if(pathFor!==goTo){if(!goTo.leg)pathNo=0;goTo.leg=1;pathFor=goTo;let gx=goTo.x,gy=goTo.y;const D=Math.hypot(gx-P.x,gy-P.y);if(D>44){gx=P.x+(gx-P.x)*40/D;gy=P.y+(gy-P.y)*40/D;}path=route(gx,gy,todo?near(todo):0)||[goTo];}
    while(path.length&&Math.hypot(path[0].x-P.x,path[0].y-P.y)<(path.length>1?.14:.12))path.shift();
    if(B&&!path.length&&goTo.land&&Math.hypot(goTo.x-P.x,goTo.y-P.y)<1.5)return getOff();
@@ -138,27 +139,35 @@ const growing=new Set();
 function setReady(n,v){n.ready=v||0;if(v>Net.now())growing.add(n);else growing.delete(n);drawNode(n,Net.now());}
 function nearestNode(r){let b=null,bd=r||1.5;const t=Net.now(),tx=Math.floor(P.x),ty=Math.floor(P.y);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){if(n.ready>t)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n;}}return b;}
 async function use(n){const d=NODES[n.type],t=performance.now();if(n.busy||P.act||n.ready>Net.now())return;P.ang=Math.atan2(n.x-P.x,n.y-P.y);P.act=t+320;n.wob=t+260;growing.add(n);
- const has=d.pick||(d.tool==='flake'?S.inv.flake>0||S.tool.axe:d.tool==='axe'&&S.tool.axe);
- if(!has){SFX[d.rock?'rock':'deny']();return toast(d.hard&&S.tool.axe?d.hard:d.need);}
- if((S.inv[d.item]||0)>=BAGCAP)return toast('背包裡的'+ITEMS[d.item].n+'已經放不下了。');
- if(d.hp){P.act=t+420;SFX.chop();burst(n.x,n.y3+.5,n.y,'#8a5634');n.hits=(n.hits||0)+1;if(n.hits<d.hp){chopping=n;return;}n.hits=0;SFX.fall();}
+ const has=d.pick||(d.tool==='flake'?S.inv.flake>0||S.tool.axe:d.tool==='axe'?S.tool.axe:d.tool==='hammer'&&(S.tool.hammer||S.abil.bronze_tools));
+ if(!has){SFX[d.rock?'rock':'deny']();if(d.tool==='hammer'){S.known.hardrock=1;progress();}return toast(d.hard&&S.tool.axe?d.hard:d.need);}
+ if((S.inv[d.item]||0)>=BAGCAP)return toast('背包裡的'+nameOf(d.item)+'已經放不下了。');
+ if(d.hp){P.act=t+420;d.rock?SFX.rock():SFX.chop();d.rock?sparks(n.x,n.y3+.7,n.y):burst(n.x,n.y3+.5,n.y,'#8a5634');n.hits=(n.hits||0)+1;if(n.hits<C.hitsNeed(S,d)){chopping=n;return;}n.hits=0;d.rock?SFX.crack():SFX.fall();}
  n.busy=true;const ready=Net.now()+d.regrow*1000*(.85+Math.random()*.3),r=await Net.claim(n.id,ready);n.busy=false;
  if(r===null)return toast('連線中斷了，等重新連上再撿。');if(!r){setReady(n,n.srv||0);SFX.deny();return toast('被同伴先拿走了。');}
- if(!playing)return;setReady(n,ready);if(Net.mode==='solo')S.ready[n.id]=Math.round(ready);const k=Math.min(d.n||1,BAGCAP-(S.inv[d.item]||0));S.inv[d.item]=(S.inv[d.item]||0)+k;if(n.type==='vine')S.known.vine=1;SFX.pick();burst(n.x,n.y3,n.y,{stone:'#8b8f9e',plank:'#a06a42',clay:'#a06a40',cabbage:'#7d4a9c'}[n.type]||'#f0dca8');toast('＋'+k+' '+ITEMS[d.item].n);progress();store();}
+ if(!playing)return;setReady(n,ready);if(Net.mode==='solo')S.ready[n.id]=Math.round(ready);const k=Math.min(C.nodeYield(S,n.type,d.n||1),BAGCAP-(S.inv[d.item]||0));S.inv[d.item]=(S.inv[d.item]||0)+k;if(n.type==='vine')S.known.vine=1;if(d.rock&&!S.known['r_'+n.type]){S.known['r_'+n.type]=1;S.known.broke=1;rockStory(n.type);}SFX.pick();burst(n.x,n.y3,n.y,{stone:'#8b8f9e',plank:'#a06a42',clay:'#a06a40',cabbage:'#7d4a9c'}[n.type]||'#f0dca8');toast('＋'+k+' '+nameOf(d.item));progress();store();}
+function rockStory(t){const d=NODES[t],it=C.ITEMS[d.item];setTimeout(()=>{if(!playing||modalOpen)return;openModal(`<div class="story"><b>你把石頭敲開了。</b>
+
+裂開的地方是${d.vein}的——
+
+<b style="font-size:21px">${d.kn||it.n}　${C.fh(it.f)}</b>
+
+${it.d}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">記下來</button></div>`);},700);}
+const labelOf=n=>{const d=NODES[n.type];return d.rock&&S.known['r_'+n.type]?'岩石（'+(d.kn||C.ITEMS[d.item].n)+'）':d.label;};
 let chopping=null;   /* 點一下樹就會一直砍到倒 */
-function interact(){if(B)return getOff();const n=nearestNode(),o=nearThing();if(o&&(!n||Math.hypot(o.x-P.x,o.y-P.y)<Math.hypot(n.x-P.x,n.y-P.y)+(o.kind==='boat'?-1:.4)))return useThing(o);if(n)return use(n);if(dipWater())return;toast(nearSea()&&!S.known.pottery?'海水從指縫間流掉了。沒有容器可以裝。':'附近沒有可以用的東西');}
+function interact(){if(B)return getOff();const n=nearestNode(),o=nearThing();if(o&&(!n||Math.hypot(o.x-P.x,o.y-P.y)<Math.hypot(n.x-P.x,n.y-P.y)+(o.kind==='boat'?-1:.4)))return useThing(o);if(n)return use(n);if(dipWater())return;toast((nearSea()||nearLake())&&!got('pottery')?'水從指縫間流掉了。沒有容器可以裝。':'附近沒有可以用的東西');}
 
 /* ---------------- 滑鼠、觸控、鍵盤 ---------------- */
 const ray=new G.Raycaster(),ptr=new Map();let drag=null,pinch=0;
 function pick(cx,cy){ray.setFromCamera(new G.Vector2(cx/innerWidth*2-1,1-cy/innerHeight*2),camera);const o=ray.ray.origin,d=ray.ray.direction,t0=Net.now();let hitT=null;for(let s=.5;s<130;s+=.2){const y=o.y+d.y*s,g=Math.max(0,hAt(o.x+d.x*s,o.z+d.z*s));if(y<=g){hitT=s;break;}}
- let best=null,bd=1e9;for(const n of nodes){if(n.ready>t0||Math.abs(n.x-P.x)>45||Math.abs(n.y-P.y)>45)continue;const tall=n.type==='tree'?1.6:n.type==='coconut'?1.8:n.type==='wildgrain'?.5:.25,R=n.type==='tree'?.8:n.type==='coconut'?.75:.5,vx=n.x-o.x,vy=n.y3+tall-o.y,vz=n.y-o.z,s=vx*d.x+vy*d.y+vz*d.z;if(s<0||(hitT!=null&&s>hitT+1.4))continue;const ex=vx-d.x*s,ey=(vy-d.y*s)*(tall>1?.55:1),ez=vz-d.z*s,q=Math.hypot(ex,ey,ez);if(q<R&&q+s*.02<bd){bd=q+s*.02;best=n;}}
+ let best=null,bd=1e9;for(const n of nodes){if(n.ready>t0||Math.abs(n.x-P.x)>45||Math.abs(n.y-P.y)>45)continue;const tall=n.type==='tree'?1.6:n.type==='coconut'?1.8:n.type==='wildgrain'?.5:.25,R=n.type==='tree'?.8:n.type==='coconut'?.75:NODES[n.type].rock?.65:.5,vx=n.x-o.x,vy=n.y3+tall-o.y,vz=n.y-o.z,s=vx*d.x+vy*d.y+vz*d.z;if(s<0||(hitT!=null&&s>hitT+1.4))continue;const ex=vx-d.x*s,ey=(vy-d.y*s)*(tall>1?.55:1),ez=vz-d.z*s,q=Math.hypot(ex,ey,ez);if(q<R&&q+s*.02<bd){bd=q+s*.02;best=n;}}
  for(const o of things.values()){if(o.kind==='boat'&&B)continue;const vx=o.x-ray.ray.origin.x,vy=(o.kind==='boat'?.4:hAt(o.x,o.y)+.5)-ray.ray.origin.y,vz=o.y-ray.ray.origin.z,s=vx*d.x+vy*d.y+vz*d.z;if(s<0||(hitT!=null&&s>hitT+2.5))continue;const q=Math.hypot(vx-d.x*s,vy-d.y*s,vz-d.z*s);if(q<(o.kind==='boat'?1.4:.8)&&(!best||best.kind||q<bd)){best=o;bd=q;}}
  if(B)best=null;
  return{node:best,pt:hitT==null?null:{x:o.x+d.x*hitT,y:o.z+d.z*hitT}};}
 cv.addEventListener('pointerdown',e=>{if(!playing)return;lastInput=performance.now();ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(x){}if(ptr.size===1)drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,on:e.button===2,btn:e.button};else{drag=null;pinch=0;}});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom(pinch/d);pinch=d;return;}
  if(!drag||drag.id!==e.pointerId)return;if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.on=true;if(drag.on){cam.yaw-=(e.clientX-drag.x)*.006;cam.pitch=Math.max(-.6,Math.min(1.35,cam.pitch+(e.clientY-drag.y)*.005));}drag.x=e.clientX;drag.y=e.clientY;});
-const up=e=>{const was=ptr.delete(e.pointerId);if(!was||!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;if(d.on||e.type!=='pointerup'||modalOpen||d.btn===2)return;const h=pick(e.clientX,e.clientY);goT=performance.now();stuckT=0;chopping=null;pathFor=null;if(!h.node&&h.pt&&!B&&tileAt(h.pt.x,h.pt.y)===SEA&&Math.hypot(h.pt.x-P.x,h.pt.y-P.y)<4&&dipWater())return;if(h.node){todo=h.node;goTo={x:h.node.x,y:h.node.y};}else if(h.pt){todo=null;goTo=h.pt;}};
+const up=e=>{const was=ptr.delete(e.pointerId);if(!was||!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;if(d.on||e.type!=='pointerup'||modalOpen||d.btn===2)return;const h=pick(e.clientX,e.clientY);goT=performance.now();stuckT=0;chopping=null;pathFor=null;if(!h.node&&h.pt&&!B&&(tileAt(h.pt.x,h.pt.y)===SEA||tileAt(h.pt.x,h.pt.y)===LAKE)&&Math.hypot(h.pt.x-P.x,h.pt.y-P.y)<4&&dipWater())return;if(h.node){todo=h.node;goTo={x:h.node.x,y:h.node.y};}else if(h.pt){todo=null;goTo=h.pt;}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
 const zoom=k=>{cam.dist=Math.max(4,Math.min(26,cam.dist*k));};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0011));lastInput=performance.now();},{passive:false});
@@ -167,22 +176,22 @@ addEventListener('keydown',e=>{lastInput=performance.now();if(/INPUT|SELECT|TEXT
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 
 /* ---------------- 面板 ---------------- */
-function bag(){const L=Object.keys(ITEMS).filter(id=>S.inv[id]>0);SFX.ui();openModal(head('背包')+(L.length?`<div class="items">${L.map(id=>`<div class="item"><span class="ic">${ITEMS[id].ic}</span><div><b>${ITEMS[id].n}</b><span class="n">× ${S.inv[id]}</span><br>${ITEMS[id].d}</div></div>`).join('')}</div>`:'<p>背包是空的。走近東西點一下，或按 E 撿起來。</p>'));}
+function bag(){const L=[...Object.keys(ITEMS),...Object.keys(C.ITEMS).filter(k=>!ITEMS[k])].filter(id=>S.inv[id]>0);SFX.ui();openModal(head('背包')+(L.length?`<div class="items">${L.map(id=>{const c=C.ITEMS[id]||{},t=(ITEMS[id]||c).d;return `<div class="item">${icon(id)}<div><b>${nameOf(id)}</b><span class="n">× ${S.inv[id]}</span>${c.f?`<span class="muted">　${C.fh(c.f)}</span>`:''}<br>${t}</div></div>`;}).join('')}</div>`:'<p>背包是空的。走近東西點一下，或按 E 撿起來。</p>'));}
 function help(){openModal(head('操作')+`<div class="keys"><b>點地面</b><span>走過去（也可以用 W A S D 或方向鍵）</span><b>點東西、按 E</b><span>走近並撿起來、使用、上下船</span><b>點海面</b><span>掌舵時往那邊划，點陸地會靠岸下船</span><b>拖曳</b><span>轉動視角。往上拖可以抬頭看天空和遠方的島</span><b>滾輪、雙指</b><span>拉近拉遠</span><b>F</b><span>兩塊石頭互敲</span><b>B、C、N</b><span>背包、做東西、筆記</span><b>Enter</b><span>講話，附近的人才看得清楚</span><b>Q、R</b><span>用鍵盤轉視角</span></div><p class="muted">畫面不順時，按右上角的 ✨ 改成低畫質。</p>`);}
-function test(){const u=Net.usage();openModal(head('測試工具')+`<p class="muted" style="margin-top:0">只給測試用，正式開放前會拿掉。</p><div class="row"><button class="btn" data-act="kit">給我第一章的材料</button><button class="btn alt" data-act="clock">時間往前 5 分鐘（只有自己看得到）</button></div><div class="row">${ISLANDS.map((I,i)=>`<button class="btn alt" data-tele="${i}">${I.name}</button>`).join('')}</div>${Net.mode==='online'?`<p class="muted">這次連線到現在，估計下載了 ${(u/1024).toFixed(1)} KB。</p>`:''}`);}
+function test(){const u=Net.usage();openModal(head('測試工具')+`<p class="muted" style="margin-top:0">只給測試用，正式開放前會拿掉。</p><div class="row"><button class="btn" data-act="kit">給我第一章的材料</button><button class="btn" data-act="kit2">給我第二章的材料</button><button class="btn alt" data-act="clock">時間往前 5 分鐘（只有自己看得到）</button></div><div class="row">${ISLANDS.map((I,i)=>`<button class="btn alt" data-tele="${i}">${I.name}</button>`).join('')}</div>${Net.mode==='online'?`<p class="muted">這次連線到現在，估計下載了 ${(u/1024).toFixed(1)} KB。</p>`:''}`);}
 function menu(){openModal(head(Net.mode==='online'?'離開世界':'存檔與離開')+(Net.mode==='online'?'<p style="margin-top:0">進度已經自動存好。離開以後，世界的時間還是會繼續走。</p><div class="row"><button class="btn" data-act="leave">離開這個世界</button></div>':'<p style="margin-top:0">進度會自動存在這個瀏覽器裡。換電腦或清除瀏覽資料前，記得下載存檔。</p><div class="row"><button class="btn alt" data-act="dl">下載存檔</button><button class="btn" data-act="leave">回首頁</button></div>'));}
 function download(){store(true);const d=new Date(),a=document.createElement('a'),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'island-chemist-3-solo',v:1,savedAt:d.toISOString(),state:S})],{type:'application/json'}));a.download=`荒島化學家3_單機_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('存檔下載好了');}
 
 document.addEventListener('click',async e=>{const b=e.target.closest('button,#mini');if(!b)return;lastInput=performance.now();if(b.id==='mini')return b.classList.toggle('big');const d=b.dataset,a=d.act;
  if(d.au)return audioToggle(d.au);if(d.world){busy(true);try{await enter(d.world);}catch(x){worldsCard(x.message);}return;}
  if(d.look){const [k,v]=d.look.split(':');look[k]=+v;b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.ui();return showPreview(true);}
- if(d.make||d.nb||d.pan||d.fire)return chapterClick(b,d);
+ if(d.make||d.nb||d.pan||d.fire||d.mix)return chapterClick(b,d);
  if(d.tele){if(B){Net.unride();B=null;delete S.bt;}const i=+d.tele,I=ISLANDS[i];P.x=I.start.x;P.y=I.start.y;closeModal();store();return;}
  switch(a){case 'close':return closeModal();case 'home':if(Net.mode==='online')Net.quit();return home();case 'online':if(Net.mode==='online')return worldsCard();busy(true);try{if(await Net.resume())return worldsCard();}catch(x){return home(x.message);}return authCard(false);
   case 'to-reg':return authCard(true,'',$('nick').value);case 'to-login':return authCard(false,'',$('nick').value);case 'logout':await Net.logout();return home();case 'reload':return worldsCard();case 'new-world':return newWorldCard();
   case 'solo-go':return startSolo(soloSave());case 'solo-new':if(soloSave()&&!d.sure){d.sure=1;b.textContent='會蓋掉原本的單機進度，再按一次確定';return;}return lookCard(()=>startSolo(null));
   case 'look-ok':{if($('sname'))soloName=Net.cleanName($('sname').value,10);busy(true);const f=afterLook;try{await f();}catch(x){busy(false);toast('沒有連上，請再按一次。');}return;}
-  case 'rejoin':return rejoin();case 'bag':return bag();case 'make':return makeCard();case 'notes':return notes();case 'talk':return openTalk();case 'radio':return radioCard();case 'knap':return knap();case 'off':return getOff();case 'helm':return takeHelm();case 'clock':clockShift+=5;closeModal();return;case 'kit':for(const k of ['stone','plank','fiber','wood','clay','seawater','salt','ceramic'])give(k,20);S.known.pottery=S.known.evap=S.known.flake=1;progress();store();closeModal();return toast('材料放進背包了');case 'help':return help();case 'test':return test();case 'menu':return menu();case 'leave':closeModal();return leaveGame();case 'dl':return download();
+  case 'rejoin':return rejoin();case 'bag':return bag();case 'make':return makeCard();case 'notes':return notes();case 'talk':return openTalk();case 'radio':return radioCard();case 'knap':return knap();case 'off':return getOff();case 'helm':return takeHelm();case 'clock':clockShift+=5;closeModal();return;case 'mixgo':return mixGo();case 'kit2':for(const k of ['wood','fiber','clay','caco3','sand','quartz','malachite','cassiterite','water','charcoal','mortar','ceramic','copper','tin'])give(k,30);S.tool.axe=S.tool.hammer=1;S.abil.axe=true;S.found.pottery=S.found.evap=true;gotAbil();progress();store();closeModal();return toast('材料放進背包了');case 'kit':for(const k of ['stone','plank','fiber','wood','clay','seawater','salt','ceramic'])give(k,20);S.found.pottery=S.found.evap=true;S.known.flake=1;gotAbil();progress();store();closeModal();return toast('材料放進背包了');case 'help':return help();case 'test':return test();case 'menu':return menu();case 'leave':closeModal();return leaveGame();case 'dl':return download();
   case 'zoomin':return zoom(.82);case 'zoomout':return zoom(1.22);case 'quality':QUAL.hi=!QUAL.hi;try{localStorage.setItem('island3_q',QUAL.hi?'hi':'lo');}catch(x){}applyQuality();b.classList.toggle('off',!QUAL.hi);return toast(QUAL.hi?'高畫質':'低畫質：關掉影子，跑起來比較順');}});
 $('mask').addEventListener('click',e=>{if(e.target===$('mask'))closeModal();});
 
@@ -212,7 +221,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t
   syncState(t);Net.tick(syn,syn.m,B?SPEED.raft:SPEED.walk);drawMates(dt);chapterTick(t,dt);placeCam(P.x,gy+1.15,P.y,cam.yaw,cam.pitch,cam.dist);camera.updateMatrixWorld();eyeHero.value.set(P.x,gy+.9,P.y).applyMatrix4(camera.matrixWorldInverse);sceneTick(t,dt,P.x,P.y);
   if(goTo&&!todo){marker.visible=true;marker.position.set(goTo.x,Math.max(0,hAt(goTo.x,goTo.y))+.06,goTo.y);marker.scale.setScalar(1+Math.sin(t/140)*.12);}else marker.visible=false;
   if(t>growT){growT=t+90;const n=Net.now();for(const g of growing){drawNode(g,n);if(g.ready<=n&&!(g.wob>t)){g.ready=0;growing.delete(g);if(S.ready)delete S.ready[g.id];drawNode(g,n);}}}
-  if(t>miniT){miniT=t+120;if(t>fogT){fogT=t+400;fogReveal();}drawMini();progressSoon(t);const n=!modalOpen&&!B&&nearestNode(),o=!modalOpen&&!B&&nearThing(),E=matchMedia('(pointer:coarse)').matches?'':'　按 E';$('prompt').textContent=o&&(!n||o.kind==='fire')?(o.kind==='fire'?'營火':'木筏（'+seats(o.id).length+'／'+CAP[o.r]+' 人）')+E:n?NODES[n.type].label+E:!B&&!modalOpen&&S.known.pottery&&S.inv.ceramic>0&&nearSea()?'用陶罐裝海水'+E:'';let s=0;for(let r=1;r<=6&&!s;r++)for(const q of [[r,0],[-r,0],[0,r],[0,-r]])if(tileAt(P.x+q[0],P.y+q[1])===SEA){s=1-r*.14;break;}audioTick(B?'sea':0,B?1:s,modalOpen);}
+  if(t>miniT){miniT=t+120;if(t>fogT){fogT=t+400;fogReveal();}drawMini();progressSoon(t);const n=!modalOpen&&!B&&nearestNode(),o=!modalOpen&&!B&&nearThing(),E=matchMedia('(pointer:coarse)').matches?'':'　按 E';$('prompt').textContent=o&&(!n||o.kind!=='boat')?(o.kind==='fire'?'營火':o.kind==='st'?ST[o.type].n+(o.until>Net.now()&&o.user!==mySlot()?'（有人在用）':''):'木筏（'+seats(o.id).length+'／'+CAP[o.r]+' 人）')+E:n?labelOf(n)+E:!B&&!modalOpen&&canDip()?'用陶罐裝'+(canDip()==='water'?'淡水':'海水')+E:'';let s=0;for(let r=1;r<=6&&!s;r++)for(const q of [[r,0],[-r,0],[0,r],[0,-r]])if(tileAt(P.x+q[0],P.y+q[1])===SEA){s=1-r*.14;break;}audioTick(B?'sea':0,B?1:s,modalOpen);}
   if(t>saveT){saveT=t+20000;store();}
  }else if(previewOn&&preview){eyeHero.value.set(0,0,-.01);const p=preview.position,m=innerWidth<=760;animate(preview,0,dt);preview.rotation.y=.25+Math.sin(t/1600)*.35;placeCam(p.x-(m?0:1.15),p.y+(m?.35:.95),p.z,0,.12,m?5.2:4.6);sceneTick(t,dt,p.x,p.z);}
  else{eyeHero.value.set(0,0,-.01);const I=ISLANDS[1],a=t/42000;placeCam(I.cx,3.5,I.cy,a,.2,33);sceneTick(t,dt,I.cx,I.cy);}
