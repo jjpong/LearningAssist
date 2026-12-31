@@ -101,7 +101,7 @@ const M4=new G.Matrix4(),Qt=new G.Quaternion(),V3=new G.Vector3(),SC=new G.Vecto
  for(const [key,list] of by){const k=key.split(':')[1],g=geoms[k]=geoms[k]||merge(PART[k]());const m=new G.InstancedMesh(g,k==='coconut'||k==='cabbage'?dbl():insMat,list.length);list.forEach((n,i)=>{n.mesh=m;n.i=i;});
   const I=ISLANDS[+key.split(':')[0]];m.geometry=g.clone();m.geometry.boundingSphere=new G.Sphere(new G.Vector3(I.cx,2,I.cy),I.r*1.7);m.frustumCulled=true;isleM.push([m,I]);m.castShadow=!['stone','shell','vine','clay'].includes(k);m.receiveShadow=true;scene.add(m);}}
 var _dbl;function dbl(){return _dbl||(_dbl=seeThru(new G.MeshLambertMaterial({vertexColors:true,flatShading:true,side:G.DoubleSide})));}
-const growOf=(n,t)=>{if(!n.ready||n.ready<=t)return 1;const T=(NODES[n.type].regrow||60)*1000,k=1-(n.ready-t)/T;return k<.25?0:Math.min(.8,(k-.25)*1.07);};   /* 先消失一陣子，再從小慢慢長回來 */
+const growOf=(n,t)=>{if(!n.ready||n.ready<=t)return 1;const T=n.span||(NODES[n.type].regrow||60)*1000,k=1-(n.ready-t)/T;return k<.25?0:Math.min(.8,(k-.25)*1.07);};   /* 先消失一陣子，再從小慢慢長回來 */
 function drawNode(n,t){const w=n.wob&&performance.now()<n.wob?Math.sin((n.wob-performance.now())/25)*.1:0,k=Math.max(.0001,growOf(n,t)),s=n.sc*k;V3.set(n.x,n.y3,n.y);Qt.setFromAxisAngle(UP,n.rot);SC.set(s*(1+w),s*(1-w),s*(1+w));M4.compose(V3,Qt,SC);n.mesh.setMatrixAt(n.i,M4);n.mesh.instanceMatrix.needsUpdate=true;}
 nodes.forEach(n=>drawNode(n,0));
 

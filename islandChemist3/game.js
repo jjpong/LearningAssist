@@ -139,14 +139,15 @@ let hintT=0;function hint(t){const n=performance.now();if(n<hintT)return;hintT=n
 
 /* ---------------- 採集 ---------------- */
 const growing=new Set();
-function setReady(n,v){n.ready=v||0;if(v>Net.now())growing.add(n);else growing.delete(n);drawNode(n,Net.now());}
+function setReady(n,v){n.ready=v||0;n.span=v?Math.min((NODES[n.type].regrow||60)*1000,Math.max(1000,v-Net.now())):0;if(v>Net.now())growing.add(n);else growing.delete(n);drawNode(n,Net.now());}
 function nearestNode(r){let b=null,bd=r||1.5;const t=Net.now(),tx=Math.floor(P.x),ty=Math.floor(P.y);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){if(n.ready>t)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n;}}return b;}
 async function use(n){const d=NODES[n.type],t=performance.now();if(n.busy||P.act||n.ready>Net.now())return;P.ang=Math.atan2(n.x-P.x,n.y-P.y);P.act=t+320;n.wob=t+260;growing.add(n);
  const has=d.pick||(d.tool==='flake'?S.inv.flake>0||S.tool.axe:d.tool==='axe'?S.tool.axe:d.tool==='pot'?got('pottery')&&S.inv.ceramic>0:d.tool==='iron'?S.abil.iron_tools:d.tool==='bronze'?S.abil.bronze_tools||S.abil.iron_tools:d.tool==='hammer'&&(S.tool.hammer||S.abil.bronze_tools||S.abil.iron_tools));
  if(!has){SFX[d.rock?'rock':'deny']();if(d.tool==='hammer'){S.known.hardrock=1;progress();}return toast(d.hard&&(d.tool!=='hammer'&&d.tool!=='pot'?S.tool.hammer||S.tool.axe:S.tool.axe)?d.hard:d.need);}
  if((S.inv[d.item]||0)>=BAGCAP)return toast('背包裡的'+nameOf(d.item)+'已經放不下了。');
  if(d.hp){P.act=t+420;d.rock?SFX.rock():SFX.chop();d.rock?sparks(n.x,n.y3+.7,n.y):burst(n.x,n.y3+.5,n.y,'#8a5634');n.hits=(n.hits||0)+1;if(n.hits<C.hitsNeed(S,d)){chopping=n;return;}n.hits=0;d.rock?SFX.crack():SFX.fall();}
- n.busy=true;const ready=Net.now()+d.regrow*1000*(.85+Math.random()*.3),r=await Net.claim(n.id,ready);n.busy=false;
+ n.busy=true;/* 同一座島上同類的東西只剩這一個時，很快就長回來：不管怎麼用掉，都不會卡住 */
+ const now0=Net.now(),lastOne=!nodes.some(m=>m!==n&&!m.dead&&m.isl===n.isl&&NODES[m.type].item===d.item&&m.ready<=now0),ready=now0+(lastOne?45:d.regrow*(.85+Math.random()*.3))*1000,r=await Net.claim(n.id,ready);n.busy=false;
  if(r===null)return toast('連線中斷了，等重新連上再撿。');if(!r){setReady(n,n.srv||0);SFX.deny();return toast('被同伴先拿走了。');}
  if(!playing)return;setReady(n,ready);if(Net.mode==='solo')S.ready[n.id]=Math.round(ready);const k=Math.min(C.nodeYield(S,n.type,d.n||1),BAGCAP-(S.inv[d.item]||0));S.inv[d.item]=(S.inv[d.item]||0)+k;if(n.type==='vine')S.known.vine=1;if(d.rock&&!S.known['r_'+n.type]){S.known['r_'+n.type]=1;S.known.broke=1;rockStory(n.type);}SFX.pick();burst(n.x,n.y3,n.y,{stone:'#8b8f9e',plank:'#a06a42',clay:'#a06a40',cabbage:'#7d4a9c'}[n.type]||'#f0dca8');toast('＋'+k+' '+nameOf(d.item));progress();store();}
 function rockStory(t){const d=NODES[t],it=C.ITEMS[d.item];setTimeout(()=>{if(!playing||modalOpen)return;openModal(`<div class="story"><b>你把石頭敲開了。</b>
