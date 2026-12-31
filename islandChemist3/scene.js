@@ -22,15 +22,15 @@ const sky=new G.Mesh(new G.SphereGeometry(600,24,16),new G.ShaderMaterial({side:
 sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
 
 /* --- 海：跟著玩家走的低多邊形波浪，顏色由離岸遠近決定 --- */
-const seaTex=(()=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=ec[y*(W+1)+x],i=(y*W+x)*4;d[i]=Math.round(255*Math.max(0,Math.min(1,(e+.65)/.81)));d[i+3]=255;}
+const seaTex=(()=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=ec[y*(W+1)+x],i=(y*W+x)*4;d[i]=Math.round(255*Math.max(0,Math.min(1,(e+.65)/.81)));let q=0;for(const I of ISLANDS)if(I.deep)q=Math.max(q,Math.min(1,Math.max(0,(I.deep+4-Math.hypot(x-I.cx,y-I.cy))/9)));d[i+1]=q*255;d[i+3]=255;}
  const t=new G.DataTexture(d,W,H,G.RGBAFormat);t.magFilter=t.minFilter=G.LinearFilter;t.needsUpdate=true;return t;})();
 const seaMat=new G.ShaderMaterial({uniforms:{t:{value:0},map:{value:seaTex},c:{value:new G.Vector2()},deep:{value:ENV.deep},mid:{value:ENV.mid},shallow:{value:ENV.shallow},fogC:{value:ENV.fog},fr:{value:new G.Vector2(ENV.near,ENV.far)},sun:{value:ENV.sunDir},lit:{value:1}},
  vertexShader:`uniform float t;uniform vec2 c;varying vec3 w;varying float fz;
   void main(){vec4 p=modelMatrix*vec4(position,1.);float f=1.-smoothstep(60.,78.,max(abs(p.x-c.x),abs(p.z-c.y)));
   p.y+=f*(sin(p.x*.52+p.z*.21+t*1.05)*.055+sin(p.z*.63-p.x*.17+t*.85)*.05+sin((p.x+p.z)*.95+t*1.6)*.022);w=p.xyz;vec4 v=viewMatrix*p;fz=-v.z;gl_Position=projectionMatrix*v;}`,
  fragmentShader:`uniform sampler2D map;uniform float t,lit;uniform vec3 deep,mid,shallow,fogC,sun;uniform vec2 fr;varying vec3 w;varying float fz;
-  void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(n.y<0.)n=-n;vec2 uv=w.xz/vec2(${W}.,${H}.);float s=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?0.:texture2D(map,uv).r;
-  vec3 col=mix(deep,mid,smoothstep(.05,.55,s));col=mix(col,shallow,smoothstep(.55,.98,s));
+  void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(n.y<0.)n=-n;vec2 uv=w.xz/vec2(${W}.,${H}.);float s=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?0.:texture2D(map,uv).r;float dp=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?0.:texture2D(map,uv).g;
+  vec3 col=mix(mix(deep,deep*vec3(.62,.62,.8),dp),mid,smoothstep(.05,.55,s));col=mix(col,shallow,smoothstep(.55,.98,s));
   float d=max(0.,dot(n,normalize(sun)));col*=.80+.30*d;vec3 e=normalize(cameraPosition-w);float sp=pow(max(0.,dot(reflect(-normalize(sun),n),e)),60.);col+=vec3(1.,.93,.75)*sp*.45;
   float foam=smoothstep(.972+.02*sin(t*.9+w.x*.35+w.z*.27),1.,s);float ring=smoothstep(.012,.0,abs(s-(.86+.05*sin(t*.55+w.x*.12-w.z*.09))));col=mix(col,vec3(1.),clamp(foam*.7+ring*.26,0.,.85));
   col*=lit;gl_FragColor=vec4(mix(col,fogC,smoothstep(fr.x,fr.y,fz)),1.);}`,extensions:{derivatives:true}});
@@ -42,10 +42,10 @@ const eyeHero={value:new G.Vector3(0,0,-1e4)};
 function seeThru(m){m.onBeforeCompile=sh=>{sh.uniforms.eyeHero=eyeHero;sh.fragmentShader='uniform vec3 eyeHero;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
   {vec3 q=-vViewPosition;float L=length(eyeHero);vec3 u=eyeHero/L;float k=dot(q,u);if(k<L-.9){float r=length(q-u*k),R=.55+1.15*(k/L);if(r<R){float f=smoothstep(R,R*.55,r)*.92;float g=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(g<f)discard;}}}`);};return m;}
 /* --- 島的地面：一座島一塊，看不到的就不畫 --- */
-const LANDC={[SAND]:'#edd3a0',[GRASS]:'#86c25a',[FOREST]:'#5b9f49',[ROCK]:'#98928a',[LAKE]:'#c9b183',[MUD]:'#a57a4c',[SEA]:'#dcc592'};
+const LANDC={[SAND]:'#edd3a0',[GRASS]:'#86c25a',[FOREST]:'#5b9f49',[ROCK]:'#98928a',[LAKE]:'#c9b183',[MUD]:'#a57a4c',[SEA]:'#dcc592',[SALT]:'#efe9dc',[ACID]:'#7f7a4a'},DARKC={[SAND]:'#8f877c',[ROCK]:'#5d5653',[GRASS]:'#76a656',[FOREST]:'#4f8743',[SEA]:'#7d776e'};
 const stdMat=new G.MeshLambertMaterial({vertexColors:true,flatShading:true}),insMat=seeThru(stdMat.clone());   /* 成群畫的東西用另一份材質，省得顯示卡一直切換 */
-ISLANDS.forEach((I,ii)=>{const [x0,y0,x1,y1]=I.box,c=new G.Color(),wc=new G.Color('#c9a873'),bw=x1-x0+1;
- const tc=(x,y)=>{const t=tiles[y*W+x];c.set(LANDC[t]);if(t===SAND){const e=ec[y*(W+1)+x];c.lerp(wc,.55*(1-Math.min(1,Math.max(0,(e-.14)/.07))));}c.multiplyScalar(.95+vhash(x,y)*.09);return[c.r,c.g,c.b];};
+ISLANDS.forEach((I,ii)=>{const [x0,y0,x1,y1]=I.box,c=new G.Color(),wc=new G.Color('#c9a873'),ashC=new G.Color('#463e3b'),bw=x1-x0+1;
+ const tc=(x,y)=>{const t=tiles[y*W+x];c.set(I.dark&&DARKC[t]||LANDC[t]);if(I.crater){const d=Math.hypot(x+.5-I.cx,y+.5-I.cy);if(t!==LAKE&&t!==SALT&&d<19)c.lerp(ashC,Math.min(1,(19-d)/9)*.85);}if(t===SAND&&!I.dark){const e=ec[y*(W+1)+x];c.lerp(wc,.55*(1-Math.min(1,Math.max(0,(e-.14)/.07))));}c.multiplyScalar(.95+vhash(x,y)*.09);return[c.r,c.g,c.b];};
  const T=new Map(),at=(x,y)=>{const k=y*W+x;let v=T.get(k);if(!v)T.set(k,v=tc(x,y));return v;};
  const vcol=(x,y)=>{let r=0,g=0,b=0;for(let dy=-1;dy<=0;dy++)for(let dx=-1;dx<=0;dx++){const q=at(x+dx,y+dy);r+=q[0];g+=q[1];b+=q[2];}return[r/4,g/4,b/4];};
  const pos=[],col=[];const put=(x,y,q)=>{const v=vcol(x,y);pos.push(x,hc[y*(W+1)+x],y);col.push(q[0]*.45+v[0]*.55,q[1]*.45+v[1]*.55,q[2]*.45+v[2]*.55);};
@@ -53,7 +53,8 @@ ISLANDS.forEach((I,ii)=>{const [x0,y0,x1,y1]=I.box,c=new G.Color(),wc=new G.Colo
   if(Math.abs(a-e)<=Math.abs(b-d))[[x,y],[x,y+1],[x+1,y+1],[x,y],[x+1,y+1],[x+1,y]].forEach(p=>put(p[0],p[1],q));else[[x,y],[x,y+1],[x+1,y],[x+1,y],[x,y+1],[x+1,y+1]].forEach(p=>put(p[0],p[1],q));}
  const g=new G.BufferGeometry();g.setAttribute('position',new G.Float32BufferAttribute(pos,3));g.setAttribute('color',new G.Float32BufferAttribute(col,3));g.computeVertexNormals();g.computeBoundingSphere();
  const m=new G.Mesh(g,stdMat);m.receiveShadow=true;scene.add(m);
- const pg=new G.CircleGeometry(I.lake[2]+1.1,18);pg.rotateX(-Math.PI/2);const pond=new G.Mesh(pg,new G.MeshPhongMaterial({color:'#5fc0dd',specular:'#ffffff',shininess:90,transparent:true,opacity:.82,flatShading:true}));pond.position.set(I.cx+I.lake[0],I.lakeH-.03,I.cy+I.lake[1]);scene.add(pond);});
+ const pg=new G.CircleGeometry(I.lake[2]+1.1,18);pg.rotateX(-Math.PI/2);const pond=new G.Mesh(pg,new G.MeshPhongMaterial({color:I.soda?'#9cc9c0':'#5fc0dd',specular:'#ffffff',shininess:90,transparent:true,opacity:.82,flatShading:true}));pond.position.set(I.cx+I.lake[0],I.lakeH-.03,I.cy+I.lake[1]);scene.add(pond);
+ if(I.crater){const a=new G.Mesh(new G.CircleGeometry(I.crater+.7,16).rotateX(-Math.PI/2),new G.MeshPhongMaterial({color:'#7ad6c0',shininess:70,flatShading:true}));a.position.set(I.cx,I.cH+.25,I.cy);scene.add(a);}});
 
 /* --- 零件合併：一種東西合成一個幾何，畫起來才快 --- */
 const at3=(g,x,y,z,rx,ry,rz,s)=>{if(s)Array.isArray(s)?g.scale(s[0],s[1],s[2]):g.scale(s,s,s);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);if(rz)g.rotateZ(rz);g.translate(x||0,y||0,z||0);return g;};
@@ -81,7 +82,8 @@ const PART={
  cabbage:()=>{const o=[];for(let i=0;i<6;i++){const f=frond(.42,.2,-.5);f.rotateY(i*1.047);f.translate(0,.04,0);o.push([f,i%2?'#5c8f55':'#719f5e']);}o.push([at3(new G.IcosahedronGeometry(.24,1),0,.22,0,0,0,0,[1,.9,1]),'#7d4a9c'],[at3(new G.IcosahedronGeometry(.15,0),.06,.34,.04),'#9561b2']);return o;},
  wildgrain:()=>{const o=[];[[0,0,.95],[.15,.09,.8],[-.13,.11,.86],[.07,-.15,.78],[-.1,-.1,.9]].forEach((p,i)=>{o.push([at3(new G.CylinderGeometry(.018,.026,p[2],4),p[0],p[2]/2,p[1],p[1]*.8,0,-p[0]*.8),'#b8a748'],[at3(new G.OctahedronGeometry(.085,0),p[0]*1.35,p[2]+.05,p[1]*1.35,0,i,0,[.8,1.9,.8]),i%2?'#e9c955':'#dcb843']);});return o;},
  guano:()=>[[at3(new G.DodecahedronGeometry(.4,0),0,.13,0,0,.3,0,[1.1,.55,1]),'#ddd8c8'],[at3(new G.DodecahedronGeometry(.24,0),.2,.26,.08,.4),'#f6f3ea']],
- quartz:()=>rockP('#f4fafc'),limestone:()=>rockP('#e4ddc9'),malachite:()=>rockP('#27b276'),cassiterite:()=>rockP('#5e3f2d')
+ quartz:()=>rockP('#f4fafc'),limestone:()=>rockP('#e4ddc9'),malachite:()=>rockP('#27b276'),cassiterite:()=>rockP('#5e3f2d'),hematite:()=>rockP('#c0402a'),magnetite:()=>rockP('#1d1f26'),vitriol:()=>rockP('#43d6ba'),
+ natron:()=>[[at3(new G.DodecahedronGeometry(.3,0),0,.1,0,0,.3,0,[1.1,.5,1]),'#f1ece4'],[at3(new G.OctahedronGeometry(.16,0),.16,.2,.08,.3,.4),'#ffffff'],[at3(new G.OctahedronGeometry(.12,0),-.17,.16,-.08,-.2,.3),'#e6dfd6']]
 };
 /* --- 資源：每座島、每種東西一組 --- */
 const M4=new G.Matrix4(),Qt=new G.Quaternion(),V3=new G.Vector3(),SC=new G.Vector3(),UP=new G.Vector3(0,1,0);
@@ -156,3 +158,14 @@ const still3=(parts,f)=>{const g=new G.Group(),m=new G.Mesh(merge(parts),stdMat)
 function kilnModel(){const f=flameBit(.2,.5);f.position.set(0,.14,.8);return still3([[at3(new G.CylinderGeometry(.62,.95,1.15,9),0,.55),'#b9764a'],[at3(new G.IcosahedronGeometry(.64,1),0,1.1,0,0,0,0,[1,.72,1]),'#c4835a'],[at3(new G.CylinderGeometry(.17,.21,.34,7),0,1.62),'#94583a'],[at3(rbox(.5,.46,.2,.06,2),0,.28,.82),'#7f4a31'],[at3(new G.BoxGeometry(.32,.32,.08),0,.24,.93),'#2b1d17'],[at3(rbox(.4,.36,.16,.05,2),.66,.72,.42,0,1),'#94583a']],f);}
 function tableModel(){return still3([[at3(new G.BoxGeometry(1.5,.1,.85),0,.72),'#a6713f'],...[[-.64,-.32],[.64,-.32],[-.64,.32],[.64,.32]].map(q=>[at3(new G.CylinderGeometry(.05,.06,.7,6),q[0],.35,q[1]),'#7c4f30']),[at3(new G.CylinderGeometry(.18,.12,.16,9),-.42,.85,.06),'#c9703c'],[at3(new G.CylinderGeometry(.1,.13,.26,8),.02,.9,-.16),'#b45f34'],[at3(new G.CylinderGeometry(.06,.08,.07,8),.02,1.06,-.16),'#8f4a26'],[at3(rbox(.34,.12,.28,.03,2),.44,.83,.06),'#8b8f9e'],[at3(new G.CylinderGeometry(.035,.05,.22,6),.44,.98,.06,.3,0,.5),'#a9adba']]);}
 function furnaceModel(){const f=flameBit(.24,.6);f.position.set(0,1.98,0);return still3([[at3(new G.CylinderGeometry(.46,.86,1.95,9),0,.97),'#8d8579'],[at3(new G.CylinderGeometry(.56,.5,.2,9),0,1.95),'#6f675d'],[at3(new G.TorusGeometry(.74,.05,5,12),0,.55,0,1.57),'#7a4e2c'],[at3(new G.TorusGeometry(.6,.045,5,12),0,1.3,0,1.57),'#7a4e2c'],[at3(new G.BoxGeometry(.36,.34,.2),0,.2,.74),'#2b1d17'],[at3(new G.BoxGeometry(.52,.3,.6),1.02,.28,0,0,0,.12),'#8a5634'],[at3(new G.CylinderGeometry(.05,.05,.4,6),.74,.26,0,0,0,1.57),'#4a3a30']],f);}
+
+/* --- 帆船、房子、圖書館遺址 --- */
+function sailModel(){const g=new G.Group(),P=[[at3(rbox(1.5,.62,3.5,.24,3),0,.05,0),'#7a4a2b'],[at3(new G.ConeGeometry(.74,1.25,4),0,.06,2.15,Math.PI/2,0,0,[1,.44,1]).rotateZ(0),'#7a4a2b'],[at3(new G.BoxGeometry(1.54,.12,3.4),0,.3,0),'#a8432f'],[at3(new G.BoxGeometry(1.24,.06,3.1),0,.37,0),'#c9a06a'],[at3(new G.CylinderGeometry(.06,.08,3.5,7),0,1.95,.35),'#5a3d26'],[at3(new G.BoxGeometry(2.1,.08,.08),0,3.3,.35),'#5a3d26'],[at3(new G.BoxGeometry(2,1.9,.05),0,2.3,.42,.1),'#f3ead4'],[at3(new G.BoxGeometry(2.02,.3,.06),0,2.35,.43,.1),'#a8432f'],[at3(new G.BoxGeometry(.5,.35,.4),.35,.55,-1.25),'#8a5a34']];
+ const m=new G.Mesh(merge(P),dbl());m.castShadow=m.receiveShadow=true;g.add(m);g.oar=new G.Object3D();return g;}
+function hutModel(){return still3([[at3(new G.ConeGeometry(1.35,1.75,6),0,.95),'#c2a25c'],[at3(new G.ConeGeometry(1.42,.35,6),0,.42),'#a88645'],[at3(new G.ConeGeometry(.4,.95,3),0,.42,.88,-.22,0,0),'#3a2a1c'],...[0,1,2].map(i=>[at3(new G.CylinderGeometry(.035,.045,.8,5),Math.cos(i*2.1)*.12,1.9,Math.sin(i*2.1)*.12,Math.sin(i*2.1)*.5,0,-Math.cos(i*2.1)*.5),'#7a5230'])]);}
+function cabinModel(){const P=[[at3(new G.BoxGeometry(2.3,.2,2),0,.1),'#7d7a72'],[at3(new G.BoxGeometry(2.05,1.25,1.75),0,.8),'#a87540'],[at3(new G.BoxGeometry(.46,.82,.08),-.35,.62,.89),'#4a321c'],[at3(new G.BoxGeometry(.44,.4,.06),.5,.85,.89),'#ffe9b0'],[at3(new G.BoxGeometry(.5,.07,.1),.5,.63,.9),'#6b4423'],[at3(new G.BoxGeometry(.3,.7,.3),.62,2,-.3),'#77736b']];for(let i=0;i<4;i++)P.push([at3(new G.BoxGeometry(2.12,.05,1.82),0,.35+i*.3),'#7b5129']);
+ for(const q of [-1,1])P.push([at3(new G.BoxGeometry(2.5,.12,1.32),0,1.72,q*.52,q*.62),'#6b4423']);P.push([at3(new G.CylinderGeometry(.85,.85,2.04,3,1).rotateY(Math.PI/2).rotateZ(Math.PI/2),0,1.62,0,0,0,0,[1,.55,1]),'#96683a']);return still3(P);}
+function ruinModel(){const g=new G.Group(),st='#a9a295',dk='#8b8478';g.a=new G.Mesh(merge([[at3(new G.IcosahedronGeometry(3.1,1),0,.1,-.2,0,0,0,[1.25,.62,1]),'#4a4340'],[at3(new G.IcosahedronGeometry(1.6,1),2.3,0,1.2,0,.5,0,[1,.6,1]),'#544c48'],[at3(rbox(.6,2.6,.6,.1,2),-2.3,1.2,1.3,.1,.2,.12),st],[at3(rbox(1.6,.5,.6,.1,2),1.6,1.6,.9,.2,.4,.3),dk]]),stdMat);
+ g.b=new G.Mesh(merge([[at3(new G.BoxGeometry(6.4,.35,4.8),0,.17),dk],...[-2.6,-.9,.9,2.6].map(x=>[at3(new G.CylinderGeometry(.24,.3,2.5,8),x,1.6,2),st]),[at3(new G.BoxGeometry(6,2.3,.35),0,1.5,-1.9),st],[at3(new G.BoxGeometry(.35,1.6,3.8),-2.85,1.15,0),st],[at3(new G.BoxGeometry(.35,1.2,3.8),2.85,.95,0),st],[at3(new G.BoxGeometry(1.4,1.5,.3),-1.3,1.1,-1.55),'#6b4423'],[at3(new G.BoxGeometry(1.4,1.5,.3),1.3,1.1,-1.55),'#6b4423']]),stdMat);
+ g.c=new G.Mesh(merge([[at3(new G.BoxGeometry(6.7,.4,5.1),0,3.05),st],[at3(new G.CylinderGeometry(2.6,3.75,1.1,4,1).rotateY(Math.PI/4),0,3.8,0,0,0,0,[1.15,1,.85]),'#a8573f'],[at3(new G.BoxGeometry(.4,2.5,4.2),-2.85,1.6,0),'#cfc7b6'],[at3(new G.BoxGeometry(.4,2.5,4.2),2.85,1.6,0),'#cfc7b6'],[at3(new G.BoxGeometry(.1,1,2.2),-3.08,1.8,0),'#bfe6f2'],[at3(new G.BoxGeometry(.1,1,2.2),3.08,1.8,0),'#bfe6f2'],...[-1.7,-1.3,-.9,.9,1.3,1.7].map((x,i)=>[at3(new G.BoxGeometry(.24,.42,.2),x,1.3+(i%2)*.45,-1.35),['#b8452f','#2f6ea8','#e0b93a'][i%3]])]),stdMat);
+ for(const m of [g.a,g.b,g.c]){m.castShadow=m.receiveShadow=true;g.add(m);}return g;}

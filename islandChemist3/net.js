@@ -116,7 +116,7 @@ const Net={
   subs.push(f.onChildAdded(R('live/'+w),lv),f.onChildChanged(R('live/'+w),lv),f.onChildRemoved(R('live/'+w),s=>{const k=+s.key;if(k===Net.slot){if(Net.wid===w&&!quiet)presence(true);return;}offFast(k);Net.others.delete(k);Net.emit('online');}));
   const nd=s=>{const v=s.val();count('state/n',v);Net.emit('node',+s.key,v);};
   subs.push(f.onChildAdded(R('state/'+w+'/n'),nd),f.onChildChanged(R('state/'+w+'/n'),nd),f.onChildRemoved(R('state/'+w+'/n'),s=>Net.emit('node',+s.key,0)));
-  for(const k of ['b','v']){const g=s=>{const v=s.val();count('state/'+k,v);Net.emit('obj',k,s.key,v);};subs.push(f.onChildAdded(R('state/'+w+'/'+k),g),f.onChildChanged(R('state/'+w+'/'+k),g),f.onChildRemoved(R('state/'+w+'/'+k),s=>Net.emit('obj',k,s.key,null)));}
+  for(const k of ['b','v','c','k','l']){const g=s=>{const v=s.val();count('state/'+k,v);Net.emit('obj',k,s.key,v);};subs.push(f.onChildAdded(R('state/'+w+'/'+k),g),f.onChildChanged(R('state/'+w+'/'+k),g),f.onChildRemoved(R('state/'+w+'/'+k),s=>Net.emit('obj',k,s.key,null)));}
   const rd=s=>{const v=s.val();count('state/r',v);Net.emit('riders',s.key,v);};subs.push(f.onChildAdded(R('state/'+w+'/r'),rd),f.onChildChanged(R('state/'+w+'/r'),rd),f.onChildRemoved(R('state/'+w+'/r'),s=>Net.emit('riders',s.key,null)));
   const ra=s=>{const v=s.val();count('radio',v);if(v&&Net.now()-v.t<15000)Net.emit('radio',+s.key,v.s,v.t);};subs.push(f.onChildAdded(R('radio/'+w),ra),f.onChildChanged(R('radio/'+w),ra));
   beatT=0;slowT=0;lastSlow=null;pred=null;presence(true);};
@@ -132,7 +132,7 @@ const Net={
  /* --- 世界裡的東西：單機時存在自己的存檔裡，多人時存在資料庫，遊戲程式用同一套寫法 --- */
  Net.put=async(k,id,v)=>{if(Net.mode==='solo'){Net.solo(k,id,v);return true;}if(!Net.connected)return false;try{const r=R('state/'+Net.wid+'/'+k+'/'+id);await (v===null?F().remove(r):F().set(r,v));return true;}catch(e){return false;}};
  /* 讀最新值再改（兩個人同時添柴也不會互相蓋掉）；fn 回傳 undefined＝不改 */
- Net.change=async(k,id,cur,fn)=>{if(Net.mode==='solo'){const v=fn(cur);if(v===undefined)return false;Net.solo(k,id,v);return true;}if(!Net.connected)return false;try{return (await F().runTransaction(R('state/'+Net.wid+'/'+k+'/'+id),v=>v===null?v:fn(v),{applyLocally:false})).committed;}catch(e){return false;}};
+ Net.change=async(k,id,cur,fn)=>{if(Net.mode==='solo'){const v=fn(cur);if(v===undefined)return false;Net.solo(k,id,v);return true;}if(!Net.connected)return false;try{return (await F().runTransaction(R('state/'+Net.wid+'/'+k+'/'+id),v=>v===null?(k==='c'?fn(''):v):fn(v),{applyLocally:false})).committed;}catch(e){return false;}};
  function ride(){const r=R('state/'+Net.wid+'/r/'+Net.riding.id+'/'+Net.slot);return F().set(r,Net.riding.t).then(()=>F().onDisconnect(r).remove());}
  Net.ride=async(id,t)=>{Net.riding={id,t};if(Net.mode==='solo'){Net.emit('riders',id,{0:t});return true;}try{await ride();return true;}catch(e){Net.riding=null;return false;}};
  Net.unride=()=>{const x=Net.riding;Net.riding=null;if(!x)return;if(Net.mode==='solo')return Net.emit('riders',x.id,null);const r=R('state/'+Net.wid+'/r/'+x.id+'/'+Net.slot);F().onDisconnect(r).cancel().catch(()=>{});F().remove(r).catch(()=>{});};

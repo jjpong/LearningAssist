@@ -153,6 +153,27 @@
               ".validate": "newData.isNumber()"
             }
           }
+        },
+        "c": {
+          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+          "$id": {
+            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+            ".validate": "newData.isString() && newData.val().length <= 1200 && $id.matches(/^[a-z0-9]{1,16}$/)"
+          }
+        },
+        "k": {
+          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+          "$id": {
+            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
+            ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
+          }
+        },
+        "l": {
+          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+          "$id": {
+            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
+            ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
+          }
         }
       }
     },
