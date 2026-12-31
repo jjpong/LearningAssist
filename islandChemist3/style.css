@@ -119,3 +119,7 @@ body.scope::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:non
 @media(prefers-reduced-motion:reduce){#ending{overflow:auto}#ending .roll{animation:none;top:6vh;padding-bottom:20vh}#ending .endbtn{position:fixed}}
 
 #seen{margin:8px 0 2px;min-height:0}#seen div{padding:4px 0 4px 10px;border-left:3px solid #d9c39a;font-size:14.5px;color:#6b5a40;line-height:1.5}#seen div.new{border-color:#c4702c;color:#2f2415;font-weight:700;animation:seenIn .35s ease-out}#seen i{font-style:normal;font-size:12px;color:#9a8764;margin-right:6px;font-weight:400}@keyframes seenIn{from{opacity:0;transform:translateX(-8px)}}
+
+#scopeOff{display:none}
+body.scope #scopeOff{display:block;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;font-size:17px;padding:12px 22px}
+body.scope #goal,body.scope #mini,body.scope #tools,body.scope #ctx,body.scope #prompt,body.scope #bar{visibility:hidden;pointer-events:none}

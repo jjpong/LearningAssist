@@ -28,7 +28,7 @@ async function pullWire(o){const n=wireOf(o);if(!n||(S.inv.copper||0)<n)return t
 /* ---------------- 望遠鏡 ---------------- */
 let scopeOn=false,peakT=0;const fog0=[scene.fog.near,scene.fog.far];
 function scopeSet(v){scopeOn=v;camera.fov=v?11:48;camera.updateProjectionMatrix();scene.fog.near=v?240:fog0[0];scene.fog.far=v?640:fog0[1];isleT=0;if(seaMat.uniforms.fr)seaMat.uniforms.fr.value.set(scene.fog.near,scene.fog.far);document.body.classList.toggle('scope',v);hero.visible=!v;peakT=0;}
-function scopeToggle(){if(!S.abil.scope||!playing)return;SFX.ui();scopeSet(!scopeOn);if(scopeOn){cam.p0=cam.pitch;cam.pitch=0;goTo=null;}else cam.pitch=cam.p0==null?.4:cam.p0;}
+function scopeToggle(){if(!S.abil.scope||!playing)return;SFX.ui();scopeSet(!scopeOn);for(const k in keys)keys[k]=false;P.mov=false;if(scopeOn){cam.p0=cam.pitch;cam.pitch=0;goTo=null;todo=null;chopping=null;if(!$('talk').hidden)closeTalk();}else cam.pitch=cam.p0==null?.4:cam.p0;}
 function scopeCam(gy){const p=Math.max(-.14,Math.min(.14,cam.pitch*.4)),y=cam.yaw,sx=Math.sin(y),sz=Math.cos(y);camera.position.set(P.x,gy+3.2,P.y);camera.lookAt(P.x-sx*50,gy+3.2-p*50+.6,P.y-sz*50);
  const I=ISLANDS[9],dx=I.cx-P.x,dy=I.cy-P.y,d=Math.hypot(dx,dy),dot=(-sx*dx-sz*dy)/d;if(!S.known._peak&&d<330&&dot>.996){if(!peakT)peakT=performance.now();else if(performance.now()-peakT>900){S.known._peak=1;SFX.discover();scopeToggle();progress();store();openModal(head('雲的縫隙裡')+'<p>透過鏡片，雲散開了一道縫。露出來的是又高又直的岩壁，山頂比雲還高。</p><p style="margin:0">四周的海面泛著白色的碎浪，全是暗礁。船過不去。</p>');}}else peakT=0;}
 
@@ -72,5 +72,5 @@ function c5Do(v){const [a,id,k]=v.split(':'),o=things.get('b'+id);if(a==='hang'|
 
 /* ---------------- 每格更新 ---------------- */
 let c5T=0;
-function ch5Tick(t,dt){lampG.intensity=S.abil.gaslamp?1.1*Math.max(0,(ENV.n||0)-.15):0;if(lampG.intensity)lampG.position.set(P.x,hero.position.y+2,P.y);rodsTick();keyTick(t);homeTick(t);for(const w of wheels()){w.g.spin.rotation.z-=dt*1.1;w.g.gen.visible=!!w.lab;}
- if(t>c5T){c5T=t+500;$('scopeBtn').hidden=!S.abil.scope;if(scopeOn&&(modalOpen||P.mov))scopeToggle();if(wheels().some(w=>w.lab))S.abil.gen=true;if(towerOn())S.abil.beacon=true;const I=ISLANDS[7];if(!B&&!S.abil.mask&&Math.hypot(P.x-I.cx,P.y-I.cy)<10)hint('火山口冒出嗆人的煙，眼睛刺痛，喘不過氣。再往前會昏倒。');}}
+function ch5Tick(t,dt){if(scopeOn){const x=(keys.a||keys.arrowleft||keys.q?1:0)-(keys.d||keys.arrowright||keys.r?1:0),y=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);cam.yaw+=x*dt*.3;cam.pitch=Math.max(-.35,Math.min(.35,cam.pitch+y*dt*.25));}lampG.intensity=S.abil.gaslamp?1.1*Math.max(0,(ENV.n||0)-.15):0;if(lampG.intensity)lampG.position.set(P.x,hero.position.y+2,P.y);rodsTick();keyTick(t);homeTick(t);for(const w of wheels()){w.g.spin.rotation.z-=dt*1.1;w.g.gen.visible=!!w.lab;}
+ if(t>c5T){c5T=t+500;$('scopeBtn').hidden=!S.abil.scope;if(scopeOn&&modalOpen)scopeToggle();if(wheels().some(w=>w.lab))S.abil.gen=true;if(towerOn())S.abil.beacon=true;const I=ISLANDS[7];if(!B&&!S.abil.mask&&Math.hypot(P.x-I.cx,P.y-I.cy)<10)hint('火山口冒出嗆人的煙，眼睛刺痛，喘不過氣。再往前會昏倒。');}}
