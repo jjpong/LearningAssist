@@ -29,7 +29,7 @@ const Net={
  emit(k,...a){if(this.on[k])this.on[k](...a);}
 };
 (()=>{
- let app,auth,db,sid=null,subs=[],bytes=0,sentBytes=0,fastSub=new Map(),lastSlow=null,slowT=0,fastT=0,pred=null,fastOn=false,saveTimer=null,saveStr=null,lastSave='',beatT=0,quiet=false;
+ let stale=[],app,auth,db,sid=null,subs=[],bytes=0,sentBytes=0,fastSub=new Map(),lastSlow=null,slowT=0,fastT=0,pred=null,fastOn=false,saveTimer=null,saveStr=null,lastSave='',beatT=0,quiet=false;
  const F=()=>window.FB,R=p=>F().ref(db,p);
  const count=(p,v)=>{bytes+=p.length+(v===null||v===undefined?4:JSON.stringify(v).length)+90;};   /* 估計這則訊息的下載量（含外層與加密） */
  const month=()=>new Date(Net.now()).toISOString().slice(0,7);
@@ -46,8 +46,9 @@ const Net={
  async function rest(path,q){const t=await auth.currentUser.getIdToken(),base=CONFIG.emulator?'http://127.0.0.1:9000':CONFIG.firebase.databaseURL.replace(/\/$/,'');
   const r=await fetch(base+'/'+path+'.json?auth='+encodeURIComponent(t)+(q||'')+(CONFIG.emulator?'&ns=demo-island':''));if(!r.ok)throw new NetError('quota','資料庫目前不能用，可能是這個月的免費額度用完了。單機模式還是可以玩。');return r.json();}
  /* 先用一般網頁請求問人數和用量（不佔即時連線），確定還有空位才真的連上去 */
- async function gate(){const [on,used]=await Promise.all([rest('online','&shallow=true'),rest('usage/'+month())]);
-  if(on&&Object.keys(on).length>=CONFIG.maxOnline)throw new NetError('full','現在多人連線的人數已滿，請晚一點再試，或先玩單機模式。');
+ async function gate(){const [on,used]=await Promise.all([rest('online'),rest('usage/'+month())]);
+  stale=Object.keys(on||{}).filter(k=>on[k]===Net.uid);   /* 自己以前沒清乾淨的連線紀錄，不算人數，連上後刪掉 */
+  if(on&&Object.keys(on).length-stale.length>=CONFIG.maxOnline)throw new NetError('full','現在多人連線的人數已滿，請晚一點再試，或先玩單機模式。');
   if((used||0)>=CONFIG.monthBudgetGB*1e9)throw new NetError('quota','這個月的免費流量快用完了，多人連線先暫停到下個月。單機模式還是可以玩。');}
  const authErr=e=>{if(e instanceof NetError)return e;const c=e&&e.code||'';
   if(/email-already/.test(c))return new NetError('taken','這個暱稱已經有人用了，換一個。如果是你自己的，請改按「登入」。');
@@ -61,8 +62,10 @@ const Net={
   sid=sha256(Math.random()+'|'+Date.now()+'|'+Net.uid).slice(0,16);Net.mode='online';quiet=false;
   const a=[];
   a.push(f.onValue(R('.info/serverTimeOffset'),s=>{Net.offset=s.val()||0;}));
-  a.push(f.onValue(R('.info/connected'),s=>{const c=!!s.val();if(c){const o=R('online/'+sid);f.onDisconnect(o).remove();f.set(o,Net.uid).catch(()=>{});f.set(R('sess/'+Net.uid),sid).catch(()=>{});if(Net.wid)presence(true);}
+  a.push(f.onValue(R('.info/connected'),s=>{const c=!!s.val();if(c){const o=R('online/'+sid);f.set(o,Net.uid).then(()=>f.onDisconnect(o).remove()).catch(()=>{});   /* 順序不能反：登記「斷線就刪」時，規則會先檢查這筆是不是自己的 */
+    f.set(R('sess/'+Net.uid),sid).catch(()=>{});if(Net.wid)presence(true);}
    if(c!==Net.connected){Net.connected=c;Net.emit('link',c);}}));
+  stale.forEach(k=>f.remove(R('online/'+k)).catch(()=>{}));stale=[];
   let first=true;a.push(f.onValue(R('sess/'+Net.uid),s=>{const v=s.val();if(v===sid)first=false;else if(v&&!first){Net.quit();Net.emit('kicked','同一個帳號在別的地方登入了，這裡先離線。');}}));
   Net._base=a;
   const me=(await f.get(R('users/'+Net.uid))).val()||{};count('users',me);Net.nick=me.n||Net.nick;Net.look=me.k||'';Net.mine=Object.keys(me.w||{});
@@ -130,6 +133,10 @@ const Net={
   const off=pred?Math.hypot(pred.x-P.x,pred.y-P.y):9,gap=t-fastT;
   if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(m===1&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
   if(t>beatT){beatT=t+60000;flushUsage();}};
+ /* 切到別的分頁時畫面會停，計時器還會走：補送一次「站住」，同伴才不會看到你一直往前滑 */
+ setInterval(()=>{if(Net.mode==='online'&&Net.wid&&Net.connected&&pred&&pred.m===1&&performance.now()-pred.at>500)halt();},300);
+ function halt(){pred.m=0;pred.x=Net.pos.x;pred.y=Net.pos.y;F().set(R('fast/'+Net.wid+'/'+Net.slot),pred.x.toFixed(1)+','+pred.y.toFixed(1)+','+pred.a.toFixed(2)+',0').catch(()=>{});}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&pred&&pred.m===1&&Net.wid)halt();});
  function flushUsage(){const d=Math.round(bytes-sentBytes);if(d<2000||!db||Net.mode!=='online')return;sentBytes=bytes;F().set(R('usage/'+month()),F().increment(Math.min(d,19e6))).catch(()=>{sentBytes-=d;});}
  Net.usage=()=>bytes;
 
