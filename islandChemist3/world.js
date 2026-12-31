@@ -1,0 +1,75 @@
+/* ================= 世界：島、地形、資源（純資料，不碰畫面） ================= */
+const SEA=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,LAKE=5,MUD=6;
+const W=560,H=400,SEED=20261231;
+const SPEED={walk:5.5,raft:4};   /* 木筏 4 格／秒：群內約 60 格＝15 秒，群與群約 120 格＝30 秒 */
+/* 出生島分成 3、2、1 三群，像同一艘船的碎片漂散開來。每座都有做木筏需要的東西（COMMON），另外各有特產 */
+const COMMON=[['tree',34,[FOREST]],['vine',9,[FOREST,GRASS]],['stone',14,[SAND,GRASS,ROCK]],['plank',12,[SAND]],['clay',9,[MUD]]];
+const ISLANDS=[
+ {name:'貝灣島',cx:150,cy:250,r:17,sx:1.2,sy:.9,rot:.5,lake:[-4,1,2.4],nodes:[['shell',12,[SAND]],['coconut',7,[SAND]],['cabbage',3,[GRASS]]]},
+ {name:'白石島',cx:236,cy:222,r:16,sx:.95,sy:1.12,rot:-.3,rock:.74,lake:[4,4,2.2],nodes:[['limestone',5,[ROCK,GRASS]],['quartz',5,[ROCK,GRASS]],['coconut',4,[SAND]]]},
+ {name:'穀風島',cx:207,cy:308,r:17,sx:1.1,sy:1,rot:1.1,rock:1.2,lake:[2,-4,2.5],nodes:[['wildgrain',12,[GRASS]],['cabbage',5,[GRASS]],['shell',5,[SAND]]]},
+ {name:'鳥岩島',cx:367,cy:292,r:16,sx:1.15,sy:.88,rot:-.7,rock:.7,lake:[-4,-2,2.2],nodes:[['guano',7,[SAND,ROCK]],['quartz',3,[ROCK,GRASS]],['coconut',4,[SAND]]]},
+ {name:'紫葉島',cx:422,cy:222,r:17,sx:.92,sy:1.15,rot:.2,rock:.9,lake:[3,-3,2.5],nodes:[['cabbage',13,[GRASS]],['wildgrain',4,[GRASS]],['limestone',2,[ROCK,GRASS]]]},
+ {name:'椰沙島',cx:292,cy:112,r:16,sx:1.25,sy:.85,rot:.1,rock:1.2,sand:.4,lake:[0,3,2.3],nodes:[['coconut',14,[SAND]],['sandpile',10,[SAND]],['shell',6,[SAND]]]}
+];
+/* 之後各階段才會放進來的島，位置先保留 */
+const LATER=[['綠岩島',110,110,38],['火山島',500,100,40],['雷鳴島',505,330,30],['雲頂島',46,352,20],['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26],['樟樹島',40,225,10],['香茅島',118,352,10],['香草島',532,225,10]];
+/* pick：手就能撿；need：沒有工具時的提示；regrow：幾秒後長回來 */
+const NODES={
+ stone:{item:'stone',label:'石頭',pick:1,regrow:180,block:0},
+ plank:{item:'plank',label:'碎木條',pick:1,regrow:240,block:0},
+ shell:{item:'shell',n:2,label:'貝殼',pick:1,regrow:240},
+ sandpile:{item:'sand',n:3,label:'沙堆',pick:1,regrow:300},
+ clay:{item:'clay',n:8,label:'黏土',pick:1,regrow:420},
+ cabbage:{item:'cabbage',label:'紫色高麗菜',pick:1,regrow:180},
+ coconut:{item:'coconut',label:'椰子樹',pick:1,regrow:180,block:.3},
+ wildgrain:{item:'grain',n:2,label:'野生穀物',pick:1,regrow:200},
+ guano:{item:'guano',n:3,label:'鳥糞石',pick:1,regrow:600},
+ vine:{label:'藤蔓',need:'藤蔓很韌，拉不斷。要是有鋒利的東西就好了……海邊的石頭敲開來，邊緣好像很利。'},
+ tree:{label:'樹',block:.36,need:'空手弄不倒這棵樹。得先做一把斧頭，把石頭敲出刃口，綁在木柄上。'},
+ quartz:{label:'岩石（露出一點透明的白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。'},
+ limestone:{label:'岩石（露出一點灰白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。'}
+};
+const ITEMS={
+ stone:{n:'石頭',ic:'🪨',d:'海浪磨過的石頭，沉甸甸的。兩塊互相敲敲看會怎樣？'},
+ plank:{n:'碎木條',ic:'🪵',d:'船解體後漂上岸的木條，有長有短。'},
+ shell:{n:'貝殼',ic:'🐚',d:'空的貝殼。主要成分是碳酸鈣。'},
+ sand:{n:'沙',ic:'⏳',d:'細細的白沙，裡面有許多透明的小顆粒。'},
+ clay:{n:'黏土',ic:'🟤',d:'水塘邊挖來的，濕的時候可以捏出形狀。'},
+ cabbage:{n:'紫色高麗菜',ic:'🥬',d:'葉子紫得很深，汁液會把手染上顏色。'},
+ coconut:{n:'椰子',ic:'🥥',d:'搖一搖，裡面有水聲。'},
+ grain:{n:'穀粒',ic:'🌾',d:'野生的穀物，顆粒很小。'},
+ guano:{n:'鳥糞石',ic:'⬜',d:'海鳥的糞便長年堆積變硬的塊狀物。'}
+};
+const world=(()=>{
+ const seed=SEED;
+ const hash=(x,y,k)=>{let h=Math.imul(x*374761393+y*668265263+k*1442695041+seed,1274126177);h^=h>>>13;h=Math.imul(h,1274126177);return((h^h>>>16)>>>0)/4294967296;};
+ const sm=t=>t*t*(3-2*t);
+ const noise=(x,y,k)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=sm(x-xi),fy=sm(y-yi);const A=hash(xi,yi,k),B=hash(xi+1,yi,k),C=hash(xi,yi+1,k),D=hash(xi+1,yi+1,k);return A+(B-A)*fx+(C-A)*fy+(A-B-C+D)*fx*fy;};
+ /* 高低指數：島中心約 1，海岸 .16，外海是負的 */
+ const eOf=(I,x,y)=>{const dx=x-I.cx,dy=y-I.cy,c=Math.cos(I.rot||0),s=Math.sin(I.rot||0),u=(dx*c+dy*s)/(I.sx||1),v=(-dx*s+dy*c)/(I.sy||1);return 1-Math.hypot(u,v)/I.r+(noise(x/6.5,y/6.5,1)-.5)*.34+(noise(x/3,y/3,3)-.5)*.1;};
+ const hOf=e=>e<.16?Math.max(-1.6,(e-.16)*4.5):(e-.16)*(e<.36?1.9:0)+(e>=.36?.38+(e-.36)*4.2+Math.max(0,e-.62)*3.4:0);
+ const tiles=new Uint8Array(W*H),owner=new Int8Array(W*H).fill(-1),hc=new Float32Array((W+1)*(H+1)).fill(-1.6),ec=new Float32Array((W+1)*(H+1)).fill(-1);
+ ISLANDS.forEach((I,ii)=>{const R=Math.ceil(I.r*1.75);I.box=[Math.max(1,Math.floor(I.cx-R)),Math.max(1,Math.floor(I.cy-R)),Math.min(W-1,Math.ceil(I.cx+R)),Math.min(H-1,Math.ceil(I.cy+R))];const [x0,y0,x1,y1]=I.box;
+  const lx=I.cx+I.lake[0],ly=I.cy+I.lake[1],lr=I.lake[2],lh=Math.max(.45,hOf(eOf(I,lx,ly))*.55);I.lakeH=lh;
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const e=eOf(I,x+.5,y+.5);let t;if(e<.16)continue;if(e<(I.sand||.33))t=SAND;else if(e>(I.rock||.8))t=ROCK;else t=noise(x/5,y/5,2)*.7+noise(x/2.6,y/2.6,4)*.3>.5?FOREST:GRASS;
+   const dl=Math.hypot(x+.5-lx,y+.5-ly);if(dl<lr)t=LAKE;else if(dl<lr+1.9)t=MUD;tiles[y*W+x]=t;owner[y*W+x]=ii;}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=eOf(I,x,y),i=y*(W+1)+x;ec[i]=e;let h=hOf(e);const dl=Math.hypot(x-lx,y-ly);if(e>.16){if(dl<lr+.7)h=lh-.12;else if(dl<lr+3)h=h+(lh-h)*(1-(dl-lr-.7)/2.3)*.85;}hc[i]=h;}});
+ /* 資源：每座島各用自己的亂數，編號＝島×1000＋順序。之後加新的島，舊編號都不會動 */
+ const nodes=[],used=new Set();
+ ISLANDS.forEach((I,ii)=>{let a=(seed+ii*7919)>>>0,k=0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const [x0,y0,x1,y1]=I.box;
+  /* 醒來的地方：島南邊的沙灘 */
+  let sx=I.cx,sy=I.cy;for(let y=y1-1;y>I.cy;y--)if(tiles[y*W+I.cx]===SAND&&owner[y*W+I.cx]===ii){sx=I.cx;sy=y-1;break;}I.start={x:sx+.5,y:sy+.5};
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)used.add((sx+dx)+','+(sy+dy));
+  [...I.nodes,...COMMON].forEach(([type,n,ok])=>{const c=[];for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(owner[y*W+x]===ii&&ok.includes(tiles[y*W+x])&&!used.has(x+','+y))c.push([x,y]);
+   for(let i=c.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[c[i],c[j]]=[c[j],c[i]];}
+   c.slice(0,n).forEach(p=>{used.add(p[0]+','+p[1]);nodes.push({id:ii*1000+k++,type,x:p[0]+.5+(rnd()-.5)*.3,y:p[1]+.5+(rnd()-.5)*.3,isl:ii,ready:0,rot:rnd()*6.28,sc:.85+rnd()*.3});});});
+  I.count=k;});
+ return{tiles,owner,hc,ec,nodes,noise};
+})();
+const {tiles,owner,hc,ec,nodes}=world;
+const tileAt=(x,y)=>(x<0||y<0||x>=W||y>=H)?SEA:tiles[Math.floor(y)*W+Math.floor(x)];
+const islandAt=(x,y)=>(x<0||y<0||x>=W||y>=H)?-1:owner[Math.floor(y)*W+Math.floor(x)];
+function hAt(x,y){const x0=Math.max(0,Math.min(W-1,Math.floor(x))),y0=Math.max(0,Math.min(H-1,Math.floor(y))),fx=Math.min(1,Math.max(0,x-x0)),fy=Math.min(1,Math.max(0,y-y0)),i=y0*(W+1)+x0;
+ return hc[i]*(1-fx)*(1-fy)+hc[i+1]*fx*(1-fy)+hc[i+W+1]*(1-fx)*fy+hc[i+W+2]*fx*fy;}
+const vhash=(x,y)=>(((x*73856093)^(y*19349663))>>>0)%1000/1000;

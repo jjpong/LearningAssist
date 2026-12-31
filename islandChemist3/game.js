@@ -1,0 +1,195 @@
+/* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
+const VERSION='0.1 測試版（第 1 階段）',SOLO='island3_solo_v1',BAGCAP=99;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
+const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
+const cam={yaw:0,pitch:.44,dist:10.5};
+let playing=false,modalOpen=false,hero=null,heroLook='';
+const mates=new Map();                        /* 位置編號 → 同伴的 3D 人物 */
+
+/* --- 提示訊息與對話框 --- */
+let lastToast='',lastToastT=0;
+function toast(t){const n=performance.now();if(t===lastToast&&n-lastToastT<1800)return;lastToast=t;lastToastT=n;const d=document.createElement('div');d.className='toast';d.textContent=t;const b=$('toasts');b.appendChild(d);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>d.remove(),2200+t.length*85);}
+let onClose=null;
+function openModal(h,closeCb){$('modal').innerHTML=h;$('mask').classList.add('show');modalOpen=true;onClose=closeCb||null;goTo=null;todo=null;const f=$('modal').querySelector('.btn,.x');if(f)f.focus({preventScroll:true});}
+function closeModal(){$('mask').classList.remove('show');modalOpen=false;const c=onClose;onClose=null;if(c)c();}
+const head=t=>`<h2><span>${t}</span><button class="x" data-act="close">關閉</button></h2>`;
+
+/* ---------------- 開場畫面 ---------------- */
+let soloName='',look=parseLook(''),afterLook=null,worldList=[];
+const T=$('title');
+const foot=`<p class="foot">${VERSION}<br>© 2026 小p老師，<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>`;
+function card(h){T.innerHTML='<div class="card">'+h+'</div>';document.body.classList.add('intitle');document.body.classList.remove('looking');T.scrollTop=0;}
+const soloSave=()=>{try{const j=JSON.parse(localStorage.getItem(SOLO)||'null');return j&&j.v===1?j:null;}catch(e){return null;}};
+function home(msg){look=parseLook('');showPreview(false);const sv=soloSave();
+ card(`<h1>荒島化學家3<small>船沉了，化學還在</small></h1><p>你被沖到一座荒島上，手邊什麼都沒有。想活下去，就靠你腦袋裡的化學知識。</p>
+ <p class="err">${esc(msg||'')}</p>
+ <div class="stack"><button class="btn" data-act="online" ${Net.available()?'':'disabled'}>和朋友一起玩</button>${Net.available()?'':'<span class="muted">多人連線還沒開通。</span>'}
+ ${sv?`<button class="btn alt" data-act="solo-go">繼續單機進度${sv.name?'（'+esc(sv.name)+'）':''}</button>`:''}<button class="btn alt" data-act="solo-new">${sv?'單機重新開始':'自己玩（單機，不用登入）'}</button><label class="link" style="text-align:center;cursor:pointer">讀取單機存檔<input type="file" id="soloFile" accept=".json,application/json" hidden></label></div>${foot}`);
+ $('soloFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.game!=='island-chemist-3-solo'||!j.state||j.state.v!==1)throw 0;localStorage.setItem(SOLO,JSON.stringify(j.state));startSolo(j.state);}catch(x){home('這個檔案不是荒島化學家3 的單機存檔。第二版的存檔不能用在這裡。');}};}
+function authCard(reg,msg,nick){card(`<h2>${reg?'建立帳號':'登入'}</h2><form id="af"><label class="field">暱稱<input id="nick" maxlength="10" autocomplete="username" value="${esc(nick||'')}" placeholder="最多 10 個字"></label>
+ <label class="field">密碼<input id="pw" type="password" maxlength="40" autocomplete="${reg?'new-password':'current-password'}" placeholder="${reg?'至少 6 個字':''}"></label>${reg?'<label class="field">再輸入一次密碼<input id="pw2" type="password" maxlength="40" autocomplete="new-password"></label><p class="note">請用暱稱，不要用真實姓名。<br><b>忘記密碼救不回來</b>，請自己記在安全的地方。</p>':''}
+ <p class="err" id="err">${esc(msg||'')}</p><div class="row"><button class="btn" id="go">${reg?'建立帳號':'登入'}</button><button type="button" class="link" data-act="${reg?'to-login':'to-reg'}">${reg?'我已經有帳號了':'第一次玩，建立帳號'}</button></div></form><button class="link" data-act="home">回上一頁</button>`);
+ $('af').onsubmit=async e=>{e.preventDefault();const n=$('nick').value,p=$('pw').value;if(reg&&p!==$('pw2').value)return $('err').textContent='兩次輸入的密碼不一樣。';busy(true);try{await (reg?Net.register(n,p):Net.login(n,p));await worldsCard();}catch(x){busy(false);if($('err'))$('err').textContent=x.message;if(x.code==='full'||x.code==='quota'){Net.logout();home(x.message);}}};
+ setTimeout(()=>{const i=$(nick?'pw':'nick');if(i)i.focus();},30);}
+const busy=b=>T.querySelectorAll('button').forEach(x=>x.disabled=b);
+const ago=t=>{const m=Math.max(0,(Net.now()-t)/60000);return m<2?'剛剛有人在玩':m<60?Math.floor(m)+' 分鐘前有人玩':m<1440?Math.floor(m/60)+' 小時前有人玩':Math.floor(m/1440)+' 天前有人玩';};
+async function worldsCard(msg){card('<h2>讀取世界清單……</h2>');try{worldList=await Net.listWorlds();}catch(e){card('<h2>讀不到世界清單</h2><p>請檢查網路後再試一次。</p><div class="row"><button class="btn" data-act="reload">再試一次</button><button class="link" data-act="logout">登出</button></div>');return;}
+ const mine=worldList.filter(w=>w.mine),oth=worldList.filter(w=>!w.mine);
+ card(`<h2>${esc(Net.nick)}，要去哪個世界？</h2>${mine.length?`<div class="worlds">${mine.map(w=>`<button class="world" data-world="${w.wid}"><b>${esc(w.name)}</b><span>${w.count}／${CONFIG.maxMembers} 人<br>${ago(w.last)}</span></button>`).join('')}</div><hr class="sep">`:''}
+ <form id="wf"><label class="field">加入朋友的世界<select id="wsel"><option value="">${oth.length?'選一個世界':'目前沒有其他世界'}</option>${oth.map(w=>`<option value="${w.wid}" ${w.count>=CONFIG.maxMembers?'disabled':''}>${esc(w.name)}（${w.count>=CONFIG.maxMembers?'已滿':w.count+'／'+CONFIG.maxMembers+' 人'}）</option>`).join('')}<option value="?">清單裡找不到，自己輸入名稱</option></select></label>
+ <label class="field" id="wnw" hidden>世界名稱<input id="wname" maxlength="12"></label><label class="field">世界密碼<input id="wpw" type="password" maxlength="30" autocomplete="off" placeholder="問建立世界的朋友"></label><p class="err" id="err">${esc(msg||'')}</p>
+ <div class="row"><button class="btn">加入</button><button type="button" class="btn alt" data-act="new-world">建立新世界</button></div></form><button class="link" data-act="logout">登出</button>`);
+ $('wsel').onchange=()=>{$('wnw').hidden=$('wsel').value!=='?';};
+ $('wf').onsubmit=async e=>{e.preventDefault();let wid=$('wsel').value;const pw=$('wpw').value,er=t=>{busy(false);$('err').textContent=t;};if(!wid)return er('先選一個世界。');if(!pw)return er('請輸入世界密碼。');busy(true);try{if(wid==='?'){const w=await Net.findWorld($('wname').value);if(!w)return er('找不到這個名稱的世界。');wid=w.wid;}await enter(wid,pw);}catch(x){er(x.message);}};}
+function newWorldCard(){card(`<h2>建立新世界</h2><p>你會是第一位成員。把名稱和密碼告訴朋友，他們才進得來。最多 ${CONFIG.maxMembers} 人。</p><form id="nf"><label class="field">世界名稱<input id="wname" maxlength="12" placeholder="最多 12 個字"></label><label class="field">世界密碼<input id="wpw" maxlength="30" autocomplete="off" placeholder="至少 4 個字，朋友第一次進來要輸入"></label><p class="note">每個世界的知識分開累積，到新世界要從頭開始。</p><p class="err" id="err"></p><div class="row"><button class="btn">建立並進入</button><button type="button" class="link" data-act="reload">回世界清單</button></div></form>`);
+ $('nf').onsubmit=async e=>{e.preventDefault();busy(true);const n=$('wname').value,p=$('wpw').value;try{await withLook(()=>Net.createWorld(n,p),n,p);}catch(x){busy(false);if($('err'))$('err').textContent=x.message;}};$('wname').focus();}
+/* 進入世界：第一次進來先做造型 */
+async function enter(wid,pw){const r=await Net.enter(wid,pw);afterEnter(r);}
+async function withLook(fn){afterEnter(await fn());}
+function afterEnter(r){lastWid=Net.wid;if(r.save&&r.save.v===1){startOnline(r.save);}else{look=parseLook(Net.look);lookCard(async()=>{await Net.setLook(lookStr(look));startOnline(null);});}}
+
+/* --- 造型 --- */
+function lookCard(done){afterLook=done;showPreview(true);const O=(k,a)=>`<div class="opts">${a.map((o,i)=>`<button class="opt${o[0]==='#'?' sw':''}" data-look="${k}:${i}" aria-pressed="${look[k]===i}" ${o[0]==='#'?`style="background:${o}" aria-label="顏色 ${i+1}"`:''}>${o[0]==='#'?'':o}</button>`).join('')}</div>`;
+ card(`<h2>你的樣子</h2>${Net.mode==='online'?'':'<label class="field">你的名字<input id="sname" maxlength="10" placeholder="最多 10 個字"></label>'}<div class="lab">性別</div>${O('g',['男','女'])}<div class="lab">膚色</div>${O('s',SKIN)}<div class="lab">頭髮長度</div>${O('h',['短','中','長'])}<div class="lab">頭髮顏色</div>${O('c',HAIR)}<div class="row"><button class="btn" data-act="look-ok">就是這樣</button></div>`);document.body.classList.add('looking');}
+let preview=null,previewOn=false;
+function showPreview(on){previewOn=on;if(preview){scene.remove(preview);preview=null;}if(on){preview=avatar(look);const I=ISLANDS[0];preview.position.set(I.start.x,hAt(I.start.x,I.start.y),I.start.y);scene.add(preview);}}
+
+/* ---------------- 開始、離開 ---------------- */
+const newState=()=>({v:1,isl:Math.floor(Math.random()*ISLANDS.length),inv:{},fog:'',ready:{}});
+let lastWid=null;
+function begin(st,lk){S=st||newState();S.inv=S.inv||{};S.ready=S.ready||{};const I=ISLANDS[S.isl]||ISLANDS[0],ok=S.x!=null&&walkable(S.x,S.y);P.x=ok?S.x:I.start.x;P.y=ok?S.y:I.start.y;P.ang=0;P.mov=false;P.act=0;goTo=null;todo=null;
+ setHero(lk);cam.yaw=0;cam.pitch=.44;fogLoad(S.fog);nodes.forEach(n=>{n.ready=0;n.srv=0;n.busy=false;drawNode(n,0);});growing.clear();
+ T.innerHTML='';showPreview(false);document.body.classList.remove('intitle','looking');playing=true;curIsl=-1;lastInput=performance.now();$('testbtn').style.display=CONFIG.testMode?'':'none';goal();who();fogReveal(true);}
+function setHero(lk){if(hero)scene.remove(hero);hero=avatar(lk);scene.add(hero);}
+function startSolo(st){Net.mode='solo';const fresh=!st;st=st||{...newState(),look:lookStr(look),name:soloName||'小化學家'};begin(st,parseLook(st.look));const t=Date.now();for(const id in S.ready){const n=nodeById.get(+id);if(n&&S.ready[id]>t)setReady(n,S.ready[id]);else delete S.ready[id];}if(fresh)intro();store(true);}
+function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));Net.pos=P;Net.on.node=(id,v)=>{const n=nodeById.get(id);if(!n)return;if(v&&v<=Net.now()-60000){Net.prune(id);v=0;}n.srv=v;if(!n.busy)setReady(n,v);};   /* 正在撿的時候先記著，等結果出來再套用 */
+ Net.on.member=k=>{const m=mates.get(k);if(m){scene.remove(m);mates.delete(k);}who();};Net.on.online=who;Net.start();if(fresh)intro();store(true);}
+Net.on.link=c=>{$('link').classList.toggle('show',playing&&Net.mode==='online'&&!c);};
+Net.on.kicked=why=>{stopPlay();home();card(`<h2>已經離線</h2><p>${esc(why)}</p><div class="row"><button class="btn" data-act="rejoin">改在這裡玩</button><button class="link" data-act="home">回首頁</button></div>`);};
+Net.beforeHide=()=>store(true);
+function stopPlay(){playing=false;if(modalOpen)closeModal();$('link').classList.remove('show');mates.forEach(m=>scene.remove(m));mates.clear();if(hero){scene.remove(hero);hero=null;}nodes.forEach(n=>{n.ready=0;drawNode(n,0);});growing.clear();$('prompt').textContent='';marker.visible=false;}
+async function leaveGame(){store(true);const on=Net.mode==='online';if(on)Net.leave();stopPlay();if(on)await worldsCard();else{Net.mode='none';home();}}
+async function rejoin(){card('<h2>正在回到世界……</h2>');try{if(!(await Net.resume()))return authCard(false,'請重新登入。');if(lastWid)await enter(lastWid);else await worldsCard();}catch(x){home(x.message);}}
+function store(force){if(!S||!playing)return;S.x=+P.x.toFixed(2);S.y=+P.y.toFixed(2);S.fog=fogSave();if(Net.mode==='online'){const {ready,...o}=S;Net.save(o,force);}else if(Net.mode==='solo')try{localStorage.setItem(SOLO,JSON.stringify(S));}catch(e){}}
+function intro(){const nm=esc(Net.mode==='online'?Net.nick:S.name||'小化學家');openModal(`<div class="story"><b>${nm}</b>。對，你叫${nm}。
+
+你穿越到了一座荒島上。載你來的那艘船在風暴裡解體，碎片漂得到處都是。${Net.mode==='online'?'同船的朋友也被沖散了，也許就在遠方那幾座看不清楚的島上。':'四周只有海，和遠方幾座看不清楚的島。'}
+
+原來那個世界的東西，一樣也沒跟過來。但你腦子裡的科學知識還在：火是怎麼燒起來的、石頭裡藏著什麼、一種物質怎樣變成另一種物質。想在這裡活下去，就得靠它。
+
+只是——知道，和親手做出來，是兩回事。</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">站起來</button></div>`,notebook);}
+/* 前人的筆記：前面是線索，後面的空白頁留給玩家記自己的實驗 */
+function notebook(){SFX.page();openModal(`<div class="story">腳邊的沙裡，半埋著一本被海水泡皺的筆記本，不是你的。封面寫著：
+「一個化學家的漂流筆記」
+
+看來在你之前，也有人到過這裡。
+
+第一頁只有一句話：
+「這片海上什麼都有。缺的只是知道怎麼把它們變成你需要的東西。」
+
+後半本全是空白，只有頁角寫著一行小字：
+「換你了。成功的要記，失敗的更要記。」</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">收起筆記本</button></div>`,()=>{SFX.page();toast('點地面走路，拖曳可以轉動視角');});}
+function goal(){$('gch').textContent=Net.mode==='online'?Net.wname:'單機模式';$('gtx').textContent='想辦法活下去：四處看看，撿起能用的東西';}
+function who(){const w=$('who');if(!playing||Net.mode!=='online'){w.innerHTML='';return;}const k=Object.keys(Net.members).map(Number).sort((a,b)=>a-b);w.innerHTML=k.map(i=>`<span class="${i===Net.slot||Net.others.has(i)?'on':''}">${esc(Net.members[i]&&Net.members[i].n)}${i===Net.slot?'（你）':''}</span>`).join('');}
+
+/* ---------------- 走路與撞到東西 ---------------- */
+const nodeById=new Map(),grid=new Map();nodes.forEach(n=>{nodeById.set(n.id,n);const k=Math.floor(n.y)*W+Math.floor(n.x);(grid.get(k)||grid.set(k,[]).get(k)).push(n);});
+const walkable=(x,y)=>{const t=tileAt(x,y);return t!==SEA&&t!==LAKE;};
+const free=(x,y)=>walkable(x-.22,y-.22)&&walkable(x+.22,y-.22)&&walkable(x-.22,y+.22)&&walkable(x+.22,y+.22);
+function bumpAt(nx,ny){const tx=Math.floor(nx),ty=Math.floor(ny),t=Net.now();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){const r=NODES[n.type].block;if(!r||growOf(n,t)<.4)continue;const d=Math.hypot(nx-n.x,ny-n.y);if(d<r+.25&&d<Math.hypot(P.x-n.x,P.y-n.y))return n;}return null;}   /* 只擋「越走越近」，萬一卡在裡面也走得出來 */
+const keys={};let goTo=null,todo=null,goT=0,curIsl=-1,stepT=0,lastInput=0,side=1,stuckT=0;
+function update(dt){P.mov=false;const t=performance.now();if(P.act&&t>P.act)P.act=0;if(modalOpen)return;
+ let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),fz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),dx=0,dy=0;
+ if(fx||fz){goTo=null;todo=null;const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);dx=fx*c-fz*s;dy=-fx*s-fz*c;lastInput=t;}
+ else{if(todo&&Math.hypot(todo.x-P.x,todo.y-P.y)<1.25){const n=todo;todo=null;goTo=null;use(n);return;}
+  if(goTo){dx=goTo.x-P.x;dy=goTo.y-P.y;if(Math.hypot(dx,dy)<.12||t-goT>40000){goTo=null;todo=null;return;}}}
+ const L=Math.hypot(dx,dy);if(!L||P.act)return;dx/=L;dy/=L;const sp=SPEED.walk*dt;let vx=dx*sp,vy=dy*sp;const ob=bumpAt(P.x+vx,P.y+vy);
+ if(ob){let nx=P.x-ob.x,ny=P.y-ob.y;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const k=vx*nx+vy*ny;vx-=k*nx;vy-=k*ny;const m=Math.hypot(vx,vy);if(m<sp*.3){vx=-ny*sp*side;vy=nx*sp*side;}else{vx*=sp/m;vy*=sp/m;}if(bumpAt(P.x+vx,P.y+vy))vx=vy=0;}
+ let mv=false;if(vx&&free(P.x+vx,P.y)){P.x+=vx;mv=Math.abs(vx)>sp*.05;}if(vy&&free(P.x,P.y+vy)){P.y+=vy;mv=mv||Math.abs(vy)>sp*.05;}
+ P.ang=Math.atan2(mv?vx||dx:dx,mv?vy||dy:dy);P.mov=mv;
+ if(mv){stuckT=0;if(t>stepT){stepT=t+290;SFX.step();}}else{if(!stuckT)stuckT=t;const a=tileAt(P.x+dx*.9,P.y+dy*.9);if(a===SEA)hint('前面是海。游不遠的，得想辦法做出能浮在水上的東西。');if(t-stuckT>500){side=-side;stuckT=t;if(a===SEA||a===LAKE||t-goT>6000){goTo=null;todo=null;}}}
+ const i=islandAt(P.x,P.y);if(i>=0&&i!==curIsl){curIsl=i;toast(ISLANDS[i].name);if(playing)SFX.arrive();}}
+let hintT=0;function hint(t){const n=performance.now();if(n<hintT)return;hintT=n+5000;toast(t);}
+
+/* ---------------- 採集 ---------------- */
+const growing=new Set();
+function setReady(n,v){n.ready=v||0;if(v>Net.now())growing.add(n);else growing.delete(n);drawNode(n,Net.now());}
+function nearestNode(r){let b=null,bd=r||1.5;const t=Net.now(),tx=Math.floor(P.x),ty=Math.floor(P.y);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){if(n.ready>t)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n;}}return b;}
+async function use(n){const d=NODES[n.type],t=performance.now();if(n.busy||P.act||n.ready>Net.now())return;P.ang=Math.atan2(n.x-P.x,n.y-P.y);P.act=t+320;n.wob=t+260;growing.add(n);
+ if(!d.pick){SFX[d.rock?'rock':'deny']();return toast(d.need);}
+ if((S.inv[d.item]||0)>=BAGCAP)return toast('背包裡的'+ITEMS[d.item].n+'已經放不下了。');
+ n.busy=true;const ready=Net.now()+d.regrow*1000*(.85+Math.random()*.3),r=await Net.claim(n.id,ready);n.busy=false;
+ if(r===null)return toast('連線中斷了，等重新連上再撿。');if(!r){setReady(n,n.srv||0);SFX.deny();return toast('被同伴先拿走了。');}
+ if(!playing)return;setReady(n,ready);if(Net.mode==='solo')S.ready[n.id]=Math.round(ready);const k=Math.min(d.n||1,BAGCAP-(S.inv[d.item]||0));S.inv[d.item]=(S.inv[d.item]||0)+k;SFX.pick();burst(n.x,n.y3,n.y,{stone:'#8b8f9e',plank:'#a06a42',clay:'#a06a40',cabbage:'#7d4a9c'}[n.type]||'#f0dca8');toast('＋'+k+' '+ITEMS[d.item].n);store();}
+function interact(){const n=nearestNode();if(n)use(n);else toast('附近沒有可以用的東西');}
+
+/* ---------------- 滑鼠、觸控、鍵盤 ---------------- */
+const ray=new G.Raycaster(),ptr=new Map();let drag=null,pinch=0;
+function pick(cx,cy){ray.setFromCamera(new G.Vector2(cx/innerWidth*2-1,1-cy/innerHeight*2),camera);const o=ray.ray.origin,d=ray.ray.direction,t0=Net.now();let hitT=null;for(let s=.5;s<130;s+=.2){const y=o.y+d.y*s,g=Math.max(0,hAt(o.x+d.x*s,o.z+d.z*s));if(y<=g){hitT=s;break;}}
+ let best=null,bd=1e9;for(const n of nodes){if(n.ready>t0||Math.abs(n.x-P.x)>45||Math.abs(n.y-P.y)>45)continue;const tall=n.type==='tree'?1.6:n.type==='coconut'?1.8:n.type==='wildgrain'?.5:.25,R=n.type==='tree'?.8:n.type==='coconut'?.75:.5,vx=n.x-o.x,vy=n.y3+tall-o.y,vz=n.y-o.z,s=vx*d.x+vy*d.y+vz*d.z;if(s<0||(hitT!=null&&s>hitT+1.4))continue;const ex=vx-d.x*s,ey=(vy-d.y*s)*(tall>1?.55:1),ez=vz-d.z*s,q=Math.hypot(ex,ey,ez);if(q<R&&q+s*.02<bd){bd=q+s*.02;best=n;}}
+ return{node:best,pt:hitT==null?null:{x:o.x+d.x*hitT,y:o.z+d.z*hitT}};}
+cv.addEventListener('pointerdown',e=>{if(!playing)return;lastInput=performance.now();ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId);}catch(x){}if(ptr.size===1)drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,on:e.button===2,btn:e.button};else{drag=null;pinch=0;}});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)zoom(pinch/d);pinch=d;return;}
+ if(!drag||drag.id!==e.pointerId)return;if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.on=true;if(drag.on){cam.yaw-=(e.clientX-drag.x)*.006;cam.pitch=Math.max(-.6,Math.min(1.35,cam.pitch+(e.clientY-drag.y)*.005));}drag.x=e.clientX;drag.y=e.clientY;});
+const up=e=>{const was=ptr.delete(e.pointerId);if(!was||!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;if(d.on||e.type!=='pointerup'||modalOpen||d.btn===2)return;const h=pick(e.clientX,e.clientY);goT=performance.now();stuckT=0;if(h.node){todo=h.node;goTo={x:h.node.x,y:h.node.y};}else if(h.pt){todo=null;goTo=h.pt;}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+const zoom=k=>{cam.dist=Math.max(4,Math.min(26,cam.dist*k));};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0011));lastInput=performance.now();},{passive:false});
+addEventListener('keydown',e=>{lastInput=performance.now();if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'&&modalOpen)return closeModal();if(!playing||modalOpen)return;keys[k]=true;
+ if((k==='e'||k===' ')&&!e.repeat){e.preventDefault();interact();}else if(k==='b')bag();else if(k==='q')cam.yaw+=.35;else if(k==='r')cam.yaw-=.35;if(/^arrow/.test(k))e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
+
+/* ---------------- 面板 ---------------- */
+function bag(){const L=Object.keys(ITEMS).filter(id=>S.inv[id]>0);SFX.ui();openModal(head('背包')+(L.length?`<div class="items">${L.map(id=>`<div class="item"><span class="ic">${ITEMS[id].ic}</span><div><b>${ITEMS[id].n}</b><span class="n">× ${S.inv[id]}</span><br>${ITEMS[id].d}</div></div>`).join('')}</div>`:'<p>背包是空的。走近東西點一下，或按 E 撿起來。</p>'));}
+function help(){openModal(head('操作')+`<div class="keys"><b>點地面</b><span>走過去（也可以用 W A S D 或方向鍵）</span><b>點東西、按 E</b><span>走近並撿起來</span><b>拖曳</b><span>轉動視角。往上拖可以抬頭看天空，看遠方的島</span><b>滾輪、雙指</b><span>拉近拉遠</span><b>B</b><span>打開背包</span><b>Q、R</b><span>用鍵盤轉視角</span></div><p class="muted">畫面不順時，按右上角的 ✨ 改成低畫質。</p>`);}
+function test(){const u=Net.usage();openModal(head('測試工具')+`<p class="muted" style="margin-top:0">木筏在第 2 階段才會做。在那之前，用這裡直接換島，才能和同伴碰面。正式開放前會拿掉。</p><div class="row">${ISLANDS.map((I,i)=>`<button class="btn alt" data-tele="${i}">${I.name}</button>`).join('')}</div>${Net.mode==='online'?`<p class="muted">這次連線到現在，估計下載了 ${(u/1024).toFixed(1)} KB。</p>`:''}`);}
+function menu(){openModal(head(Net.mode==='online'?'離開世界':'存檔與離開')+(Net.mode==='online'?'<p style="margin-top:0">進度已經自動存好。離開以後，世界的時間還是會繼續走。</p><div class="row"><button class="btn" data-act="leave">離開這個世界</button></div>':'<p style="margin-top:0">進度會自動存在這個瀏覽器裡。換電腦或清除瀏覽資料前，記得下載存檔。</p><div class="row"><button class="btn alt" data-act="dl">下載存檔</button><button class="btn" data-act="leave">回首頁</button></div>'));}
+function download(){store(true);const d=new Date(),a=document.createElement('a'),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'island-chemist-3-solo',v:1,savedAt:d.toISOString(),state:S})],{type:'application/json'}));a.download=`荒島化學家3_單機_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('存檔下載好了');}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button,#mini');if(!b)return;lastInput=performance.now();if(b.id==='mini')return b.classList.toggle('big');const d=b.dataset,a=d.act;
+ if(d.au)return audioToggle(d.au);if(d.world){busy(true);try{await enter(d.world);}catch(x){worldsCard(x.message);}return;}
+ if(d.look){const [k,v]=d.look.split(':');look[k]=+v;b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.ui();return showPreview(true);}
+ if(d.tele){const i=+d.tele,I=ISLANDS[i];P.x=I.start.x;P.y=I.start.y;closeModal();store();return;}
+ switch(a){case 'close':return closeModal();case 'home':if(Net.mode==='online')Net.quit();return home();case 'online':if(Net.mode==='online')return worldsCard();busy(true);try{if(await Net.resume())return worldsCard();}catch(x){return home(x.message);}return authCard(false);
+  case 'to-reg':return authCard(true,'',$('nick').value);case 'to-login':return authCard(false,'',$('nick').value);case 'logout':await Net.logout();return home();case 'reload':return worldsCard();case 'new-world':return newWorldCard();
+  case 'solo-go':return startSolo(soloSave());case 'solo-new':if(soloSave()&&!d.sure){d.sure=1;b.textContent='會蓋掉原本的單機進度，再按一次確定';return;}return lookCard(()=>startSolo(null));
+  case 'look-ok':{if($('sname'))soloName=Net.cleanName($('sname').value,10);busy(true);const f=afterLook;try{await f();}catch(x){busy(false);toast('沒有連上，請再按一次。');}return;}
+  case 'rejoin':return rejoin();case 'bag':return bag();case 'help':return help();case 'test':return test();case 'menu':return menu();case 'leave':closeModal();return leaveGame();case 'dl':return download();
+  case 'zoomin':return zoom(.82);case 'zoomout':return zoom(1.22);case 'quality':QUAL.hi=!QUAL.hi;try{localStorage.setItem('island3_q',QUAL.hi?'hi':'lo');}catch(x){}applyQuality();b.classList.toggle('off',!QUAL.hi);return toast(QUAL.hi?'高畫質':'低畫質：關掉影子，跑起來比較順');}});
+$('mask').addEventListener('click',e=>{if(e.target===$('mask'))closeModal();});
+
+/* ---------------- 小地圖：走過的地方才會亮 ---------------- */
+const FC=8,FW=Math.ceil(W/FC),FH=Math.ceil(H/FC),fog=new Uint8Array(FW*FH),mctx=$('mini').getContext('2d'),mbase=document.createElement('canvas'),mfog=document.createElement('canvas');let fogDirty=true,fogT=0;
+{mbase.width=W;mbase.height=H;const c=mbase.getContext('2d'),im=c.createImageData(W,H),q=new G.Color(),sea=new G.Color('#2f86c4'),sh=new G.Color('#74d0d6');for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0,t=tiles[i];if(t===SEA){const s=Math.max(0,Math.min(1,(ec[y*(W+1)+x]+.35)/.5));q.copy(sea).lerp(sh,s);}else q.set(t===LAKE?'#5fc0dd':LANDC[t]);im.data[i*4]=q.r*255;im.data[i*4+1]=q.g*255;im.data[i*4+2]=q.b*255;im.data[i*4+3]=255;}c.putImageData(im,0,0);mfog.width=FW;mfog.height=FH;}
+function fogLoad(s){fog.fill(0);try{const b=atob(s||'');for(let i=0;i<fog.length;i++)fog[i]=(b.charCodeAt(i>>3)>>(i&7))&1;}catch(e){}fogDirty=true;}
+function fogSave(){let s='';for(let i=0;i<fog.length;i+=8){let b=0;for(let k=0;k<8;k++)if(fog[i+k])b|=1<<k;s+=String.fromCharCode(b);}return btoa(s);}
+function fogReveal(){const r=20/FC,cx=P.x/FC,cy=P.y/FC;for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(FH-1,cy+r);y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(FW-1,cx+r);x++)if(!fog[y*FW+x]&&Math.hypot(x+.5-cx,y+.5-cy)<r){fog[y*FW+x]=1;fogDirty=true;}
+ if(fogDirty){fogDirty=false;const c=mfog.getContext('2d'),im=c.createImageData(FW,FH);for(let i=0;i<fog.length;i++){im.data[i*4]=214;im.data[i*4+1]=226;im.data[i*4+2]=228;im.data[i*4+3]=fog[i]?0:255;}c.putImageData(im,0,0);}}
+/* 平常只畫自己附近，點開才看整片海 */
+function drawMini(){const big=$('mini').classList.contains('big'),z=big?1:2.6,vw=W/z,vh=H/z,ox=big?0:P.x-vw/2,oy=big?0:P.y-vh/2;mctx.setTransform(1,0,0,1,0,0);mctx.fillStyle='#d6e2e4';mctx.fillRect(0,0,W,H);mctx.setTransform(z,0,0,z,-ox*z,-oy*z);mctx.imageSmoothingEnabled=true;mctx.drawImage(mbase,0,0);mctx.drawImage(mfog,0,0,W,H);
+ mctx.translate(P.x,P.y);mctx.rotate(-P.ang);const k=(big?.9:2)/z;mctx.scale(k,k);mctx.fillStyle='#e0322b';mctx.strokeStyle='#fff';mctx.lineWidth=2;mctx.beginPath();mctx.moveTo(0,8);mctx.lineTo(-5.5,-5);mctx.lineTo(0,-2);mctx.lineTo(5.5,-5);mctx.closePath();mctx.fill();mctx.stroke();}
+
+/* ---------------- 每一格畫面 ---------------- */
+const dir=new G.Vector3(),look3=new G.Vector3();
+function placeCam(x,y,z,yaw,pitch,dist){dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));let d=dist;const c=camera.position;c.set(x+dir.x*d,y+dir.y*d,z+dir.z*d);const g=Math.max(0,hAt(c.x,c.z))+.45;if(c.y<g)c.y=g;look3.copy(c).sub(dir);camera.lookAt(look3);}
+function drawMates(dt){for(const [k,o] of Net.others){const m0=Net.members[k];if(!m0)continue;let m=mates.get(k);if(!m){m=avatar(m0.k);m.add(nameTag(m0.n||'？'));m.position.set(o.x,0,o.y);m.fresh=true;scene.add(m);mates.set(k,m);}
+  let tx=o.x,ty=o.y,mv=0;if(o.near&&o.t){const age=(performance.now()-o.t)/1000;if(o.m===1&&age<2.6){const q=Math.min(dt,.1);const nx=o.x+Math.sin(o.a)*SPEED.walk*q,ny=o.y+Math.cos(o.a)*SPEED.walk*q;if(walkable(nx,ny)){o.x=nx;o.y=ny;}mv=1;}else if(o.m===2)mv=2;tx=o.x;ty=o.y;}else{tx=o.sx;ty=o.sy;}
+  const p=m.position,d=Math.hypot(tx-p.x,ty-p.z);if(m.fresh||d>12){p.x=tx;p.z=ty;m.fresh=false;}else{const f=1-Math.exp(-dt*9);p.x+=(tx-p.x)*f;p.z+=(ty-p.z)*f;}p.y=Math.max(0,hAt(p.x,p.z));
+  let da=((o.a-m.rotation.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;m.rotation.y+=da*(1-Math.exp(-dt*10));m.visible=Math.hypot(p.x-P.x,p.z-P.y)<ENV.far;animate(m,mv||(d>.15?1:0),dt);}
+ for(const [k,m] of mates)if(!Net.others.has(k)){scene.remove(m);mates.delete(k);}}
+let last=performance.now(),miniT=0,growT=0,saveT=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+ if(playing){update(dt);const gy=hAt(P.x,P.y);hero.position.set(P.x,gy,P.y);let da=((P.ang-hero.rotation.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;hero.rotation.y+=da*(1-Math.exp(-dt*14));animate(hero,P.act?2:P.mov?1:0,dt);
+  Net.tick(P,P.act?2:P.mov?1:0,SPEED.walk);drawMates(dt);placeCam(P.x,gy+1.15,P.y,cam.yaw,cam.pitch,cam.dist);camera.updateMatrixWorld();eyeHero.value.set(P.x,gy+.9,P.y).applyMatrix4(camera.matrixWorldInverse);sceneTick(t,dt,P.x,P.y);
+  if(goTo&&!todo){marker.visible=true;marker.position.set(goTo.x,Math.max(0,hAt(goTo.x,goTo.y))+.06,goTo.y);marker.scale.setScalar(1+Math.sin(t/140)*.12);}else marker.visible=false;
+  if(t>growT){growT=t+90;const n=Net.now();for(const g of growing){drawNode(g,n);if(g.ready<=n&&!(g.wob>t)){g.ready=0;growing.delete(g);if(S.ready)delete S.ready[g.id];drawNode(g,n);}}}
+  if(t>miniT){miniT=t+120;if(t>fogT){fogT=t+400;fogReveal();}drawMini();const n=!modalOpen&&nearestNode();$('prompt').textContent=n?NODES[n.type].label+(matchMedia('(pointer:coarse)').matches?'':'　按 E'):'';let s=0;for(let r=1;r<=6&&!s;r++)for(const q of [[r,0],[-r,0],[0,r],[0,-r]])if(tileAt(P.x+q[0],P.y+q[1])===SEA){s=1-r*.14;break;}audioTick(0,s,modalOpen);}
+  if(t>saveT){saveT=t+20000;store();}
+ }else if(previewOn&&preview){eyeHero.value.set(0,0,-.01);const p=preview.position,m=innerWidth<=760;animate(preview,0,dt);preview.rotation.y=.25+Math.sin(t/1600)*.35;placeCam(p.x-(m?0:1.15),p.y+(m?.35:.95),p.z,0,.12,m?5.2:4.6);sceneTick(t,dt,p.x,p.z);}
+ else{eyeHero.value.set(0,0,-.01);const I=ISLANDS[1],a=t/42000;placeCam(I.cx,3.5,I.cy,a,.2,33);sceneTick(t,dt,I.cx,I.cy);}
+ renderer.render(scene,camera);}
+/* 太久沒動就先離線。用計時器檢查：分頁切到背景時，畫面會停，但計時器還在走 */
+setInterval(()=>{if(Net.mode!=='online'||performance.now()-lastInput<CONFIG.idleMinutes*60000)return;const was=playing;store(true);Net.quit();stopPlay();
+ card('<h2>休息中</h2><p>你有一陣子沒動了，先幫你離線，把連線讓給別人。'+(was?'進度都存好了。':'')+'</p><div class="row"><button class="btn" data-act="rejoin">'+(was?'回到世界':'重新連線')+'</button><button class="link" data-act="home">回首頁</button></div>');},15000);
+document.querySelector('[data-act=quality]').classList.toggle('off',!QUAL.hi);audioBtns();home();requestAnimationFrame(loop);
