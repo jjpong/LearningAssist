@@ -8,7 +8,7 @@ Net.on.obj=(k,id,v)=>{const key=k+id;let o=things.get(key);if(v===null){if(o){sc
  const q=String(v).split(',');if(k==='b'){const [x,y,fuel,t0,T0,lit,smk]=q.map(Number);if(!o){o={kind:'fire',id,x,y,g:fireModel(),puffs:[]};o.g.position.set(x,hAt(x,y),y);scene.add(o.g);things.set(key,o);}o.rec={fuel,t0,T0,lit,smk};o.st=null;}
  else{const [r,x,y,a]=q.map(Number);if(!o){o={kind:'boat',id,r,x,y,a,g:r===2?sailModel():raftModel()};scene.add(o.g);things.set(key,o);}o.r=r;o.sx=x;o.sy=y;o.sa=a;if(!helmOf(o.id)){o.x=x;o.y=y;o.a=a;}}};
 const shared={c:new Map(),k:new Map(),l:new Map()};   /* c 倉庫和圖書館、k 誰最先發現、l 圖書館裡有什麼 */
-{const base=Net.on.obj;Net.on.obj=(k,id,v)=>{if(!shared[k])return base(k,id,v);v===null?shared[k].delete(id):shared[k].set(id,v);if(k==='c'&&id==='lib')drawRuin();if(k==='c'&&boxOpen)boxOpen();};}
+{const base=Net.on.obj;Net.on.obj=(k,id,v)=>{if(!shared[k])return base(k,id,v);v===null?shared[k].delete(id):shared[k].set(id,v);if(k==='c'&&id==='lib')drawRuin();if(k==='c'&&boxView())drawBox();};}
 function clearWorld(){for(const [k] of [...things])Net.on.obj(k[0],k.slice(1),null);riders.clear();for(const k in shared)shared[k].clear();B=null;drawRuin();}
 function loadSoloWorld(){S.w=S.w||{};for(const k of ['b','v','c','k','l'])for(const id in S.w[k])Net.emit('obj',k,id,S.w[k][id]);}
 
@@ -89,7 +89,7 @@ async function make(id){const m=MAKE.find(m=>m.id===id);if(!m||!enough(m))return
  if(id==='axe'){pay();S.tool.axe=1;SFX.done();closeModal();setHero(heroLk);toast('石斧做好了！');learn('axe');}
  else if(id==='hammer'){pay();S.tool.hammer=1;SFX.done();closeModal();toast('石鎚做好了，敲得開岩石。');}
  else if(m.v2&&m.v2.craft){pay();S.abil[m.v2.grant]=true;if(m.v2.entry)learn(m.v2.entry);SFX.done();closeModal();toast(m.n+'做好了！');}
- else if(m.v2){const p=spotNear(1.5);if(!p)return toast('這裡太擠了，找一塊空一點的地方。');closeModal();pay();if(!(await Net.put('b',newId(),id+':'+[p.x,p.y,(P.ang+Math.PI).toFixed(2),0,0,0].join(',')))){for(const k in m.need)give(k,m.need[k]);return toast('連線中斷了，等重新連上再做。');}SFX.done();if(m.v2.entry)learn(m.v2.entry);toast(m.n+'蓋好了，大家都可以用。');}
+ else if(m.v2){if(B)return toast('要在陸地上才能蓋。');const p=spotNear(1.5);if(!p)return toast('這裡太擠了，找一塊空一點的地方。');closeModal();pay();if(!(await Net.put('b',newId(),id+':'+[p.x,p.y,(P.ang+Math.PI).toFixed(2),0,0,0].join(',')))){for(const k in m.need)give(k,m.need[k]);return toast('連線中斷了，等重新連上再做。');}SFX.done();if(m.v2.entry)learn(m.v2.entry);toast(m.n+'蓋好了，大家都可以用。');}
  else if(id==='fire'){if(B)return toast('在船上不能生火。');const p=spotNear();if(!p)return toast('這裡太擠了，找一塊空一點的地方。');closeModal();pay();if(!(await Net.put('b',newId(),[p.x,p.y,0,Math.round(Net.now()),25,0,0].join(',')))){for(const k in m.need)give(k,m.need[k]);return toast('連線中斷了，等重新連上再做。');}SFX.place();S.known.fire=1;toast('木頭堆好了。再放柴進去，就能點火。');}
  else if(id==='raft'||id==='sail'){const p=seaSpot();if(!p)return toast('要站在沙灘上、靠近海的地方才能造船。');closeModal();pay();if(!(await Net.put('v',newId(),[id==='sail'?2:1,p.x,p.y,(P.ang||0).toFixed(2)].join(',')))){for(const k in m.need)give(k,m.need[k]);return toast('連線中斷了，等重新連上再做。');}SFX.done();if(id==='sail'){S.abil.sail=true;learn('tech_sail');}else{S.known.raft=1;S.abil.raft=true;learn('tech_raft');}toast(m.n+'下水了，停在岸邊。走過去就能上船。');}
  progress();store();}
@@ -245,20 +245,21 @@ function chapterClick(b,d){if(d.make)return make(d.make);if(d.nb){nbTab=d.nb;ret
 function chapterTick(t,dt){boatsTick(t,dt);firesTick(t,dt);bubblesTick(t);crankTick(dt);if(FS)fireTickUI(dt);}
 
 /* ---------------- 房子：倉庫（公共箱、個人箱）與室內實驗室 ---------------- */
-let homeSt=null,boxOpen=null,boxTab='pub';
+const boxView=()=>modalOpen&&!!$('modal').querySelector('[data-box^="tab:"]');
+let homeSt=null,boxTab='pub';
 const boxGet=id=>{const o={};String(shared.c.get(id)||'').split(';').forEach(q=>{const [k,n]=q.split(':');if(k&&+n>0)o[k]=+n;});return o;},boxStr=o=>Object.keys(o).filter(k=>o[k]>0).map(k=>k+':'+o[k]).join(';');
 function houseCard(o){homeSt=o;SFX.ui();const lab=o.type==='cabin',still=o.lab&1;openModal(head(ST[o.type].n)+`<p class="muted" style="margin-top:0">${lab?'屋裡擋得住風雨，可以做怕風吹日曬的實驗。':'幾根木頭搭的骨架，鋪上藤蔓和葉子。可以放東西。'}</p>
  <div class="stack" style="margin-top:0"><button class="btn" data-home="store">倉庫</button>${lab?`<button class="btn" data-home="table">室內實驗桌</button>${still?'<button class="btn" data-home="still">蒸餾器</button>':`<button class="btn alt" data-home="mkstill">安裝蒸餾器　玻璃 ${S.inv.glass||0}／3、銅 ${S.inv.copper||0}／1</button>`}`:''}</div>`);}
-async function homeDo(a){const o=homeSt;if(!o)return;if(a==='store'){boxTab='pub';boxOpen=drawBox;return drawBox();}if(a==='table')return tableCard(true);if(a==='still')return fireCard(o,'still');
+async function homeDo(a){const o=homeSt;if(!o)return;if(a==='store'){boxTab='pub';return drawBox();}if(a==='table')return tableCard(true);if(a==='still')return fireCard(o,'still');
  if(a==='mkstill'){if(!got('glass'))return toast('還不會做玻璃。');if((S.inv.glass||0)<3||(S.inv.copper||0)<1)return toast('要玻璃 3、銅 1。');S.inv.glass-=3;S.inv.copper--;if(!(await Net.change('b',o.id,stStr(o,o.user,o.until,o.on),v=>{const q=v.split(',');if((+q[6]||0)&1)return undefined;q[6]=(+q[6]||0)|1;return q.join(',');}))){give('glass',3);give('copper',1);return toast('沒裝成，再試一次。');}S.abil.distill=true;learn('tech_distill');SFX.done();toast('蒸餾器裝好了，大家都可以用。');progress();store();setTimeout(()=>{if(modalOpen&&homeSt)houseCard(homeSt);},400);}}
 function drawBox(){if(!homeSt)return;const pub=boxTab==='pub',b=pub?boxGet('h'+homeSt.id):S.box||{},mine=Object.keys(S.inv).filter(k=>S.inv[k]>0);
  openModal(head('倉庫')+`<div class="tabs"><button data-box="tab:pub" aria-pressed="${pub}">公共箱</button><button data-box="tab:me" aria-pressed="${!pub}">我的箱子</button></div><p class="muted" style="margin:0 0 8px">${pub?'放在這裡的東西，每個人都能拿。':'只有你打得開。在哪一間屋子都是同一個箱子。'}點一下搬 5 個。</p>
- <div class="lab">箱子裡</div><div class="opts">${Object.keys(b).filter(k=>b[k]>0).map(k=>`<button class="opt" data-box="get:${k}">${icon(k)} ${nameOf(k)} ×${b[k]}</button>`).join('')||'<span class="muted">空的。</span>'}</div><div class="lab">背包</div><div class="opts">${mine.map(k=>`<button class="opt" data-box="put:${k}">${icon(k)} ${nameOf(k)} ×${S.inv[k]}</button>`).join('')||'<span class="muted">空的。</span>'}</div>`,()=>{boxOpen=null;});boxOpen=drawBox;}
+ <div class="lab">箱子裡</div><div class="opts">${Object.keys(b).filter(k=>b[k]>0).map(k=>`<button class="opt" data-box="get:${k}">${icon(k)} ${nameOf(k)} ×${b[k]}</button>`).join('')||'<span class="muted">空的。</span>'}</div><div class="lab">背包</div><div class="opts">${mine.map(k=>`<button class="opt" data-box="put:${k}">${icon(k)} ${nameOf(k)} ×${S.inv[k]}</button>`).join('')||'<span class="muted">空的。</span>'}</div>`);}
 let boxBusy=false;
 async function boxDo(x){const [a,k]=x.split(':');if(a==='tab'){boxTab=k;return drawBox();}if(boxBusy)return;const id='h'+homeSt.id,pub=boxTab==='pub';if(!pub)S.box=S.box||{};
  if(a==='put'){const n=Math.min(5,S.inv[k]||0);if(!n)return;S.inv[k]-=n;if(!pub)S.box[k]=(S.box[k]||0)+n;else{boxBusy=true;const ok=await Net.change('c',id,shared.c.get(id)||'-',v=>{const o=boxParse(v);if(Object.keys(o).length>45&&!o[k])return undefined;o[k]=Math.min(999,(o[k]||0)+n);return boxStr(o)||'-';});boxBusy=false;if(!ok){give(k,n);return toast('沒放成，再試一次。');}}}
- else{const have=pub?boxGet(id)[k]||0:S.box[k]||0,n=Math.min(5,have,BAGCAP-(S.inv[k]||0));if(n<1)return toast('背包放不下了。');if(!pub)S.box[k]-=n;else{let took=0;boxBusy=true;const ok=await Net.change('c',id,shared.c.get(id)||'-',v=>{const o=boxParse(v);took=Math.min(n,o[k]||0);if(!took)return undefined;o[k]-=took;return boxStr(o)||'-';});boxBusy=false;if(!ok)return toast('被同伴先拿走了。');give(k,took);SFX.place();store();return drawBox();}give(k,n);}
- SFX.place();store();drawBox();}
+ else{const have=pub?boxGet(id)[k]||0:S.box[k]||0,n=Math.min(5,have,BAGCAP-(S.inv[k]||0));if(n<1)return toast('背包放不下了。');if(!pub)S.box[k]-=n;else{let took=0;boxBusy=true;const ok=await Net.change('c',id,shared.c.get(id)||'-',v=>{const o=boxParse(v);took=Math.min(n,o[k]||0);if(!took)return undefined;o[k]-=took;return boxStr(o)||'-';});boxBusy=false;if(!ok)return toast('被同伴先拿走了。');give(k,took);SFX.place();store();return boxView()&&drawBox();}give(k,n);}
+ SFX.place();store();if(boxView())drawBox();}
 const boxParse=v=>{const o={};String(v||'').split(';').forEach(q=>{const [k,n]=q.split(':');if(k&&+n>0)o[k]=+n;});return o;};
 
 /* ---------------- 圖書館遺址：挖開、補牆、裝窗，之後大家在這裡交換知識 ---------------- */
@@ -278,5 +279,10 @@ async function libDo(a){if(a==='dig'||a==='mortar'||a==='glass'){if(a==='dig'&&!
 
 /* ---------------- 誰先發現：首位 3、獨立發現 2、聽說後驗證 1 ---------------- */
 let syncing=false;
-async function syncFound(){if(syncing||!S)return;S.how=S.how||{};const L=Object.keys(S.found).filter(id=>C.RMAP[id]&&!S.how[id]);if(!L.length)return;syncing=true;try{for(const id of L){if(Net.mode==='solo'){S.how[id]=3;continue;}if(!Net.connected)break;const f=shared.k.get(id);let first=f===Net.slot;if(f==null)first=await Net.put('k',id,Net.slot);S.how[id]=first?3:(S.heard||{})[id]?1:2;}}finally{syncing=false;}store();}
+async function syncFound(){if(syncing||!S)return;S.how=S.how||{};const L=Object.keys(S.found).filter(id=>C.RMAP[id]&&!S.how[id]);if(!L.length)return;syncing=true;try{for(const id of L){if(Net.mode==='solo'){S.how[id]=3;continue;}if(!Net.connected)break;const f=shared.k.get(id);let first=f===Net.slot;if(f==null)first=await Net.put('k',id,Net.slot);S.how[id]=first?3:(S.heard||{})[id]?1:2;}}finally{syncing=false;}store();publish();}
 const PTS={chem:10,phys:10,tech:15,obs:5},myScore=()=>Object.keys(S.how||{}).reduce((a,id)=>a+PTS[C.RMAP[id].kind]*S.how[id],0);
+
+/* ---------------- 排行：個人（在單一世界裡的最高分）、世界（全隊知識的聯集，同一項只算一次） ---------------- */
+const worldScore=()=>[...shared.k.keys()].reduce((a,id)=>a+(C.RMAP[id]?PTS[C.RMAP[id].kind]:0),0);
+let pubT=0;function publish(){if(Net.mode!=='online'||!Net.connected)return;clearTimeout(pubT);pubT=setTimeout(()=>{if(!playing||Net.mode!=='online')return;const g=shared.c.has('test');if(!S.test&&!g)Net.rank('p',myScore());if(!g)Net.rank('w',worldScore());},1500);}
+function usedTest(){if(!S.test){S.test=1;store();}if(Net.mode==='online'&&!shared.c.has('test'))Net.put('c','test','x:1');}

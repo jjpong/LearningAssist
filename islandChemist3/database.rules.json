@@ -221,6 +221,24 @@
           }
         }
       }
+    },
+    "rank": {
+      "p": {
+        ".read": "auth != null",
+        ".indexOn": "s",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('users/' + $uid + '/n').val()"
+        }
+      },
+      "w": {
+        ".read": "auth != null",
+        ".indexOn": "s",
+        "$wid": {
+          ".write": "auth != null && newData.exists() && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+          ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('worlds/' + $wid + '/n').val()"
+        }
+      }
     }
   }
 }

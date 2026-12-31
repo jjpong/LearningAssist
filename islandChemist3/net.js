@@ -12,6 +12,7 @@
    state/{世界}/n/{資源}=長回來的時間（毫秒）
    state/{世界}/b/{編號}=營火等設施（文字）；v/{編號}=船停在哪裡；r/{船}/{位置}=誰在船上（上船時間，最早的人掌舵）
    say/{世界}/{位置}={t,s}   面對面講話，附近的人才收；radio/{世界}/{位置}={t,s} 對講機，大家都收
+   rank/p/{uid}、rank/w/{世界}={n 名字,s 分數}   排行，登入的人都看得到
    save/{世界}/{uid}=個人存檔（文字） */
 const sha256=(()=>{const K=[],H0=[];let n=2;const frac=x=>((x-Math.floor(x))*4294967296)|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break;}if(p){if(H0.length<8)H0.push(frac(Math.sqrt(n)));K.push(frac(Math.cbrt(n)));}n++;}
  return str=>{const b=new TextEncoder().encode(str),L=b.length,N=((L+8)>>6)+1,w=new Uint32Array(N*16),H=H0.slice();for(let i=0;i<L;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);w[L>>2]|=0x80<<(24-(L%4)*8);w[N*16-1]=L*8;w[N*16-2]=Math.floor(L/536870912);const r=(x,k)=>(x>>>k)|(x<<(32-k)),W=new Int32Array(64);
@@ -133,6 +134,9 @@ const Net={
  Net.put=async(k,id,v)=>{if(Net.mode==='solo'){Net.solo(k,id,v);return true;}if(!Net.connected)return false;try{const r=R('state/'+Net.wid+'/'+k+'/'+id);await (v===null?F().remove(r):F().set(r,v));return true;}catch(e){return false;}};
  /* 讀最新值再改（兩個人同時添柴也不會互相蓋掉）；fn 回傳 undefined＝不改 */
  Net.change=async(k,id,cur,fn)=>{if(Net.mode==='solo'){const v=fn(cur);if(v===undefined)return false;Net.solo(k,id,v);return true;}if(!Net.connected)return false;try{return (await F().runTransaction(R('state/'+Net.wid+'/'+k+'/'+id),v=>v===null?(k==='c'?fn(''):v):fn(v),{applyLocally:false})).committed;}catch(e){return false;}};
+ /* 排行：規則只准分數往上加，寫不進去就算了 */
+ Net.rank=(k,s)=>F().set(R('rank/'+k+'/'+(k==='p'?Net.uid:Net.wid)),{n:k==='p'?Net.nick:Net.wname,s}).catch(()=>{});
+ Net.top=async k=>{const f=F(),v=(await f.get(f.query(R('rank/'+k),f.orderByChild('s'),f.limitToLast(20)))).val()||{};count('rank',v);return Object.keys(v).map(i=>({id:i,...v[i]})).sort((a,b)=>b.s-a.s);};
  function ride(){const r=R('state/'+Net.wid+'/r/'+Net.riding.id+'/'+Net.slot);return F().set(r,Net.riding.t).then(()=>F().onDisconnect(r).remove());}
  Net.ride=async(id,t)=>{Net.riding={id,t};if(Net.mode==='solo'){Net.emit('riders',id,{0:t});return true;}try{await ride();return true;}catch(e){Net.riding=null;return false;}};
  Net.unride=()=>{const x=Net.riding;Net.riding=null;if(!x)return;if(Net.mode==='solo')return Net.emit('riders',x.id,null);const r=R('state/'+Net.wid+'/r/'+x.id+'/'+Net.slot);F().onDisconnect(r).cancel().catch(()=>{});F().remove(r).catch(()=>{});};
