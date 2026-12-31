@@ -223,8 +223,8 @@
         <canvas id="gameCanvas" class="block border border-cyan-500/30 object-contain"></canvas>
 
         <!-- Start Overlay -->
-        <div id="startOverlay" class="absolute inset-0 glass-panel rounded-2xl flex flex-col items-center justify-center p-6 text-center z-20">
-          <div class="w-14 h-14 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 text-2xl mb-3 shadow-lg shadow-cyan-500/20 animate-pulse">
+        <div id="startOverlay" class="absolute inset-0 glass-panel rounded-2xl flex flex-col items-center justify-center p-6 text-center z-20 overflow-y-auto" style="justify-content: safe center">
+          <div class="w-14 h-14 shrink-0 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-400 text-2xl mb-3 shadow-lg shadow-cyan-500/20 animate-pulse">
             <i class="fa-solid fa-atom"></i>
           </div>
           <h2 class="font-tech text-xl sm:text-2xl font-bold text-slate-100 mb-1">化學元素貪食蛇</h2>
@@ -250,6 +250,12 @@
             <i class="fa-solid fa-play"></i>
             <span>開始實驗遊戲</span>
           </button>
+
+          <div id="startBoard" class="hidden w-full max-w-xs mt-4 shrink-0 font-tech text-xs">
+            <div id="startBoardTitle" class="font-bold text-amber-300 mb-1">🏆 英雄榜前 5 名</div>
+            <p id="startBoardMsg" class="text-slate-400"></p>
+            <ol id="startBoardList" class="space-y-0.5"></ol>
+          </div>
         </div>
 
         <!-- Pause Overlay -->
@@ -1867,9 +1873,9 @@
       return data;
     }
 
-    function renderBoard(top, mine) {
-      boardList.innerHTML = '';
-      if (!top.length) { boardMsg.innerText = '目前還沒有紀錄'; return; }
+    function renderBoard(top, mine, list = boardList, msg = boardMsg) {
+      list.innerHTML = '';
+      if (!top.length) { msg.innerText = '目前還沒有紀錄'; return; }
       let marked = false;
       top.forEach((r, i) => {
         const li = document.createElement('li');
@@ -1881,9 +1887,33 @@
         const right = document.createElement('span');
         right.textContent = `${r.score} 分・Lv.${r.level}`;
         li.append(left, right);
-        boardList.appendChild(li);
+        list.appendChild(li);
       });
     }
+
+    let startBoardRequest = 0;
+    async function loadStartBoard() {
+      if (!LEADERBOARD_URL) return;
+      const diff = selectedDifficulty;
+      const id = ++startBoardRequest;
+      const list = document.getElementById('startBoardList');
+      const msg = document.getElementById('startBoardMsg');
+      document.getElementById('startBoard').classList.remove('hidden');
+      document.getElementById('startBoardTitle').innerText = `🏆 ${diff === 'junior' ? '國中' : '高中'}英雄榜前 5 名`;
+      list.innerHTML = '';
+      msg.innerText = '讀取中…';
+      try {
+        const data = await boardFetch(`?diff=${diff}`);
+        if (id !== startBoardRequest) return;
+        msg.innerText = '';
+        renderBoard(data.top.slice(0, 5), null, list, msg);
+      } catch (e) {
+        if (id === startBoardRequest) msg.innerText = '英雄榜讀取失敗';
+      }
+    }
+    diffJuniorBtn.addEventListener('click', loadStartBoard);
+    diffSeniorBtn.addEventListener('click', loadStartBoard);
+    loadStartBoard();
 
     function showBoardModal(diff) {
       document.getElementById('boardTitle').innerText = `🏆 ${diff === 'junior' ? '國中' : '高中'}英雄榜`;
@@ -1915,22 +1945,24 @@
       if (pausedByBoard) { pausedByBoard = false; togglePause(); }
     }
 
-    // 遊戲結束時呼叫：進前 10 名才跳出輸入框
+    // 遊戲結束時呼叫：一律顯示英雄榜，進前 10 名多一個輸入框
     async function checkHighScore() {
-      if (!LEADERBOARD_URL || score <= 0) return;
+      if (!LEADERBOARD_URL) return;
       const record = { diff: selectedDifficulty, score: score, level: level };
       const id = ++boardRequest;
       try {
         const data = await boardFetch(`?diff=${record.diff}`);
         if (id !== boardRequest || isRunning) return;
-        if (data.top.length >= 10 && record.score <= data.top[9].score) return;
-        pendingRecord = record;
+        const qualified = record.score > 0 && (data.top.length < 10 || record.score > data.top[9].score);
+        pendingRecord = qualified ? record : null;
         showBoardModal(record.diff);
         boardMsg.innerText = '';
         renderBoard(data.top);
-        nameSubmitBtn.disabled = false;
-        nameForm.classList.remove('hidden');
-        nameInput.focus();
+        if (qualified) {
+          nameSubmitBtn.disabled = false;
+          nameForm.classList.remove('hidden');
+          nameInput.focus();
+        }
       } catch (e) {
         console.warn('英雄榜讀取失敗', e);
       }
