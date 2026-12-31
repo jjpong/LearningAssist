@@ -107,3 +107,13 @@ body.side #toasts{left:calc((100vw - 420px)/2);width:min(420px,calc(100vw - 440p
 #needle{position:fixed;left:14px;bottom:78px;width:58px;height:58px;border-radius:50%;border:3px solid var(--line);background:#fffaf0;z-index:5}#needle[hidden]{display:none}#needle i{position:absolute;left:50%;top:9px;bottom:9px;width:8px;margin-left:-4px;background:linear-gradient(#c0392b 50%,#7d8790 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}#needle b{position:absolute;left:-10px;right:-10px;top:-20px;text-align:center;font-size:12.5px;color:#fff;text-shadow:0 1px 3px #000}
 .mo #toasts{top:8px;bottom:auto}
 @media(max-width:480px){#bar{gap:3px;width:calc(100vw - 10px);box-sizing:border-box;padding:4px}#bar button{flex:1 1 0;min-width:0;padding:8px 0;text-align:center}}
+#tools button[hidden]{display:none}
+body.scope::after{content:'';position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent min(38vw,38vh),#0b0f14 calc(min(38vw,38vh) + 14px))}
+.mlog{min-height:3.2em;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffdf6;margin-bottom:10px;font-size:17px}
+#mkey{width:100%;padding:18px;touch-action:none;user-select:none;-webkit-user-select:none}
+#ending{position:fixed;inset:0;z-index:60;overflow:hidden;color:#fff6e4;background:linear-gradient(#0b1a2c,#1d4660 62%,#d98b4a 100%)}
+#ending .roll{position:absolute;left:50%;top:100%;width:min(560px,90vw);text-align:center;transform:translateX(-50%);animation:roll 62s linear forwards;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#ending p{font-size:18px;line-height:1.9;margin:26px 0}#ending h2{font-size:16px;color:#ffd99a;margin:52px 0 0}#ending h1{font-size:32px;margin:80px 0 0}#ending .big{font-size:24px;font-weight:700;margin:60px 0}
+#ending .endbtn{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap}
+@keyframes roll{to{top:0;transform:translate(-50%,calc(-100% + 62vh))}}
+@media(prefers-reduced-motion:reduce){#ending{overflow:auto}#ending .roll{animation:none;top:6vh;padding-bottom:20vh}#ending .endbtn{position:fixed}}

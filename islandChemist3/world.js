@@ -1,7 +1,7 @@
 /* ================= 世界：島、地形、資源（純資料，不碰畫面） ================= */
-const SEA=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,LAKE=5,MUD=6,SALT=7,ACID=8;
+const SEA=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,LAKE=5,MUD=6,SALT=7,ACID=8,CLIFF=9;
 const W=560,H=400,SEED=20261231;
-const SPEED={walk:5.5,raft:4,sail:7,ship:10};   /* 木筏 4 格／秒：群內約 60 格＝15 秒，群與群約 120 格＝30 秒 */
+const SPEED={walk:5.5,raft:4,sail:7,ship:10,balloon:6};   /* 木筏 4 格／秒：群內約 60 格＝15 秒，群與群約 120 格＝30 秒 */
 /* 出生島分成 3、2、1 三群，像同一艘船的碎片漂散開來。每座都有做木筏需要的東西（COMMON），另外各有特產 */
 const COMMON=[['tree',34,[FOREST]],['vine',9,[FOREST,GRASS]],['stone',14,[SAND,GRASS,ROCK]],['plank',12,[SAND]],['clay',9,[MUD]]];
 const ISLANDS=[
@@ -12,14 +12,19 @@ const ISLANDS=[
  {name:'紫葉島',cx:422,cy:222,r:17,sx:.92,sy:1.15,rot:.2,rock:.9,lake:[3,-3,2.5],nodes:[['cabbage',13,[GRASS]],['wildgrain',4,[GRASS]],['limestone',2,[ROCK,GRASS]]]},
  {name:'椰沙島',cx:292,cy:112,r:16,sx:1.25,sy:.85,rot:.1,rock:1.2,sand:.4,lake:[0,3,2.3],nodes:[['coconut',14,[SAND]],['sandpile',10,[SAND]],['shell',6,[SAND]]]},
  /* 大島：big 的地形比較高，沒有出生點的配備。之後的島一律往後加，編號不會動 */
- {name:'綠岩島',big:1,cx:110,cy:110,r:37,sx:1.08,sy:.95,rot:.4,rock:.62,lake:[9,8,4.1],nodes:[['malachite',14,[ROCK]],['cassiterite',13,[ROCK]],['limestone',13,[ROCK]],['quartz',10,[ROCK]],['tree',120,[FOREST]],['coconut',14,[SAND]],['vine',20,[FOREST,GRASS]],['cabbage',7,[GRASS]],['wildgrain',8,[GRASS]],['stone',20,[SAND,ROCK]],['plank',6,[SAND]],['clay',8,[MUD]],['sandpile',8,[SAND]]]},
+ {name:'綠岩島',big:1,cx:110,cy:110,r:37,sx:1.08,sy:.95,rot:.4,rock:.62,lake:[9,8,4.1],nodes:[['malachite',14,[ROCK]],['cassiterite',13,[ROCK]],['limestone',13,[ROCK]],['quartz',10,[ROCK]],['tree',120,[FOREST]],['coconut',14,[SAND]],['vine',20,[FOREST,GRASS]],['cabbage',7,[GRASS]],['wildgrain',8,[GRASS]],['stone',20,[SAND,ROCK]],['plank',6,[SAND]],['clay',8,[MUD]],['sandpile',8,[SAND]],['grape',8,[FOREST,GRASS]]]},
  /* deep：這個半徑內風浪大，木筏進不去；crater：火山口 */
  {name:'火山島',big:1,dark:1,soda:1,deep:92,rank:2,cx:492,cy:102,r:39,sx:1.02,sy:.98,rot:.2,rock:.58,lake:[-15,-8,4.2],crater:4.2,nodes:[['hematite',16,[ROCK]],['magnetite',10,[ROCK]],['vitriol',11,[ROCK]],['quartz',10,[ROCK]],['limestone',6,[ROCK]],['natron',13,[SALT]],['tree',105,[FOREST]],['coconut',10,[SAND]],['vine',18,[FOREST,GRASS]],['stone',18,[SAND,ROCK]],['sandpile',12,[SAND]],['clay',5,[GRASS]],['wildgrain',6,[GRASS]]]},
- {name:'雷鳴島',big:1,storm:1,deep:80,rank:3,cx:505,cy:330,r:30,sx:.98,sy:1.03,rot:-.3,rock:.6,lake:[12,7,3.7],nodes:[['coal',12,[ROCK]],['smithsonite',11,[ROCK]],['limestone',8,[ROCK]],['quartz',6,[ROCK]],['hematite',8,[ROCK]],['tree',80,[FOREST]],['vine',12,[FOREST,GRASS]],['stone',12,[SAND,ROCK]],['sandpile',8,[SAND]],['coconut',6,[SAND]],['cabbage',6,[GRASS]]]}
+ {name:'雷鳴島',big:1,storm:1,river:1,deep:80,rank:3,cx:505,cy:330,r:30,sx:.98,sy:1.03,rot:-.3,rock:.6,lake:[12,7,3.7],nodes:[['coal',12,[ROCK]],['smithsonite',11,[ROCK]],['limestone',8,[ROCK]],['quartz',6,[ROCK]],['hematite',8,[ROCK]],['tree',80,[FOREST]],['vine',12,[FOREST,GRASS]],['stone',12,[SAND,ROCK]],['sandpile',8,[SAND]],['coconut',6,[SAND]],['cabbage',6,[GRASS]]]},
+ /* tepui：平頂山，四周是攀不上去的岩壁，外圍全是暗礁，只能從天上來 */
+ {name:'雲頂島',big:1,tepui:.3,deep:38,rank:9,cx:46,cy:352,r:22,rot:.4,rock:.56,lake:[1,2.5,2.2],nodes:[['galena',9,[ROCK]],['quartz',4,[ROCK]],['tree',34,[FOREST]],['vine',10,[FOREST,GRASS]],['cabbage',4,[GRASS]],['clay',4,[MUD]],['stone',5,[GRASS,ROCK]]]},
+ {name:'樟樹島',big:1,low:1,cx:40,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['camphor',14,[FOREST,GRASS]],['tree',12,[FOREST]],['vine',5,[FOREST,GRASS]],['stone',4,[SAND]]]},
+ {name:'香茅島',big:1,low:1,cx:118,cy:352,r:10.5,rock:2,lake:[0,0,0],nodes:[['lemongrass',16,[GRASS,FOREST]],['tree',8,[FOREST]],['coconut',4,[SAND]],['stone',4,[SAND]]]},
+ {name:'香草島',big:1,low:1,deep:30,rank:2,cx:532,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['vanilla',12,[FOREST,GRASS]],['tree',12,[FOREST]],['coconut',5,[SAND]],['vine',4,[FOREST,GRASS]]]}
 ];
 const SPAWN=6;   /* 前 6 座是出生島 */
 /* 之後各階段才會放進來的島，位置先保留 */
-const LATER=[['雲頂島',46,352,20],['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26],['樟樹島',40,225,10],['香茅島',118,352,10],['香草島',532,225,10]];
+const LATER=[['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26]];
 /* pick：手就能撿；need：沒有工具時的提示；regrow：幾秒後長回來 */
 const HARD3='刃口在石頭上磨出一道白痕，石頭一點事也沒有。要更硬的工具。',HARD2='這裡的石頭硬得多，石鎚敲下去只會彈回來。',HARD0='空手敲不開這塊岩石。',HARD1='石斧砍下去，只在岩石上留了一道白痕。要更重的東西。';
 const NODES={
@@ -39,6 +44,11 @@ const NODES={
  natron:{item:'natron',n:3,label:'湖邊的白色結晶',pick:1,regrow:360},
  hematite:{item:'hematite',n:4,hp:3,vein:'紅褐色',label:'岩石（露出一點紅褐色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
  magnetite:{item:'magnetite',n:4,hp:3,vein:'黑色',label:'岩石（露出一點黑色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
+ galena:{item:'galena',n:2,hp:3,vein:'鉛灰色、亮得像鏡子',label:'岩石（露出一點鉛灰色的亮面）',tool:'iron',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD3},
+ grape:{item:'grape',n:2,label:'野葡萄',pick:1,regrow:240},
+ camphor:{item:'camphorwood',n:2,hp:3,label:'樟樹',tool:'axe',regrow:360,block:.4,need:'空手弄不倒這棵樹。葉子揉一揉，有股清涼的味道。'},
+ lemongrass:{item:'citronella',n:2,label:'香茅草',pick:1,regrow:200},
+ vanilla:{item:'vanilla',label:'香草蘭',pick:1,regrow:300},
  coal:{item:'coal',n:5,hp:3,vein:'烏黑發亮',label:'岩石（露出一點烏黑發亮）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
  smithsonite:{item:'smithsonite',n:4,hp:3,vein:'淺藍色',label:'岩石（露出一點淺藍色）',tool:'iron',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD3},
  vitriol:{item:'vitriol',n:4,hp:3,vein:'藍綠色',label:'岩石（露出一點藍綠色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
@@ -72,13 +82,15 @@ const world=(()=>{
  const hOf=e=>e<.16?Math.max(-1.6,(e-.16)*4.5):(e-.16)*(e<.36?1.9:0)+(e>=.36?.38+(e-.36)*4.2+Math.max(0,e-.62)*3.4:0);
  const tiles=new Uint8Array(W*H),owner=new Int8Array(W*H).fill(-1),hc=new Float32Array((W+1)*(H+1)).fill(-1.6),ec=new Float32Array((W+1)*(H+1)).fill(-1);
  ISLANDS.forEach((I,ii)=>{const R=Math.ceil(I.r*1.75);I.box=[Math.max(1,Math.floor(I.cx-R)),Math.max(1,Math.floor(I.cy-R)),Math.min(W-1,Math.ceil(I.cx+R)),Math.min(H-1,Math.ceil(I.cy+R))];const [x0,y0,x1,y1]=I.box;
-  const lx=I.cx+I.lake[0],ly=I.cy+I.lake[1],lr=I.lake[2],lh=Math.max(.45,hOf(eOf(I,lx,ly))*.55);I.lakeH=lh;
+  const lx=I.cx+I.lake[0],ly=I.cy+I.lake[1],lr=I.lake[2],lh=Math.max(.45,hOf(eOf(I,lx,ly))*.55);I.lakeH=I.tepui?lh*.35+12.5:lh;
+  /* 小河：從水塘往外海蜿蜒流下去。path 是河中心的點 [x,y,水面高] */
+  const rv=[];if(I.river){const L=Math.hypot(I.lake[0],I.lake[1]),ux=I.lake[0]/L,uy=I.lake[1]/L,pt=q=>{const o=Math.sin((q-lr)*.55)*.9;return[lx+ux*q-uy*o,ly+uy*q+ux*o];};let end=lr;while(end<60&&eOf(I,...pt(end))>.04)end+=.25;for(let q=lr-.8;q<=end+.6;q+=.25){const [x,y]=pt(q),k=Math.min(1,Math.max(0,(q-lr)/(end-lr)));rv.push([x,y,(lh-.03)*(1-k)+.02*k]);}}I.path=rv;I.pathN=rv.findIndex(p=>eOf(I,p[0],p[1])<.15);if(I.pathN<0)I.pathN=rv.length;const rd=(x,y)=>{let b=null,m=9;for(const p of rv){const u=Math.hypot(x-p[0],y-p[1]);if(u<m){m=u;b=p;}}return[m,b];};
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const e=eOf(I,x+.5,y+.5);let t;if(e<.16)continue;if(e<(I.sand||.33))t=SAND;else if(e>(I.rock||.8))t=ROCK;else t=noise(x/5,y/5,2)*.7+noise(x/2.6,y/2.6,4)*.3>.5?FOREST:GRASS;
-   const dl=Math.hypot(x+.5-lx,y+.5-ly);if(dl<lr)t=LAKE;else if(dl<lr+1.9)t=I.soda?SALT:MUD;if(I.crater&&Math.hypot(x+.5-I.cx,y+.5-I.cy)<I.crater)t=ACID;tiles[y*W+x]=t;owner[y*W+x]=ii;}
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=eOf(I,x,y),i=y*(W+1)+x;ec[i]=e;let h=hOf(e)*(I.big&&e>.36?1+Math.min(1,(e-.36)*3)*.7:1);const dl=Math.hypot(x-lx,y-ly);if(e>.16){if(dl<lr+.7)h=lh-.12;else if(dl<lr+3){h=h+(lh-h)*(1-(dl-lr-.7)/2.3)*.85;if(dl<lr+2.3)h=Math.max(h,lh+.1);}}if(I.crater){const d=Math.hypot(x-I.cx,y-I.cy),R=17,q=I.crater+.6;if(d<R)h+=d>=q?5.2*Math.pow((R-d)/(R-q),1.5):5.2-2.6*(1-(d/q)*(d/q));if(d<I.crater+.5)h=I.cH=I.cH===undefined?h:Math.min(I.cH,h);}hc[i]=h;}
+   const dl=Math.hypot(x+.5-lx,y+.5-ly);if(dl<lr)t=LAKE;else if(dl<lr+1.9)t=I.soda?SALT:MUD;if(I.crater&&Math.hypot(x+.5-I.cx,y+.5-I.cy)<I.crater)t=ACID;if(rv.length&&rd(x+.5,y+.5)[0]<1)t=LAKE;if(I.tepui&&e<I.tepui)t=CLIFF;tiles[y*W+x]=t;owner[y*W+x]=ii;}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=eOf(I,x,y),i=y*(W+1)+x;ec[i]=e;let h=hOf(e)*(I.big&&e>.36?1+Math.min(1,(e-.36)*3)*.7:1);const dl=Math.hypot(x-lx,y-ly);if(e>.16){if(dl<lr+.7)h=lh-.12;else if(dl<lr+3){h=h+(lh-h)*(1-(dl-lr-.7)/2.3)*.85;if(dl<lr+2.3)h=Math.max(h,lh+.1);}}if(I.tepui)h=e<I.tepui-.02?h+Math.max(0,(e-.14))*22:h*.35+12.5;if(rv.length&&dl>lr+.4){const [m,b]=rd(x,y);if(m<1.25)h=Math.min(h,b[2]-.3);else if(m<2.4&&e>.17)h=Math.max(b[2]+.14,b[2]+.14+(h-b[2]-.14)*(m-1.25)/1.4);}if(I.crater){const d=Math.hypot(x-I.cx,y-I.cy),R=17,q=I.crater+.6;if(d<R)h+=d>=q?5.2*Math.pow((R-d)/(R-q),1.5):5.2-2.6*(1-(d/q)*(d/q));if(d<I.crater+.5)h=I.cH=I.cH===undefined?h:Math.min(I.cH,h);}hc[i]=h;}
   if(I.crater)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(Math.hypot(x-I.cx,y-I.cy)<I.crater+.5)hc[y*(W+1)+x]=I.cH;
   /* 四周都是陸地的角落不低於海面，沙灘中間才不會露出一塊海水 */
-  for(let y=y0+1;y<y1;y++)for(let x=x0+1;x<x1;x++){const k=y*W+x,i=y*(W+1)+x;if(hc[i]<.14&&[k,k-1,k-W,k-W-1].every(q=>tiles[q]!==SEA&&tiles[q]!==LAKE))hc[i]=.14;}});
+  for(let y=y0+1;y<y1;y++)for(let x=x0+1;x<x1;x++){const k=y*W+x,i=y*(W+1)+x;if(hc[i]<.14&&[k,k-1,k-W,k-W-1].every(q=>tiles[q]!==SEA&&tiles[q]!==LAKE&&tiles[q]!==CLIFF))hc[i]=.14;}});
  /* 資源：每座島各用自己的亂數，編號＝島×1000＋順序。之後加新的島，舊編號都不會動 */
  const nodes=[],used=new Set();
  ISLANDS.forEach((I,ii)=>{let a=(seed+ii*7919)>>>0,k=0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const [x0,y0,x1,y1]=I.box;
