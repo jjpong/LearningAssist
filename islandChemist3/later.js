@@ -32,6 +32,15 @@ function scopeToggle(){if(!S.abil.scope||!playing)return;SFX.ui();scopeSet(!scop
 function scopeCam(gy){const p=Math.max(-.14,Math.min(.14,cam.pitch*.4)),y=cam.yaw,sx=Math.sin(y),sz=Math.cos(y);camera.position.set(P.x,gy+3.2,P.y);camera.lookAt(P.x-sx*50,gy+3.2-p*50+.6,P.y-sz*50);
  const I=ISLANDS[9],dx=I.cx-P.x,dy=I.cy-P.y,d=Math.hypot(dx,dy),dot=(-sx*dx-sz*dy)/d;if(!S.known._peak&&d<330&&dot>.996){if(!peakT)peakT=performance.now();else if(performance.now()-peakT>900){S.known._peak=1;SFX.discover();scopeToggle();progress();store();openModal(head('雲的縫隙裡')+'<p>透過鏡片，雲散開了一道縫。露出來的是又高又直的岩壁，山頂比雲還高。</p><p style="margin:0">四周的海面泛著白色的碎浪，全是暗礁。船過不去。</p>');}}else peakT=0;}
 
+/* ---------------- 支線三島 ---------------- */
+const oilLeft=()=>(S.oil||0)>0||S.inv.fueloil>0;
+function engineTick(o,h,dt){if(h!==mySlot()+1||B!==o.id||!P.mov)return;S.oil=(S.oil||0)-dt;if(S.oil<=0){if(S.inv.fueloil>0){S.inv.fueloil--;S.oil+=30;if(S.inv.fueloil===2)toast('柴油剩下不多了。');}else{if(S.oil>-1)toast('柴油燒完了，只能慢慢划。');S.oil=-9;}}if(S.oil<0&&!S.inv.fueloil)S.oil=-9;}
+const SIDE=[[13,'沼澤島',[['把濕泥炭變成能燒的燃料','「點不著，一直冒白煙。先把裡面的水趕走。」',()=>got('dry_peat')],['接住泥水裡冒出來的氣泡','「有人說那種氣點得著。」',()=>S.inv.methane>0||S.abil.gaslamp||got('biogas')],['做一盞不怕天黑的燈','「玻璃罩住火焰，風就吹不熄。」',()=>S.abil.gaslamp],['不去沼澤，也做出同一種氣體','「沼澤底下悶著的，是爛掉的植物和糞便，沒有一點空氣。」',()=>got('biogas')]]],
+ [14,'黑油島',[['把又黑又稠的油分開','「裡面不只一種東西。它們變成蒸氣的溫度不一樣。」',()=>got('fraction')],['造一艘不靠風的船','「有一種油，壓得夠緊就會自己燒起來。」',()=>S.known.b_engine]]],
+ [15,'紅土島',[['把紅色的石頭洗成無色的溶液','「有一種金屬怕酸也怕鹼。鐵只怕酸。」',()=>got('bayer')],['讓溶液裡的東西沉下來','「一點點酸就夠了，連汽水裡的氣都行。」',()=>got('al_precip')],['把白粉燒透','「要像燒石灰那麼熱。」',()=>got('al_calcine')],['拿到銀白色的輕金屬','「木炭搶不走它的氧，只剩下電。可是白粉不導電，也幾乎熔不了。島上有種像冰的石頭……」電池不夠力，要接水力發電機。',()=>got('hall')],['造一架鋁骨架的飛艇','「最輕的氣體，加上最輕的骨架。」',()=>S.known.b_airship]]]];
+const sideText=()=>{const L=SIDE.filter(s=>S.seen[s[0]]);if(!L.length)return'';return L.map(s=>{const g=s[2].find(g=>!g[2]());return g?`<div class="page"><span class="kd">支線　${s[1]}</span><br><b>${g[0]}</b><br>${g[1]}</div>`:`<div class="hd">✓ 支線　${s[1]}</div>`;}).join('');};
+const lampG=new G.PointLight(0xcfe2ff,0,17,1.3);scene.add(lampG);
+const isFly=o=>o.r===4||o.r===6;
 /* ---------------- 熱氣球 ---------------- */
 const FUELT={charcoal:10,wood:4},hasFuel=()=>S.inv.charcoal>0||S.inv.wood>0,fuelLeft=()=>Math.round((S.burn||0)+(S.inv.charcoal||0)*10+(S.inv.wood||0)*4);
 const landFree=(x,y)=>[[.25,.25],[-.25,.25],[.25,-.25],[-.25,-.25]].every(q=>walkable(x+q[0],y+q[1]))&&!nodes.some(n=>NODES[n.type].block&&n.ready<=Net.now()&&Math.hypot(n.x-x,n.y-y)<NODES[n.type].block+.4)&&![...things.values()].some(o=>o.kind!=='boat'&&Math.hypot(o.x-x,o.y-y)<1.7);
@@ -39,10 +48,10 @@ function landSpot(){for(let r=0;r<2.6;r+=.4)for(let a=0;a<6.28;a+=r?.5:7){const 
 /* 沒燃料又在海上：風把氣球吹回最近的岸（不會吹上雲頂島） */
 const driftTo=(x,y)=>{let b=null,bd=1e9;ISLANDS.forEach((I,i)=>{const d=Math.hypot(I.start.x-x,I.start.y-y)+(i===9&&Math.hypot(I.cx-x,I.cy-y)>I.r?1e6:0);if(d<bd){bd=d;b=I;}});return b.start;};
 let warnT=0;
-function balloonTick(o,h,t,dt){const g=Math.max(0,hAt(o.x,o.y)),to=h?g+8.5:g;if(o.alt==null)o.alt=to;o.alt+=(to-o.alt)*Math.min(1,dt*(h?1.1:1.6));o.by=o.alt+(h?Math.sin(t/900)*.12:0);o.g.fl.visible=!!h;if(h)o.g.fl.scale.setScalar(.9+Math.sin(t/70)*.15);
- if(h===mySlot()+1&&B===o.id){S.burn=(S.burn||0)-dt;if(S.burn<=0){if(S.inv.charcoal>0){S.inv.charcoal--;S.burn+=10;}else if(S.inv.wood>0){S.inv.wood--;S.burn+=4;}else{S.burn=0;let p=landSpot();if(p)getOff();else{const q=driftTo(P.x,P.y);P.x=o.x=q.x;P.y=o.y=q.y-1;o.alt=null;getOff(true);toast('燃料燒完了。氣球貼著海面，被風吹回了岸邊。');}return;}}if(fuelLeft()<14&&t>warnT){warnT=t+6000;toast('燃料快燒完了，找地方降落。');}}
+function balloonTick(o,h,t,dt){const g=Math.max(0,hAt(o.x,o.y)),to=h?g+8.5:g;if(o.alt==null)o.alt=to;o.alt+=(to-o.alt)*Math.min(1,dt*(h?1.1:1.6));o.by=o.alt+(h?Math.sin(t/900)*.12:0);if(o.g.fl)o.g.fl.visible=!!h;if(h&&o.g.fl)o.g.fl.scale.setScalar(.9+Math.sin(t/70)*.15);
+ if(o.g.prop)o.g.prop.rotation.z+=h?dt*22:0;if(h===mySlot()+1&&B===o.id&&o.r===4){S.burn=(S.burn||0)-dt;if(S.burn<=0){if(S.inv.charcoal>0){S.inv.charcoal--;S.burn+=10;}else if(S.inv.wood>0){S.inv.wood--;S.burn+=4;}else{S.burn=0;let p=landSpot();if(p)getOff();else{const q=driftTo(P.x,P.y);P.x=o.x=q.x;P.y=o.y=q.y-1;o.alt=null;getOff(true);toast('燃料燒完了。氣球貼著海面，被風吹回了岸邊。');}return;}}if(fuelLeft()<14&&t>warnT){warnT=t+6000;toast('燃料快燒完了，找地方降落。');}}
  /* 沒有人在上面、卻停在海上或岩壁上（掌控的人斷線了）：過一會兒飄回岸邊 */
- if(!h&&!walkable(o.sx,o.sy)){if(!o.lost)o.lost=t;else if(t-o.lost>15000&&Net.mode!=='none'){o.lost=0;const q=driftTo(o.sx,o.sy);Net.put('v',o.id,[4,(q.x+1.5).toFixed(1),(q.y-2).toFixed(1),0].join(','));}}else o.lost=0;}
+ if(!h&&!walkable(o.sx,o.sy)){if(!o.lost)o.lost=t;else if(t-o.lost>15000&&Net.mode!=='none'){o.lost=0;const q=driftTo(o.sx,o.sy);Net.put('v',o.id,[o.r,(q.x+1.5).toFixed(1),(q.y-2).toFixed(1),0].join(','));}}else o.lost=0;}
 
 /* ---------------- 發報機：按住電鍵送出訊號，船就會來 ---------------- */
 const HOME={kind:'home',id:'home',on:false,g:rescueModel()};HOME.g.scale.setScalar(1.25);HOME.g.visible=false;scene.add(HOME.g);
@@ -63,5 +72,5 @@ function c5Do(v){const [a,id,k]=v.split(':'),o=things.get('b'+id);if(a==='hang'|
 
 /* ---------------- 每格更新 ---------------- */
 let c5T=0;
-function ch5Tick(t,dt){rodsTick();keyTick(t);homeTick(t);for(const w of wheels()){w.g.spin.rotation.z-=dt*1.1;w.g.gen.visible=!!w.lab;}
+function ch5Tick(t,dt){lampG.intensity=S.abil.gaslamp?1.1*Math.max(0,(ENV.n||0)-.15):0;if(lampG.intensity)lampG.position.set(P.x,hero.position.y+2,P.y);rodsTick();keyTick(t);homeTick(t);for(const w of wheels()){w.g.spin.rotation.z-=dt*1.1;w.g.gen.visible=!!w.lab;}
  if(t>c5T){c5T=t+500;$('scopeBtn').hidden=!S.abil.scope;if(scopeOn&&(modalOpen||P.mov))scopeToggle();if(wheels().some(w=>w.lab))S.abil.gen=true;if(towerOn())S.abil.beacon=true;const I=ISLANDS[7];if(!B&&!S.abil.mask&&Math.hypot(P.x-I.cx,P.y-I.cy)<10)hint('火山口冒出嗆人的煙，眼睛刺痛，喘不過氣。再往前會昏倒。');}}

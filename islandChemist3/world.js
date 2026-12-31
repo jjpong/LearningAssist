@@ -1,7 +1,7 @@
 /* ================= 世界：島、地形、資源（純資料，不碰畫面） ================= */
 const SEA=0,SAND=1,GRASS=2,FOREST=3,ROCK=4,LAKE=5,MUD=6,SALT=7,ACID=8,CLIFF=9;
 const W=560,H=400,SEED=20261231;
-const SPEED={walk:5.5,raft:4,sail:7,ship:10,balloon:6};   /* 木筏 4 格／秒：群內約 60 格＝15 秒，群與群約 120 格＝30 秒 */
+const SPEED={walk:5.5,raft:4,sail:7,ship:10,balloon:6,airship:12,engine:14};   /* 木筏 4 格／秒：群內約 60 格＝15 秒，群與群約 120 格＝30 秒 */
 /* 出生島分成 3、2、1 三群，像同一艘船的碎片漂散開來。每座都有做木筏需要的東西（COMMON），另外各有特產 */
 const COMMON=[['tree',34,[FOREST]],['vine',9,[FOREST,GRASS]],['stone',14,[SAND,GRASS,ROCK]],['plank',12,[SAND]],['clay',9,[MUD]]];
 const ISLANDS=[
@@ -20,11 +20,14 @@ const ISLANDS=[
  {name:'雲頂島',big:1,tepui:.3,deep:38,rank:9,cx:46,cy:352,r:22,rot:.4,rock:.56,lake:[1,2.5,2.2],nodes:[['galena',9,[ROCK]],['quartz',4,[ROCK]],['tree',34,[FOREST]],['vine',10,[FOREST,GRASS]],['cabbage',4,[GRASS]],['clay',4,[MUD]],['stone',5,[GRASS,ROCK]]]},
  {name:'樟樹島',big:1,low:1,cx:40,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['camphor',14,[FOREST,GRASS]],['tree',12,[FOREST]],['vine',5,[FOREST,GRASS]],['stone',4,[SAND]]]},
  {name:'香茅島',big:1,low:1,cx:118,cy:352,r:10.5,rock:2,lake:[0,0,0],nodes:[['lemongrass',16,[GRASS,FOREST]],['tree',8,[FOREST]],['coconut',4,[SAND]],['stone',4,[SAND]]]},
- {name:'香草島',big:1,low:1,deep:30,rank:2,cx:532,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['vanilla',12,[FOREST,GRASS]],['tree',12,[FOREST]],['coconut',5,[SAND]],['vine',4,[FOREST,GRASS]]]}
+ {name:'香草島',big:1,low:1,deep:30,rank:2,cx:532,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['vanilla',12,[FOREST,GRASS]],['tree',12,[FOREST]],['coconut',5,[SAND]],['vine',4,[FOREST,GRASS]]]},
+ /* 支線三島 */
+ {name:'沼澤島',big:1,low:1,wet:1,deep:42,rank:2,cx:212,cy:42,r:24,sx:1.15,sy:.9,rot:.3,rock:2,lake:[-3,2,5],nodes:[['peat',12,[MUD]],['bubble',7,[MUD]],['tree',30,[FOREST]],['cabbage',8,[GRASS]],['vine',10,[FOREST,GRASS]],['clay',5,[MUD]],['stone',8,[SAND]],['guano',4,[SAND]]]},
+ {name:'黑油島',big:1,low:1,dark:1,deep:40,rank:2,cx:395,cy:42,r:24,sx:1,sy:1.05,rot:-.4,rock:.66,lake:[5,3,2.4],nodes:[['seep',9,[MUD,GRASS]],['limestone',5,[ROCK]],['sandpile',8,[SAND]],['tree',22,[FOREST]],['coconut',6,[SAND]],['stone',8,[SAND,ROCK]],['vine',6,[FOREST,GRASS]]]},
+ {name:'紅土島',big:1,low:1,red:1,deep:42,rank:3,cx:300,cy:368,r:24,sx:1.15,sy:.85,rot:.1,rock:.62,lake:[-5,-2,2.6],nodes:[['bauxite',14,[ROCK,GRASS]],['cryolite',7,[ROCK]],['tree',34,[FOREST]],['coconut',6,[SAND]],['sandpile',6,[SAND]],['vine',8,[FOREST,GRASS]],['clay',5,[MUD]],['stone',8,[SAND]]]}
 ];
 const SPAWN=6;   /* 前 6 座是出生島 */
 /* 之後各階段才會放進來的島，位置先保留 */
-const LATER=[['沼澤島',212,42,24],['黑油島',395,42,24],['紅土島',300,368,26]];
 /* pick：手就能撿；need：沒有工具時的提示；regrow：幾秒後長回來 */
 const HARD3='刃口在石頭上磨出一道白痕，石頭一點事也沒有。要更硬的工具。',HARD2='這裡的石頭硬得多，石鎚敲下去只會彈回來。',HARD0='空手敲不開這塊岩石。',HARD1='石斧砍下去，只在岩石上留了一道白痕。要更重的東西。';
 const NODES={
@@ -45,6 +48,11 @@ const NODES={
  hematite:{item:'hematite',n:4,hp:3,vein:'紅褐色',label:'岩石（露出一點紅褐色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
  magnetite:{item:'magnetite',n:4,hp:3,vein:'黑色',label:'岩石（露出一點黑色）',tool:'bronze',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD2},
  galena:{item:'galena',n:2,hp:3,vein:'鉛灰色、亮得像鏡子',label:'岩石（露出一點鉛灰色的亮面）',tool:'iron',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD3},
+ peat:{item:'peat',n:3,label:'黑褐色的軟泥塊',pick:1,regrow:300},
+ bubble:{item:'methane',n:2,label:'一直冒泡的泥水',tool:'pot',regrow:240,need:'氣泡一浮上來就散了。要有個罐子倒過來接。'},
+ seep:{item:'crude',n:3,label:'又黑又稠的水窪',tool:'pot',regrow:300,need:'黏得滿手都是，還有一股刺鼻的味道。要有罐子才裝得起來。'},
+ bauxite:{item:'bauxite',n:4,hp:3,vein:'磚紅色、像豆子一樣一粒一粒',label:'紅色的岩石',tool:'iron',regrow:500,block:.5,rock:1,need:HARD0,hard:HARD3},
+ cryolite:{item:'cryolite',n:2,hp:3,vein:'白得像冰',label:'岩石（露出一點像冰的白色）',tool:'iron',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD3},
  grape:{item:'grape',n:2,label:'野葡萄',pick:1,regrow:240},
  camphor:{item:'camphorwood',n:2,hp:3,label:'樟樹',tool:'axe',regrow:360,block:.4,need:'空手弄不倒這棵樹。葉子揉一揉，有股清涼的味道。'},
  lemongrass:{item:'citronella',n:2,label:'香茅草',pick:1,regrow:200},
