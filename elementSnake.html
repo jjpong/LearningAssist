@@ -502,7 +502,7 @@
       <div class="overflow-y-auto text-xs leading-relaxed text-slate-200 space-y-3 flex-1">
         <div><h3 class="font-bold text-cyan-300">玩法</h3><p>看「當前任務」，吃掉符合條件的元素豆子。蛇穿過邊界會從另一側出現，咬到自己則遊戲結束。</p></div>
         <div><h3 class="font-bold text-emerald-300">得分與扣分</h3><p>吃對：加上該元素的原子序，蛇身增加 1 節。<br>吃錯：扣掉該元素的原子序，並依週期數斷掉蛇身；節數不夠扣就遊戲結束。</p></div>
-        <div><h3 class="font-bold text-pink-300">階段</h3><p>Lv.1～2：元素名稱與符號對應<br>Lv.3～4：加入元素特性題<br>Lv.4：另外會出「族」題（第 1、2、13～18 族）<br>Lv.5 以上：以特性題為主<br>升級分數：45、110、220、400 分</p></div>
+        <div><h3 class="font-bold text-pink-300">階段</h3><p>Lv.1～2：元素名稱與符號對應<br>Lv.3～4：加入元素特性題<br>Lv.4 起：另外會出「族」題，固定加扣 15 分（斷節仍依週期數）。國中：第 1、2、13～18 族；高中：再加第 4、6～12 族<br>Lv.5 以上：以特性題為主<br>升級分數：45、110、220、400 分</p></div>
         <div><h3 class="font-bold text-purple-300">操作</h3><p>方向鍵或 WASD、畫面方向按鈕、在遊戲區滑動手指。空白鍵暫停。</p></div>
       </div>
       <button id="gotItBtn" class="mt-3 py-2 rounded-xl font-tech font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 text-sm shrink-0">我知道了</button>
@@ -625,7 +625,24 @@
       { z: 53, symbol: 'I', name: '碘', period: 5, group: 17 },
       { z: 82, symbol: 'Pb', name: '鉛', period: 6, group: 14 }
     ];
+    // 高中難度另外加入的過渡元素
+    const GROUP_ELEMENTS_SENIOR_EXTRA = [
+      { z: 22, symbol: 'Ti', name: '鈦', period: 4, group: 4 },
+      { z: 24, symbol: 'Cr', name: '鉻', period: 4, group: 6 },
+      { z: 25, symbol: 'Mn', name: '錳', period: 4, group: 7 },
+      { z: 26, symbol: 'Fe', name: '鐵', period: 4, group: 8 },
+      { z: 27, symbol: 'Co', name: '鈷', period: 4, group: 9 },
+      { z: 28, symbol: 'Ni', name: '鎳', period: 4, group: 10 },
+      { z: 29, symbol: 'Cu', name: '銅', period: 4, group: 11 },
+      { z: 30, symbol: 'Zn', name: '鋅', period: 4, group: 12 },
+      { z: 47, symbol: 'Ag', name: '銀', period: 5, group: 11 },
+      { z: 78, symbol: 'Pt', name: '鉑', period: 6, group: 10 },
+      { z: 79, symbol: 'Au', name: '金', period: 6, group: 11 },
+      { z: 80, symbol: 'Hg', name: '汞', period: 6, group: 12 }
+    ];
     const GROUP_NUMBERS = [1, 2, 13, 14, 15, 16, 17, 18];
+    const GROUP_NUMBERS_SENIOR_EXTRA = [4, 6, 7, 8, 9, 10, 11, 12];
+    const GROUP_POINTS = 15; // 族題固定加扣分
     let lastGroupAsked = null; // 避免連續出同一族
 
     // Difficulty State
@@ -1043,11 +1060,13 @@
         }
       }
 
-      // Lv.4：約四成出「族」題
-      if (level === 4 && Math.random() < 0.4) qType = "GROUP";
+      // Lv.4 約四成、Lv.5 約三成出「族」題
+      if ((level === 4 && Math.random() < 0.4) || (level >= 5 && Math.random() < 0.3)) qType = "GROUP";
 
       if (qType === "GROUP") {
-        const choices = GROUP_NUMBERS.filter(g => g !== lastGroupAsked);
+        const isSenior = selectedDifficulty === 'senior';
+        const groupNumbers = isSenior ? GROUP_NUMBERS.concat(GROUP_NUMBERS_SENIOR_EXTRA) : GROUP_NUMBERS;
+        const choices = groupNumbers.filter(g => g !== lastGroupAsked);
         const group = choices[Math.floor(Math.random() * choices.length)];
         lastGroupAsked = group;
         activeQuestion = {
@@ -1055,10 +1074,11 @@
           prompt: `第 ${group} 族元素`,
           category: "請尋找同族元素 (尋找符號)",
           badge: "族題",
-          reward: "依原子序",
+          reward: `+${GROUP_POINTS} 分`,
+          fixedPoints: GROUP_POINTS,
           hint: `選出第 ${group} 族的元素！場上只有一個正確答案。`,
           foodDisplayMode: "SYMBOL",
-          pool: GROUP_ELEMENTS,
+          pool: isSenior ? GROUP_ELEMENTS.concat(GROUP_ELEMENTS_SENIOR_EXTRA) : GROUP_ELEMENTS,
           checkCorrect: (elem) => elem.group === group
         };
       } else if (qType === "NAME_TO_SYM" && symNamePool.length > 0) {
@@ -1243,7 +1263,7 @@
         }
       }
 
-      const earnedPts = eatenFood.element.z;
+      const earnedPts = activeQuestion.fixedPoints || eatenFood.element.z;
       score += earnedPts;
 
       if (score > highScore) {
@@ -1267,7 +1287,7 @@
 
       const wrongElem = eatenFood.element;
       const penaltySegments = wrongElem.period;
-      const penaltyPoints = wrongElem.z;
+      const penaltyPoints = activeQuestion.fixedPoints || wrongElem.z;
 
       score = Math.max(0, score - penaltyPoints);
 
