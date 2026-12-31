@@ -10,6 +10,8 @@
    live/{世界}/{位置}='x,y'         大略位置，每幾秒一次，大家都收
    fast/{世界}/{位置}='x,y,a,m'     細部動作，只有附近的人才收（省下載量）
    state/{世界}/n/{資源}=長回來的時間（毫秒）
+   state/{世界}/b/{編號}=營火等設施（文字）；v/{編號}=船停在哪裡；r/{船}/{位置}=誰在船上（上船時間，最早的人掌舵）
+   say/{世界}/{位置}={t,s}   面對面講話，附近的人才收；radio/{世界}/{位置}={t,s} 對講機，大家都收
    save/{世界}/{uid}=個人存檔（文字） */
 const sha256=(()=>{const K=[],H0=[];let n=2;const frac=x=>((x-Math.floor(x))*4294967296)|0;while(K.length<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break;}if(p){if(H0.length<8)H0.push(frac(Math.sqrt(n)));K.push(frac(Math.cbrt(n)));}n++;}
  return str=>{const b=new TextEncoder().encode(str),L=b.length,N=((L+8)>>6)+1,w=new Uint32Array(N*16),H=H0.slice();for(let i=0;i<L;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);w[L>>2]|=0x80<<(24-(L%4)*8);w[N*16-1]=L*8;w[N*16-2]=Math.floor(L/536870912);const r=(x,k)=>(x>>>k)|(x<<(32-k)),W=new Int32Array(64);
@@ -114,29 +116,41 @@ const Net={
   subs.push(f.onChildAdded(R('live/'+w),lv),f.onChildChanged(R('live/'+w),lv),f.onChildRemoved(R('live/'+w),s=>{const k=+s.key;if(k===Net.slot){if(Net.wid===w&&!quiet)presence(true);return;}offFast(k);Net.others.delete(k);Net.emit('online');}));
   const nd=s=>{const v=s.val();count('state/n',v);Net.emit('node',+s.key,v);};
   subs.push(f.onChildAdded(R('state/'+w+'/n'),nd),f.onChildChanged(R('state/'+w+'/n'),nd),f.onChildRemoved(R('state/'+w+'/n'),s=>Net.emit('node',+s.key,0)));
+  for(const k of ['b','v']){const g=s=>{const v=s.val();count('state/'+k,v);Net.emit('obj',k,s.key,v);};subs.push(f.onChildAdded(R('state/'+w+'/'+k),g),f.onChildChanged(R('state/'+w+'/'+k),g),f.onChildRemoved(R('state/'+w+'/'+k),s=>Net.emit('obj',k,s.key,null)));}
+  const rd=s=>{const v=s.val();count('state/r',v);Net.emit('riders',s.key,v);};subs.push(f.onChildAdded(R('state/'+w+'/r'),rd),f.onChildChanged(R('state/'+w+'/r'),rd),f.onChildRemoved(R('state/'+w+'/r'),s=>Net.emit('riders',s.key,null)));
+  const ra=s=>{const v=s.val();count('radio',v);if(v&&Net.now()-v.t<15000)Net.emit('radio',+s.key,v.s,v.t);};subs.push(f.onChildAdded(R('radio/'+w),ra),f.onChildChanged(R('radio/'+w),ra));
   beatT=0;slowT=0;lastSlow=null;pred=null;presence(true);};
- function presence(force){if(!Net.wid||!Net.pos)return;const f=F(),p='live/'+Net.wid+'/'+Net.slot;if(force){f.onDisconnect(R(p)).remove();f.onDisconnect(R('fast/'+Net.wid+'/'+Net.slot)).remove();}
+ function presence(force){if(!Net.wid||!Net.pos)return;const f=F(),p='live/'+Net.wid+'/'+Net.slot;if(force){f.onDisconnect(R(p)).remove();f.onDisconnect(R('fast/'+Net.wid+'/'+Net.slot)).remove();if(Net.riding)ride();}
   lastSlow={x:Net.pos.x,y:Net.pos.y};f.set(R(p),Net.pos.x.toFixed(1)+','+Net.pos.y.toFixed(1)).catch(()=>{});}
- Net.leave=()=>{if(!Net.wid)return;quiet=true;saveNow();const f=F(),w=Net.wid,k=Net.slot;subs.forEach(u=>u());subs=[];for(const i of [...fastSub.keys()])offFast(i);
+ Net.leave=()=>{if(!Net.wid)return;if(Net.riding)Net.unride();quiet=true;saveNow();const f=F(),w=Net.wid,k=Net.slot;subs.forEach(u=>u());subs=[];for(const i of [...fastSub.keys()])offFast(i);
   f.remove(R('live/'+w+'/'+k)).catch(()=>{});f.remove(R('fast/'+w+'/'+k)).catch(()=>{});f.set(R('worlds/'+w+'/l'),f.serverTimestamp()).catch(()=>{});Net.wid=null;Net.slot=-1;Net.others.clear();Net.members={};fastOn=false;setTimeout(()=>{quiet=false;},50);};
 
  /* --- 位置同步：遠的人只給大略位置；100 格內才互相送細部動作，而且只在「照原方向推算會走偏」時才送 --- */
  const NEAR=100,FAR=130;
- function offFast(k){const u=fastSub.get(k);if(u){u();fastSub.delete(k);}}
- function onFast(k){if(fastSub.has(k))return;const p='fast/'+Net.wid+'/'+k;fastSub.set(k,F().onValue(R(p),s=>{const v=s.val();count(p,v);if(v===null)return;const o=Net.others.get(k);if(!o)return;const q=String(v).split(',').map(Number);o.x=q[0];o.y=q[1];o.a=q[2];o.m=q[3];o.t=performance.now();}));}
+ function offFast(k){const u=fastSub.get(k);if(u){u.forEach(x=>x());fastSub.delete(k);}}
+ function onFast(k){if(fastSub.has(k))return;const p='fast/'+Net.wid+'/'+k;fastSub.set(k,[F().onValue(R('say/'+Net.wid+'/'+k),s=>{const v=s.val();count('say',v);if(v&&Net.now()-v.t<9000)Net.emit('say',k,v.s);}),F().onValue(R(p),s=>{const v=s.val();count(p,v);if(v===null)return;const o=Net.others.get(k);if(!o)return;const q=String(v).split(',').map(Number);o.x=q[0];o.y=q[1];o.a=q[2];o.m=q[3];o.t=performance.now();})]);}
+ /* --- 世界裡的東西：單機時存在自己的存檔裡，多人時存在資料庫，遊戲程式用同一套寫法 --- */
+ Net.put=async(k,id,v)=>{if(Net.mode==='solo'){Net.solo(k,id,v);return true;}if(!Net.connected)return false;try{const r=R('state/'+Net.wid+'/'+k+'/'+id);await (v===null?F().remove(r):F().set(r,v));return true;}catch(e){return false;}};
+ /* 讀最新值再改（兩個人同時添柴也不會互相蓋掉）；fn 回傳 undefined＝不改 */
+ Net.change=async(k,id,cur,fn)=>{if(Net.mode==='solo'){const v=fn(cur);if(v===undefined)return false;Net.solo(k,id,v);return true;}if(!Net.connected)return false;try{return (await F().runTransaction(R('state/'+Net.wid+'/'+k+'/'+id),v=>v===null?v:fn(v),{applyLocally:false})).committed;}catch(e){return false;}};
+ function ride(){const r=R('state/'+Net.wid+'/r/'+Net.riding.id+'/'+Net.slot);return F().set(r,Net.riding.t).then(()=>F().onDisconnect(r).remove());}
+ Net.ride=async(id,t)=>{Net.riding={id,t};if(Net.mode==='solo'){Net.emit('riders',id,{0:t});return true;}try{await ride();return true;}catch(e){Net.riding=null;return false;}};
+ Net.unride=()=>{const x=Net.riding;Net.riding=null;if(!x)return;if(Net.mode==='solo')return Net.emit('riders',x.id,null);const r=R('state/'+Net.wid+'/r/'+x.id+'/'+Net.slot);F().onDisconnect(r).cancel().catch(()=>{});F().remove(r).catch(()=>{});};
+ Net.say=async(ch,s)=>{if(Net.mode==='solo')return true;if(!Net.connected)return false;try{await F().set(R(ch+'/'+Net.wid+'/'+Net.slot),{t:F().serverTimestamp(),s});return true;}catch(e){return false;}};
+ const goes=m=>m===1||m===3;   /* 1 走路、3 開船 */
  Net.tick=(P,m,speed)=>{Net.pos=P;if(Net.mode!=='online'||!Net.wid||!Net.connected)return;const t=performance.now();let near=false;
   for(const [k,o] of Net.others){const d=Math.hypot((o.near?o.x:o.sx)-P.x,(o.near?o.y:o.sy)-P.y);if(!o.near&&d<NEAR){o.near=true;onFast(k);}else if(o.near&&d>FAR){o.near=false;o.t=0;o.m=0;offFast(k);}if(o.near)near=true;}
   if(t>slowT&&lastSlow&&Math.hypot(P.x-lastSlow.x,P.y-lastSlow.y)>2){slowT=t+5000;presence(false);}else if(!lastSlow){slowT=t+5000;presence(true);}
   const fp=()=>'fast/'+Net.wid+'/'+Net.slot;
   if(!near){if(fastOn){fastOn=false;pred=null;F().remove(R(fp())).catch(()=>{});}return;}
-  if(pred&&pred.m===1){const dt=Math.min(.1,(t-pred.at)/1000);if(t-pred.t0<1700){pred.x+=Math.sin(pred.a)*speed*dt;pred.y+=Math.cos(pred.a)*speed*dt;}pred.at=t;}
+  if(pred&&goes(pred.m)){const dt=Math.min(.1,(t-pred.at)/1000);if(t-pred.t0<1700){pred.x+=Math.sin(pred.a)*speed*dt;pred.y+=Math.cos(pred.a)*speed*dt;}pred.at=t;}
   const off=pred?Math.hypot(pred.x-P.x,pred.y-P.y):9,gap=t-fastT;
-  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(m===1&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
+  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(goes(m)&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
   if(t>beatT){beatT=t+60000;flushUsage();}};
  /* 切到別的分頁時畫面會停，計時器還會走：補送一次「站住」，同伴才不會看到你一直往前滑 */
- setInterval(()=>{if(Net.mode==='online'&&Net.wid&&Net.connected&&pred&&pred.m===1&&performance.now()-pred.at>500)halt();},300);
- function halt(){pred.m=0;pred.x=Net.pos.x;pred.y=Net.pos.y;F().set(R('fast/'+Net.wid+'/'+Net.slot),pred.x.toFixed(1)+','+pred.y.toFixed(1)+','+pred.a.toFixed(2)+',0').catch(()=>{});}
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&pred&&pred.m===1&&Net.wid)halt();});
+ setInterval(()=>{if(Net.mode==='online'&&Net.wid&&Net.connected&&pred&&goes(pred.m)&&performance.now()-pred.at>500)halt();},300);
+ function halt(){pred.m=pred.m===3?4:0;pred.x=Net.pos.x;pred.y=Net.pos.y;F().set(R('fast/'+Net.wid+'/'+Net.slot),pred.x.toFixed(1)+','+pred.y.toFixed(1)+','+pred.a.toFixed(2)+','+pred.m).catch(()=>{});}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&pred&&goes(pred.m)&&Net.wid)halt();});
  function flushUsage(){const d=Math.round(bytes-sentBytes);if(d<2000||!db||Net.mode!=='online')return;sentBytes=bytes;F().set(R('usage/'+month()),F().increment(Math.min(d,19e6))).catch(()=>{sentBytes-=d;});}
  Net.usage=()=>bytes;
 

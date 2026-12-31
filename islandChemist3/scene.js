@@ -110,7 +110,7 @@ const clouds=new G.Group();{const g=merge([[at3(new G.IcosahedronGeometry(1,0),0
 const SKIN=['#ffdcbd','#f0c096','#c88e60','#8c5c3c'],HAIR=['#2b2526','#5b3826','#a04a2a','#dcae57'];
 const parseLook=s=>{const m=/^s(\d)g(\d)h(\d)c(\d)$/.exec(s||'');return m?{s:Math.min(3,+m[1]),g:Math.min(1,+m[2]),h:Math.min(2,+m[3]),c:Math.min(3,+m[4])}:{s:1,g:0,h:0,c:1};};
 const lookStr=l=>'s'+l.s+'g'+l.g+'h'+l.h+'c'+l.c;
-function avatar(look){const l=typeof look==='string'?parseLook(look):look,sk=SKIN[l.s],hr=HAIR[l.c],shirt='#6fb3d6',pant='#b46a36',shoe='#6b3d25',dark='#3a2a26',g=new G.Group();
+function avatar(look,axe){const l=typeof look==='string'?parseLook(look):look,sk=SKIN[l.s],hr=HAIR[l.c],shirt='#6fb3d6',pant='#b46a36',shoe='#6b3d25',dark='#3a2a26',g=new G.Group();
  const add=(parts,x,y,z)=>{const m=new G.Mesh(merge(parts),stdMat);m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;g.add(m);return m;};
  const body=[[at3(rbox(.5,.46,.32,.09),0,.66),shirt],[at3(rbox(.2,.12,.2,.04,2),0,.9),sk]];
  body.push(l.g?[at3(new G.CylinderGeometry(.25,.36,.3,8),0,.42,0,0,.39,0,[1,1,.78]),pant]:[at3(rbox(.48,.22,.32,.06),0,.42),pant]);g.body=add(body);
@@ -122,7 +122,19 @@ function avatar(look){const l=typeof look==='string'?parseLook(look):look,sk=SKI
  g.head=add(H,0,.93,0);
  const leg=x=>add([[at3(new G.BoxGeometry(.17,.2,.2),0,-.09),l.g?sk:pant],[at3(new G.BoxGeometry(.15,.12,.17),0,-.2),sk],[at3(rbox(.19,.12,.27,.04,2),0,-.3,.03),shoe]],x,.36,0);g.legL=leg(-.12);g.legR=leg(.12);
  const arm=x=>add([[at3(rbox(.16,.18,.18,.05,2),0,-.05),shirt],[at3(new G.BoxGeometry(.11,.24,.12),0,-.2),sk],[at3(rbox(.14,.13,.14,.04,2),0,-.34),sk]],x,.83,0);g.armL=arm(-.32);g.armR=arm(.32);
+ if(axe){const m=new G.Mesh(axeGeo(),stdMat);m.position.set(0,-.34,.06);m.rotation.x=1.25;m.castShadow=true;g.armR.add(m);}
  g.t=0;g.sw=0;return g;}
+let _axe;const axeGeo=()=>_axe||(_axe=merge([[at3(new G.CylinderGeometry(.03,.038,.62,6),0,.18),'#8a5634'],[at3(new G.OctahedronGeometry(.15,0),0,.42,.08,0,0,0,[.35,.8,1.15]),'#8b8f9e'],[at3(new G.TorusGeometry(.05,.022,4,7),0,.4,0,1.57),'#6fae58']]));
+/* --- 營火、木筏、煙 --- */
+const puffGeo=new G.IcosahedronGeometry(1,0);
+let glowTex;function fireModel(){const g=new G.Group();g.logs=new G.Mesh(merge([0,1,2,3,4].map(i=>[at3(new G.CylinderGeometry(.065,.075,.95,6),0,0,.12,1.05,0,0),i%2?'#7a4a2b':'#8f5a35']).map((p,i)=>{p[0].rotateY(i*1.2566);p[0].translate(0,.2,0);return p;})),stdMat);g.logs.castShadow=true;g.add(g.logs);
+ const st=new G.Mesh(merge([0,1,2,3,4,5,6].map(i=>[at3(new G.DodecahedronGeometry(.13,0),Math.cos(i*.9)*.6,.05,Math.sin(i*.9)*.6,i,i,0,[1,.75,1]),i%2?'#7f8290':'#8f92a0'])),stdMat);st.castShadow=st.receiveShadow=true;g.add(st);
+ g.flame=new G.Group();[['#f0651f',.3,1.0,.9],['#f9a52b',.21,.74,.95],['#ffe37a',.12,.46,1]].forEach(([c,r,h,o])=>{const m=new G.Mesh(at3(new G.ConeGeometry(r,h,6),0,h/2+.1),new G.MeshBasicMaterial({color:c,transparent:true,opacity:o,fog:false}));g.flame.add(m);});g.add(g.flame);
+ if(!glowTex){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,190,90,1)');q.addColorStop(.35,'rgba(255,140,50,.45)');q.addColorStop(1,'rgba(255,120,30,0)');x.fillStyle=q;x.fillRect(0,0,64,64);glowTex=new G.CanvasTexture(c);}
+ g.glow=new G.Sprite(new G.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:G.AdditiveBlending,fog:false}));g.glow.position.y=.7;g.add(g.glow);return g;}
+function raftModel(){const g=new G.Group(),P=[];for(let i=0;i<7;i++)P.push([at3(new G.CylinderGeometry(.125,.135,2.5+(i%3)*.14,7),-.75+i*.25,.02,(i%2-.5)*.12,Math.PI/2),['#b0814c','#94683a','#c1925a'][i%3]]);
+ [-.8,.05,.85].forEach(z=>P.push([at3(new G.BoxGeometry(1.75,.07,.13),0,.15,z),'#7d9a4e']));P.push([at3(new G.CylinderGeometry(.045,.055,1.7,6),0,.95,-1),'#7a4e2c'],[at3(new G.BoxGeometry(.95,.72,.03),0,1.4,-.97,.06),'#e8dfc8'],[at3(new G.CylinderGeometry(.13,.1,.26,8),.55,.29,.95),'#c9703c'],[at3(new G.CylinderGeometry(.08,.1,.07,8),.55,.45,.95),'#8f4a26'],[at3(new G.BoxGeometry(.34,.2,.26),-.52,.27,.95),'#a87445']);
+ const m=new G.Mesh(merge(P),dbl());m.castShadow=m.receiveShadow=true;g.add(m);g.oar=new G.Mesh(merge([[at3(new G.CylinderGeometry(.03,.03,1.5,5),0,0,0,Math.PI/2),'#8a5634'],[at3(new G.BoxGeometry(.2,.04,.42),0,0,.85),'#a06a42']]),stdMat);g.oar.position.set(.95,.42,-.1);g.oar.rotation.x=.5;g.add(g.oar);g.scale.setScalar(1.12);return g;}
 /* m：0 站著、1 走路、2 正在撿東西 */
 function animate(g,m,dt){const k=m===1?1:0;g.w=(g.w||0)+(k-(g.w||0))*Math.min(1,dt*12);g.t+=dt*(m===1?11:2);const s=Math.sin(g.t)*.75*g.w,b=Math.sin(g.t*.9)*.02*(1-g.w);g.sw=m===2?Math.min(1,(g.sw||0)+dt*7):Math.max(0,(g.sw||0)-dt*6);
  g.legL.rotation.x=s;g.legR.rotation.x=-s;g.armL.rotation.x=-s*.8;g.armR.rotation.x=s*.8-g.sw*1.5;g.armL.rotation.z=-.1-b;g.armR.rotation.z=.1+b;g.body.rotation.x=g.sw*.35;g.head.position.y=.93+Math.abs(Math.sin(g.t))*.035*g.w+b*.6-g.sw*.07;g.head.position.z=g.sw*.26;g.head.rotation.x=g.sw*.3;}

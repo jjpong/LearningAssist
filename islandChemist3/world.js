@@ -18,22 +18,28 @@ const LATER=[['綠岩島',110,110,38],['火山島',500,100,40],['雷鳴島',505,
 const NODES={
  stone:{item:'stone',label:'石頭',pick:1,regrow:180,block:0},
  plank:{item:'plank',label:'碎木條',pick:1,regrow:240,block:0},
- shell:{item:'shell',n:2,label:'貝殼',pick:1,regrow:240},
+ shell:{item:'caco3',n:2,label:'貝殼',pick:1,regrow:240},
  sandpile:{item:'sand',n:3,label:'沙堆',pick:1,regrow:300},
  clay:{item:'clay',n:8,label:'黏土',pick:1,regrow:420},
  cabbage:{item:'cabbage',label:'紫色高麗菜',pick:1,regrow:180},
  coconut:{item:'coconut',label:'椰子樹',pick:1,regrow:180,block:.3},
  wildgrain:{item:'grain',n:2,label:'野生穀物',pick:1,regrow:200},
  guano:{item:'guano',n:3,label:'鳥糞石',pick:1,regrow:600},
- vine:{label:'藤蔓',need:'藤蔓很韌，拉不斷。要是有鋒利的東西就好了……海邊的石頭敲開來，邊緣好像很利。'},
- tree:{label:'樹',block:.36,need:'空手弄不倒這棵樹。得先做一把斧頭，把石頭敲出刃口，綁在木柄上。'},
- quartz:{label:'岩石（露出一點透明的白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。'},
- limestone:{label:'岩石（露出一點灰白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。'}
+ vine:{item:'fiber',n:2,label:'藤蔓',tool:'flake',regrow:200,need:'藤蔓很韌，拉不斷。要是有鋒利的東西就好了……海邊的石頭敲開來，邊緣好像很利。'},
+ tree:{item:'wood',n:4,hp:3,label:'樹',tool:'axe',regrow:320,block:.36,need:'空手弄不倒這棵樹。得先做一把斧頭，把石頭敲出刃口，綁在木柄上。'},
+ quartz:{label:'岩石（露出一點透明的白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。',hard:'石斧砍下去，只在岩石上留了一道白痕。'},
+ limestone:{label:'岩石（露出一點灰白色）',block:.5,rock:1,need:'空手敲不開這塊岩石。',hard:'石斧砍下去，只在岩石上留了一道白痕。'}
 };
 const ITEMS={
  stone:{n:'石頭',ic:'🪨',d:'海浪磨過的石頭，沉甸甸的。兩塊互相敲敲看會怎樣？'},
- plank:{n:'碎木條',ic:'🪵',d:'船解體後漂上岸的木條，有長有短。'},
- shell:{n:'貝殼',ic:'🐚',d:'空的貝殼。主要成分是碳酸鈣。'},
+ flake:{n:'石片',ic:'🔪',d:'從石頭上敲下來的薄片。邊緣很利，可以割東西。'},
+ fiber:{n:'藤蔓纖維',ic:'🌿',d:'很韌，可以搓成繩索，把東西綁牢。'},
+ wood:{n:'木頭',ic:'🪵',d:'主要成分是纖維素，由碳、氫、氧組成。可以當燃料。'},
+ ceramic:{n:'陶器',ic:'🏺',d:'燒硬的黏土。可以當鍋子、罐子。'},
+ seawater:{n:'海水',ic:'🌊',d:'溶有食鹽等多種鹽類的混合物，不能直接喝。'},
+ salt:{n:'食鹽',ic:'🧂',d:'氯化鈉，白色晶體。可以醃漬保存食物。'},
+ plank:{n:'碎木條',ic:'🪚',d:'船解體後漂上岸的木條，有長有短。'},
+ caco3:{n:'貝殼',ic:'🐚',d:'空的貝殼。主要成分是碳酸鈣。'},
  sand:{n:'沙',ic:'⏳',d:'細細的白沙，裡面有許多透明的小顆粒。'},
  clay:{n:'黏土',ic:'🟤',d:'水塘邊挖來的，濕的時候可以捏出形狀。'},
  cabbage:{n:'紫色高麗菜',ic:'🥬',d:'葉子紫得很深，汁液會把手染上顏色。'},
@@ -54,7 +60,7 @@ const world=(()=>{
   const lx=I.cx+I.lake[0],ly=I.cy+I.lake[1],lr=I.lake[2],lh=Math.max(.45,hOf(eOf(I,lx,ly))*.55);I.lakeH=lh;
   for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const e=eOf(I,x+.5,y+.5);let t;if(e<.16)continue;if(e<(I.sand||.33))t=SAND;else if(e>(I.rock||.8))t=ROCK;else t=noise(x/5,y/5,2)*.7+noise(x/2.6,y/2.6,4)*.3>.5?FOREST:GRASS;
    const dl=Math.hypot(x+.5-lx,y+.5-ly);if(dl<lr)t=LAKE;else if(dl<lr+1.9)t=MUD;tiles[y*W+x]=t;owner[y*W+x]=ii;}
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=eOf(I,x,y),i=y*(W+1)+x;ec[i]=e;let h=hOf(e);const dl=Math.hypot(x-lx,y-ly);if(e>.16){if(dl<lr+.7)h=lh-.12;else if(dl<lr+3)h=h+(lh-h)*(1-(dl-lr-.7)/2.3)*.85;}hc[i]=h;}});
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=eOf(I,x,y),i=y*(W+1)+x;ec[i]=e;let h=hOf(e);const dl=Math.hypot(x-lx,y-ly);if(e>.16){if(dl<lr+.7)h=lh-.12;else if(dl<lr+3){h=h+(lh-h)*(1-(dl-lr-.7)/2.3)*.85;if(dl<lr+2.3)h=Math.max(h,lh+.1);}}hc[i]=h;}});
  /* 資源：每座島各用自己的亂數，編號＝島×1000＋順序。之後加新的島，舊編號都不會動 */
  const nodes=[],used=new Set();
  ISLANDS.forEach((I,ii)=>{let a=(seed+ii*7919)>>>0,k=0;const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};const [x0,y0,x1,y1]=I.box;
