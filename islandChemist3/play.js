@@ -133,8 +133,8 @@ function boatsTick(t,dt){for(const o of things.values()){if(o.kind!=='boat')cont
   else if(h){const m=mates.get(h-1),q=Net.others.get(h-1);if(m&&m.b&&q&&(q.m===3||q.m===4)){if(Math.hypot(m.b.x-o.x,m.b.y-o.y)>.02){if(B===o.id)boatStill=t;mv=1;}o.x=m.b.x;o.y=m.b.y;if(q.m===3)o.a=turn(o.a||0,q.a,dt*3);}}
   else{const f=1-Math.exp(-dt*4);o.x+=(o.sx-o.x)*f;o.y+=(o.sy-o.y)*f;}
   if(B===o.id&&h!==mySlot()+1){P.x=o.x;P.y=o.y;P.ang=o.a||0;P.mov=false;}
-  const ph=t/700+o.sx;o.by=.06+Math.sin(ph)*.05;if(isFly(o))balloonTick(o,h,t,dt);else if(o.r===5)engineTick(o,h,dt);o.g.position.set(o.x,o.by,o.y);o.g.rotation.set(Math.sin(ph*.8)*.03,o.a||0,Math.cos(ph*.7)*.035);o.g.oar.rotation.x=.5+(mv?Math.sin(t/230)*.5:0);
-  seats(o.id).forEach((k,i)=>{const g=k===mySlot()?hero:mates.get(k);if(!g)return;const [sx,z]=(SEATS[o.r]||SEATS[1])[i]||[0,0],a=o.a||0;g.position.set(o.x+Math.sin(a)*z+Math.cos(a)*sx,o.by+(o.r===6?.2:o.r===4?.16:o.r===5?.68:o.r===3?(i?.64:1.31):o.r===2?.4:.17),o.y+Math.cos(a)*z-Math.sin(a)*sx);g.rotation.y=a;g.riding=t;});}}
+  const ph=t/700+o.sx;o.by=.06+Math.sin(ph)*.05;if(isFly(o))balloonTick(o,h,t,dt);else if(o.r===5)engineTick(o,h,dt);o.g.position.set(o.x,o.by,o.y);o.g.rotation.set(Math.sin(ph*.8)*.03,o.a||0,Math.cos(ph*.7)*.035);if(o.r===1&&!h){o.g.oar.position.set(.42,.24,0);o.g.oar.rotation.set(0,.12,0);}
+  seats(o.id).forEach((k,i)=>{const g=k===mySlot()?hero:mates.get(k);if(!g)return;const [sx,z]=(SEATS[o.r]||SEATS[1])[i]||[0,0],a=o.a||0;g.position.set(o.x+Math.sin(a)*z+Math.cos(a)*sx,o.by+(o.r===6?.2:o.r===4?.16:o.r===5?.68:o.r===3?(i?.64:1.31):o.r===2?.4:.17),o.y+Math.cos(a)*z-Math.sin(a)*sx);g.rotation.y=a;g.riding=t;ridePose(g,o,i,mv,t,dt);});}}
 const turn=(a,b,k)=>{const d=((b-a+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;return a+d*Math.min(1,k);};
 
 /* ---------------- 煙和火光 ---------------- */

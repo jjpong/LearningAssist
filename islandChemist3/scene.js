@@ -134,7 +134,7 @@ function avatar(look,axe){const l=typeof look==='string'?parseLook(look):look,sk
  g.head=add(H,0,.93,0);
  const leg=x=>add([[at3(new G.BoxGeometry(.17,.2,.2),0,-.09),l.g?sk:pant],[at3(new G.BoxGeometry(.15,.12,.17),0,-.2),sk],[at3(rbox(.19,.12,.27,.04,2),0,-.3,.03),shoe]],x,.36,0);g.legL=leg(-.12);g.legR=leg(.12);
  const arm=x=>add([[at3(rbox(.16,.18,.18,.05,2),0,-.05),shirt],[at3(new G.BoxGeometry(.11,.24,.12),0,-.2),sk],[at3(rbox(.14,.13,.14,.04,2),0,-.34),sk]],x,.83,0);g.armL=arm(-.32);g.armR=arm(.32);
- if(axe){const m=new G.Mesh(axeGeo(),stdMat);m.position.set(0,-.34,.06);m.rotation.x=1.25;m.castShadow=true;g.armR.add(m);}
+ if(axe){const m=new G.Mesh(axeGeo(),stdMat);m.position.set(0,-.34,.06);m.rotation.x=1.25;m.castShadow=true;g.armR.add(m);g.axe=m;}
  g.t=0;g.sw=0;return g;}
 let _axe;const axeGeo=()=>_axe||(_axe=merge([[at3(new G.CylinderGeometry(.03,.038,.62,6),0,.18),'#8a5634'],[at3(new G.OctahedronGeometry(.15,0),0,.42,.08,0,0,0,[.35,.8,1.15]),'#8b8f9e'],[at3(new G.TorusGeometry(.05,.022,4,7),0,.4,0,1.57),'#6fae58']]));
 /* --- 營火、木筏、煙 --- */
@@ -149,7 +149,7 @@ function raftModel(){const g=new G.Group(),P=[];for(let i=0;i<7;i++)P.push([at3(
  const m=new G.Mesh(merge(P),dbl());m.castShadow=m.receiveShadow=true;g.add(m);g.oar=new G.Mesh(merge([[at3(new G.CylinderGeometry(.03,.03,1.5,5),0,0,0,Math.PI/2),'#8a5634'],[at3(new G.BoxGeometry(.2,.04,.42),0,0,.85),'#a06a42']]),stdMat);g.oar.position.set(.95,.42,-.1);g.oar.rotation.x=.5;g.add(g.oar);g.scale.setScalar(1.12);return g;}
 /* m：0 站著、1 走路、2 正在撿東西 */
 function animate(g,m,dt){const k=m===1?1:0;g.w=(g.w||0)+(k-(g.w||0))*Math.min(1,dt*12);g.t+=dt*(m===1?11:2);const s=Math.sin(g.t)*.75*g.w,b=Math.sin(g.t*.9)*.02*(1-g.w);g.sw=m===2?Math.min(1,(g.sw||0)+dt*7):Math.max(0,(g.sw||0)-dt*6);
- g.legL.rotation.x=s;g.legR.rotation.x=-s;g.armL.rotation.x=-s*.8;g.armR.rotation.x=s*.8-g.sw*1.5;g.armL.rotation.z=-.1-b;g.armR.rotation.z=.1+b;g.body.rotation.x=g.sw*.35;g.head.position.y=.93+Math.abs(Math.sin(g.t))*.035*g.w+b*.6-g.sw*.07;g.head.position.z=g.sw*.26;g.head.rotation.x=g.sw*.3;}
+ if(g.seated){g.seated=0;for(const q of [g.legL,g.legR,g.armL,g.armR])q.rotation.set(0,0,0);if(g.axe)g.axe.visible=true;}g.legL.rotation.x=s;g.legR.rotation.x=-s;g.armL.rotation.x=-s*.8;g.armR.rotation.x=s*.8-g.sw*1.5;g.armL.rotation.z=-.1-b;g.armR.rotation.z=.1+b;g.body.rotation.x=g.sw*.35;g.head.position.y=.93+Math.abs(Math.sin(g.t))*.035*g.w+b*.6-g.sw*.07;g.head.position.z=g.sw*.26;g.head.rotation.x=g.sw*.3;}
 function nameTag(text){const c=document.createElement('canvas'),x=c.getContext('2d'),f='600 34px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';x.font=f;const w=Math.ceil(x.measureText(text).width)+36;c.width=w;c.height=56;x.font=f;x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(32,26,18,.62)';x.beginPath();const r=26;x.moveTo(r,2);x.arcTo(w-2,2,w-2,54,r);x.arcTo(w-2,54,2,54,r);x.arcTo(2,54,2,2,r);x.arcTo(2,2,w-2,2,r);x.fill();x.fillStyle='#fffaf0';x.fillText(text,w/2,29);
  const t=new G.CanvasTexture(c);t.minFilter=G.LinearFilter;const s=new G.Sprite(new G.SpriteMaterial({map:t,depthTest:false,transparent:true,fog:false,sizeAttenuation:true}));s.scale.set(w/56*.36,.36,1);s.position.y=1.98;s.renderOrder=20;return s;}
 /* 撿東西時飛出的碎屑 */
@@ -208,3 +208,15 @@ function engineModel(){const g=new G.Group(),P=[[at3(rbox(2.2,1,5.4,.3,3),0,.12,
 function airshipModel(){const g=new G.Group(),P=[];const e=new G.SphereGeometry(1.7,14,12).scale(1,1,2.6);P.push([e.translate(0,4.3,0),'#d3dae0']);for(const z of [-2.6,-1.3,0,1.3,2.6]){const r=1.72*Math.sqrt(Math.max(0,1-(z/4.42)**2));P.push([at3(new G.TorusGeometry(r,.05,5,18),0,4.3,z),'#8f9aa3']);}
  P.push([at3(new G.BoxGeometry(.08,1.6,1.3),0,5.2,-4),'#c85a32'],[at3(new G.BoxGeometry(2.6,.08,1.2),0,4.3,-4),'#c85a32'],[at3(rbox(1.3,.7,2.9,.14,2),0,.5,0),'#b9c2c9'],[at3(new G.BoxGeometry(1.36,.1,2.95),0,.86,0),'#6f7a83']);for(const q of [[-1,-1],[1,-1],[-1,1],[1,1]])P.push([at3(new G.CylinderGeometry(.03,.03,2.1,4),q[0]*.5,1.8,q[1]*1.1),'#8f9aa3']);const m=new G.Mesh(merge(P),dbl());m.castShadow=true;g.add(m);
  g.prop=new G.Mesh(merge([[new G.BoxGeometry(1.1,.12,.04),'#3a4047'],[new G.BoxGeometry(.12,1.1,.04),'#3a4047']]),stdMat);g.prop.position.set(0,.6,-1.65);g.add(g.prop);g.oar=new G.Object3D();return g;}
+
+/* 船上的姿勢：木筏上坐著，掌舵的人握槳划水；其他船和氣球上站好，不會踏步 */
+const DOWN=new G.Vector3(0,-1,0),hv=[0,1,2,3].map(()=>new G.Vector3());
+function ridePose(g,o,i,mv,t,dt){g.w=0;g.seated=1;g.legL.rotation.set(0,0,0);g.legR.rotation.set(0,0,0);g.head.position.set(0,.93,0);g.head.rotation.x=0;g.body.rotation.x=0;if(g.axe)g.axe.visible=false;
+ if(o.r!==1){g.armL.rotation.set(0,0,-.1);g.armR.rotation.set(0,0,.1);return;}
+ g.position.y-=.2;g.legL.rotation.set(-1.42,0,-.12);g.legR.rotation.set(-1.42,0,.12);
+ if(i){g.armL.rotation.set(-.75,0,.12);g.armR.rotation.set(-.75,0,-.12);return;}
+ g.row=(g.row||0)+((mv?1:0)-(g.row||0))*Math.min(1,dt*5);g.ph=((g.ph||0)+dt*(mv?3.4:0))%6.2832;const w=g.row,c=Math.cos(g.ph),s=Math.sin(g.ph),up=Math.max(0,-s);   /* s>0：槳在水裡往後划；s<0：提起來往前送 */
+ const [T,Bl,D,H]=hv;T.set(.02,.84+up*.06*w,.36+c*.1*w);Bl.set(1.12,(1-w)*.22+w*(-.12+up*.42),.2*(1-w)+w*(.12+c*.62));D.copy(Bl).sub(T).normalize();
+ g.armL.quaternion.setFromUnitVectors(DOWN,H.copy(T).sub(g.armL.position).normalize());g.armR.quaternion.setFromUnitVectors(DOWN,H.copy(T).addScaledVector(D,.52).sub(g.armR.position).normalize());
+ g.body.rotation.x=.1+c*.12*w;g.head.position.z=.09+c*.1*w;g.head.position.y=.92;
+ const k=1/1.12,oar=o.g.oar;oar.position.copy(T).addScaledVector(D,.78);oar.position.set(oar.position.x*k,(oar.position.y-.03)*k,(oar.position.z+.35)*k);oar.quaternion.setFromUnitVectors(H.set(0,0,1),D);oar.rotateZ(Math.PI/2);}
