@@ -63,7 +63,7 @@ function begin(st,lk){S=st||newState();S.inv=S.inv||{};S.ready=S.ready||{};const
  T.innerHTML='';showPreview(false);document.body.classList.remove('intitle','looking');playing=true;curIsl=-1;lastInput=performance.now();$('testbtn').style.display=CONFIG.testMode?'':'none';goal();who();fogReveal(true);}
 function setHero(lk){if(hero)scene.remove(hero);hero=avatar(lk);scene.add(hero);}
 function startSolo(st){Net.mode='solo';const fresh=!st;st=st||{...newState(),look:lookStr(look),name:soloName||'小化學家'};begin(st,parseLook(st.look));const t=Date.now();for(const id in S.ready){const n=nodeById.get(+id);if(n&&S.ready[id]>t)setReady(n,S.ready[id]);else delete S.ready[id];}if(fresh)intro();store(true);}
-function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));Net.pos=P;Net.on.node=(id,v)=>{const n=nodeById.get(id);if(!n)return;if(v&&v<=Net.now()-60000){Net.prune(id);v=0;}n.srv=v;if(!n.busy)setReady(n,v);};   /* 正在撿的時候先記著，等結果出來再套用 */
+function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));syn.x=P.x;syn.y=P.y;trail.length=0;Net.pos=syn;Net.on.node=(id,v)=>{const n=nodeById.get(id);if(!n)return;if(v&&v<=Net.now()-60000){Net.prune(id);v=0;}n.srv=v;if(!n.busy)setReady(n,v);};   /* 正在撿的時候先記著，等結果出來再套用 */
  Net.on.member=k=>{const m=mates.get(k);if(m){scene.remove(m);mates.delete(k);}who();};Net.on.online=who;Net.start();if(fresh)intro();store(true);}
 Net.on.link=c=>{$('link').classList.toggle('show',playing&&Net.mode==='online'&&!c);};
 Net.on.kicked=why=>{stopPlay();home();card(`<h2>已經離線</h2><p>${esc(why)}</p><div class="row"><button class="btn" data-act="rejoin">改在這裡玩</button><button class="link" data-act="home">回首頁</button></div>`);};
@@ -98,18 +98,36 @@ const nodeById=new Map(),grid=new Map();nodes.forEach(n=>{nodeById.set(n.id,n);c
 const walkable=(x,y)=>{const t=tileAt(x,y);return t!==SEA&&t!==LAKE;};
 const free=(x,y)=>walkable(x-.22,y-.22)&&walkable(x+.22,y-.22)&&walkable(x-.22,y+.22)&&walkable(x+.22,y+.22);
 function bumpAt(nx,ny){const tx=Math.floor(nx),ty=Math.floor(ny),t=Net.now();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){const r=NODES[n.type].block;if(!r||growOf(n,t)<.4)continue;const d=Math.hypot(nx-n.x,ny-n.y);if(d<r+.25&&d<Math.hypot(P.x-n.x,P.y-n.y))return n;}return null;}   /* 只擋「越走越近」，萬一卡在裡面也走得出來 */
+
+/* 找路：把附近切成半格的小方塊，用 A* 繞開樹、岩石、水塘和海，再把能直走的段落拉直 */
+const passable=(x,y)=>{if(!free(x,y))return false;const tx=Math.floor(x),ty=Math.floor(y),t=Net.now();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){const r=NODES[n.type].block;if(r&&growOf(n,t)>=.4&&Math.hypot(x-n.x,y-n.y)<r+.27)return false;}return true;};
+const clear=(ax,ay,bx,by)=>{const d=Math.hypot(bx-ax,by-ay),k=Math.ceil(d/.12);for(let i=1;i<=k;i++)if(!passable(ax+(bx-ax)*i/k,ay+(by-ay)*i/k))return false;return true;};
+function route(gx,gy,near){const R=48,N=R*4+1,q=.5,ox=P.x-R*q*2,oy=P.y-R*q*2,st=R*2*N+R*2,X=k=>ox+(k%N)*q,Y=k=>oy+Math.floor(k/N)*q,stop=near||0;
+ if(Math.hypot(gx-P.x,gy-P.y)>R)return null;if(!stop&&clear(P.x,P.y,gx,gy))return[{x:gx,y:gy}];
+ const g=new Float32Array(N*N).fill(1e9),from=new Int32Array(N*N).fill(-1),ok=new Int8Array(N*N),H=[],up=(k,f)=>{let i=H.length;H.push([f,k]);while(i){const p=(i-1)>>1;if(H[p][0]<=f)break;H[i]=H[p];i=p;}H[i]=[f,k];},pop=()=>{const a=H[0],b=H.pop();if(H.length){let i=0;for(;;){let c=i*2+1;if(c>=H.length)break;if(c+1<H.length&&H[c+1][0]<H[c][0])c++;if(H[c][0]>=b[0])break;H[i]=H[c];i=c;}H[i]=b;}return a;};
+ g[st]=0;up(st,0);let best=st,bh=Math.hypot(gx-P.x,gy-P.y),it=0;while(H.length&&it++<12000){const [f,k]=pop(),h=Math.hypot(X(k)-gx,Y(k)-gy);if(f>g[k]+h+.001)continue;if(h<bh){bh=h;best=k;}if(h<=Math.max(stop,.36))break;const cx=k%N,cy=Math.floor(k/N);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const n=ny*N+nx;if(!ok[n])ok[n]=passable(X(n),Y(n))?1:-1;if(ok[n]<0)continue;if(dx&&dy&&!clear(X(k),Y(k),X(n),Y(n)))continue;const c=g[k]+Math.hypot(dx,dy)*q;if(c<g[n]-1e-4){g[n]=c;from[n]=k;up(n,c+Math.hypot(X(n)-gx,Y(n)-gy));}}}
+ const pts=[];for(let k=best;k!==st&&k>=0;k=from[k])pts.unshift({x:X(k),y:Y(k)});if(!stop&&bh<=.36&&passable(gx,gy))pts.push({x:gx,y:gy});
+ const out=[];let ax=P.x,ay=P.y,i=0;while(i<pts.length){let j=i;for(let m=pts.length-1;m>i;m--)if(clear(ax,ay,pts[m].x,pts[m].y)){j=m;break;}out.push(pts[j]);ax=pts[j].x;ay=pts[j].y;i=j+1;}return out;}
+let path=[],pathFor=null,pathNo=0;
 const keys={};let goTo=null,todo=null,goT=0,curIsl=-1,stepT=0,lastInput=0,side=1,stuckT=0;
 function update(dt){P.mov=false;const t=performance.now();if(P.act&&t>P.act)P.act=0;if(modalOpen)return;
  let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),fz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),dx=0,dy=0;
  if(fx||fz){goTo=null;todo=null;const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);dx=fx*c-fz*s;dy=-fx*s-fz*c;lastInput=t;}
  else{if(todo&&Math.hypot(todo.x-P.x,todo.y-P.y)<1.25){const n=todo;todo=null;goTo=null;use(n);return;}
-  if(goTo){dx=goTo.x-P.x;dy=goTo.y-P.y;if(Math.hypot(dx,dy)<.12||t-goT>40000){goTo=null;todo=null;return;}}}
- const L=Math.hypot(dx,dy);if(!L||P.act)return;dx/=L;dy/=L;const sp=SPEED.walk*dt;let vx=dx*sp,vy=dy*sp;const ob=bumpAt(P.x+vx,P.y+vy);
+  if(goTo){if(pathFor!==goTo){pathFor=goTo;pathNo=0;path=route(goTo.x,goTo.y,todo?1.1:0)||[goTo];}
+   while(path.length&&Math.hypot(path[0].x-P.x,path[0].y-P.y)<(path.length>1?.14:.12))path.shift();
+   if(!path.length||t-goT>40000){goTo=null;todo=null;if(tileAt(P.x,P.y)===SAND&&pathFor&&tileAt(pathFor.x,pathFor.y)===SEA)hint('前面是海。游不遠的，得想辦法做出能浮在水上的東西。');return;}dx=path[0].x-P.x;dy=path[0].y-P.y;}}
+ const L=Math.hypot(dx,dy);if(!L||P.act)return;dx/=L;dy/=L;const sp=fx||fz?SPEED.walk*dt:Math.min(SPEED.walk*dt,L);let vx=dx*sp,vy=dy*sp;const ob=bumpAt(P.x+vx,P.y+vy);
  if(ob){let nx=P.x-ob.x,ny=P.y-ob.y;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;const k=vx*nx+vy*ny;vx-=k*nx;vy-=k*ny;const m=Math.hypot(vx,vy);if(m<sp*.3){vx=-ny*sp*side;vy=nx*sp*side;}else{vx*=sp/m;vy*=sp/m;}if(bumpAt(P.x+vx,P.y+vy))vx=vy=0;}
  let mv=false;if(vx&&free(P.x+vx,P.y)){P.x+=vx;mv=Math.abs(vx)>sp*.05;}if(vy&&free(P.x,P.y+vy)){P.y+=vy;mv=mv||Math.abs(vy)>sp*.05;}
  P.ang=Math.atan2(mv?vx||dx:dx,mv?vy||dy:dy);P.mov=mv;
- if(mv){stuckT=0;if(t>stepT){stepT=t+290;SFX.step();}}else{if(!stuckT)stuckT=t;const a=tileAt(P.x+dx*.9,P.y+dy*.9);if(a===SEA)hint('前面是海。游不遠的，得想辦法做出能浮在水上的東西。');if(t-stuckT>500){side=-side;stuckT=t;if(a===SEA||a===LAKE||t-goT>6000){goTo=null;todo=null;}}}
+ if(mv){stuckT=0;if(t>stepT){stepT=t+290;SFX.step();}}else{if(!stuckT)stuckT=t;const a=tileAt(P.x+dx*.9,P.y+dy*.9);if(a===SEA)hint('前面是海。游不遠的，得想辦法做出能浮在水上的東西。');if(t-stuckT>500){side=-side;stuckT=t;if(goTo&&pathNo++<3)path=route(goTo.x,goTo.y,todo?1.1:0)||[];if(a===SEA||a===LAKE||t-goT>6000){goTo=null;todo=null;}}}
  const i=islandAt(P.x,P.y);if(i>=0&&i!==curIsl){curIsl=i;toast(ISLANDS[i].name);if(playing)SFX.arrive();}}
+/* 給同伴看的動作：用最近 0.15 秒真正走過的方向，貼著樹滑動時的小抖動就不會傳出去 */
+const trail=[],syn={x:0,y:0,ang:0,m:0};
+function syncState(t){syn.x=P.x;syn.y=P.y;if(P.act||!P.mov){trail.length=0;syn.m=P.act?2:0;syn.ang=P.ang;return;}trail.push([t,P.x,P.y]);while(trail.length>2&&t-trail[1][0]>150)trail.shift();
+ const a=trail[0],dt=(t-a[0])/1000,dx=P.x-a[1],dy=P.y-a[2],d=Math.hypot(dx,dy);if(dt<.05){syn.m=1;syn.ang=P.ang;}else if(d/dt<SPEED.walk*.3)syn.m=0;else{syn.m=1;syn.ang=Math.atan2(dx,dy);}}
 let hintT=0;function hint(t){const n=performance.now();if(n<hintT)return;hintT=n+5000;toast(t);}
 
 /* ---------------- 採集 ---------------- */
@@ -174,14 +192,14 @@ function drawMini(){const big=$('mini').classList.contains('big'),z=big?1:2.6,vw
 const dir=new G.Vector3(),look3=new G.Vector3();
 function placeCam(x,y,z,yaw,pitch,dist){dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));let d=dist;const c=camera.position;c.set(x+dir.x*d,y+dir.y*d,z+dir.z*d);const g=Math.max(0,hAt(c.x,c.z))+.45;if(c.y<g)c.y=g;look3.copy(c).sub(dir);camera.lookAt(look3);}
 function drawMates(dt){for(const [k,o] of Net.others){const m0=Net.members[k];if(!m0)continue;let m=mates.get(k);if(!m){m=avatar(m0.k);m.add(nameTag(m0.n||'？'));m.position.set(o.x,0,o.y);m.fresh=true;scene.add(m);mates.set(k,m);}
-  let tx=o.x,ty=o.y,mv=0;if(o.near&&o.t){const age=(performance.now()-o.t)/1000;if(o.m===1&&age<2.6){const q=Math.min(dt,.1);const nx=o.x+Math.sin(o.a)*SPEED.walk*q,ny=o.y+Math.cos(o.a)*SPEED.walk*q;if(walkable(nx,ny)){o.x=nx;o.y=ny;}mv=1;}else if(o.m===2)mv=2;tx=o.x;ty=o.y;}else{tx=o.sx;ty=o.sy;}
+  let tx=o.x,ty=o.y,mv=0;if(o.near&&o.t){const age=(performance.now()-o.t)/1000;if(o.m===1&&age<1.7){const q=Math.min(dt,.1);const nx=o.x+Math.sin(o.a)*SPEED.walk*q,ny=o.y+Math.cos(o.a)*SPEED.walk*q;if(walkable(nx,ny)){o.x=nx;o.y=ny;}mv=1;}else if(o.m===2)mv=2;tx=o.x;ty=o.y;}else{tx=o.sx;ty=o.sy;}
   const p=m.position,d=Math.hypot(tx-p.x,ty-p.z);if(m.fresh||d>12){p.x=tx;p.z=ty;m.fresh=false;}else{const f=1-Math.exp(-dt*9);p.x+=(tx-p.x)*f;p.z+=(ty-p.z)*f;}p.y=Math.max(0,hAt(p.x,p.z));
   let da=((o.a-m.rotation.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;m.rotation.y+=da*(1-Math.exp(-dt*10));m.visible=Math.hypot(p.x-P.x,p.z-P.y)<ENV.far;animate(m,mv||(d>.15?1:0),dt);}
  for(const [k,m] of mates)if(!Net.others.has(k)){scene.remove(m);mates.delete(k);}}
 let last=performance.now(),miniT=0,growT=0,saveT=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
  if(playing){update(dt);const gy=hAt(P.x,P.y);hero.position.set(P.x,gy,P.y);let da=((P.ang-hero.rotation.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;hero.rotation.y+=da*(1-Math.exp(-dt*14));animate(hero,P.act?2:P.mov?1:0,dt);
-  Net.tick(P,P.act?2:P.mov?1:0,SPEED.walk);drawMates(dt);placeCam(P.x,gy+1.15,P.y,cam.yaw,cam.pitch,cam.dist);camera.updateMatrixWorld();eyeHero.value.set(P.x,gy+.9,P.y).applyMatrix4(camera.matrixWorldInverse);sceneTick(t,dt,P.x,P.y);
+  syncState(t);Net.tick(syn,syn.m,SPEED.walk);drawMates(dt);placeCam(P.x,gy+1.15,P.y,cam.yaw,cam.pitch,cam.dist);camera.updateMatrixWorld();eyeHero.value.set(P.x,gy+.9,P.y).applyMatrix4(camera.matrixWorldInverse);sceneTick(t,dt,P.x,P.y);
   if(goTo&&!todo){marker.visible=true;marker.position.set(goTo.x,Math.max(0,hAt(goTo.x,goTo.y))+.06,goTo.y);marker.scale.setScalar(1+Math.sin(t/140)*.12);}else marker.visible=false;
   if(t>growT){growT=t+90;const n=Net.now();for(const g of growing){drawNode(g,n);if(g.ready<=n&&!(g.wob>t)){g.ready=0;growing.delete(g);if(S.ready)delete S.ready[g.id];drawNode(g,n);}}}
   if(t>miniT){miniT=t+120;if(t>fogT){fogT=t+400;fogReveal();}drawMini();const n=!modalOpen&&nearestNode();$('prompt').textContent=n?NODES[n.type].label+(matchMedia('(pointer:coarse)').matches?'':'　按 E'):'';let s=0;for(let r=1;r<=6&&!s;r++)for(const q of [[r,0],[-r,0],[0,r],[0,-r]])if(tileAt(P.x+q[0],P.y+q[1])===SEA){s=1-r*.14;break;}audioTick(0,s,modalOpen);}

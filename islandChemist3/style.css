@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{color-scheme:light;--ink:#2e2416;--soft:#6b5836;--line:#6e4f2a;--paper:#fffaf0;--paper2:#f6ebd1;--rim:#d4c39a;--go:#2f7854;--go2:#1c4731;--warm:#c2571a}
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd4e8;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.6}
 button,input,select{font:inherit;color:inherit}

@@ -126,9 +126,9 @@ const Net={
   if(t>slowT&&lastSlow&&Math.hypot(P.x-lastSlow.x,P.y-lastSlow.y)>2){slowT=t+5000;presence(false);}else if(!lastSlow){slowT=t+5000;presence(true);}
   const fp=()=>'fast/'+Net.wid+'/'+Net.slot;
   if(!near){if(fastOn){fastOn=false;pred=null;F().remove(R(fp())).catch(()=>{});}return;}
-  if(pred&&pred.m===1){const dt=Math.min(.1,(t-pred.at)/1000);if(t-pred.t0<2600){pred.x+=Math.sin(pred.a)*speed*dt;pred.y+=Math.cos(pred.a)*speed*dt;}pred.at=t;}
+  if(pred&&pred.m===1){const dt=Math.min(.1,(t-pred.at)/1000);if(t-pred.t0<1700){pred.x+=Math.sin(pred.a)*speed*dt;pred.y+=Math.cos(pred.a)*speed*dt;}pred.at=t;}
   const off=pred?Math.hypot(pred.x-P.x,pred.y-P.y):9,gap=t-fastT;
-  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(m===1&&t-pred.t0>2400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
+  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(m===1&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
   if(t>beatT){beatT=t+60000;flushUsage();}};
  function flushUsage(){const d=Math.round(bytes-sentBytes);if(d<2000||!db||Net.mode!=='online')return;sentBytes=bytes;F().set(R('usage/'+month()),F().increment(Math.min(d,19e6))).catch(()=>{sentBytes-=d;});}
  Net.usage=()=>bytes;
