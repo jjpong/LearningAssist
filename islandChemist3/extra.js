@@ -33,6 +33,8 @@
   {id:'obs_al_carbon',name:'用木炭煉氧化鋁',kind:'obs',at:'heat',T:1000,inputs:[['alumina','charcoal'],['alumina','coke']],out:{},eqx:'沒有變化',phen:'燒了半天，白粉還是白粉。',use:'鋁抓氧抓得太緊，這種溫度下碳搶不走。煉銅和煉鐵的老方法，到這裡行不通了。',note:'所以鋁雖然是地殼裡最多的金屬，人類到十九世紀才拿到它。'},
   {id:'obs_al_nomelt',name:'只有氧化鋁的電解',kind:'obs',at:'cell',inputs:[['alumina'],['alumina','charcoal'],['alumina','water']],out:{},eqx:'沒有變化',phen:'電極插在白粉裡，一點反應也沒有。',use:'離子要能移動才導得了電。氧化鋁不溶於水，要兩千多度才熔化。得找一種東西，讓它在比較低的溫度就能化開。',note:''},
   {id:'hall',name:'熔融電解氧化鋁',kind:'chem',at:'cell',V:12,inputs:[['alumina','cryolite','charcoal']],out:{aluminum:2,cryolite:1},eq:'2Al2O3 + 3C -> 4Al + 3CO2',phen:'電流一通，冰晶石熔成一池發亮的液體，白粉溶了進去。過一會兒，池底積了一灘銀白色的金屬。',use:'氧化鋁溶在熔化的冰晶石裡，不到一千度就能導電。鋁離子在負極得到電子變成鋁；氧在碳做的正極和碳結合，變成二氧化碳。',note:'1886 年，二十二歲的霍爾和埃魯在兩個國家各自想出這個方法。在那之前，鋁比黃金還貴。煉鋁非常耗電，所以回收鋁罐很划算，只要百分之五左右的能量。'}];
+ add.push({id:'ind_grape',name:'指示劑檢驗葡萄汁',kind:'chem',at:'table',inputs:[['indicator','grapejuice'],['indicator','tartar']],out:{},eqx:'紫甘藍指示劑 ＋ 酒石酸 → 粉紅色',phen:'紫色的指示劑變成粉紅色。',use:'葡萄汁裡有酒石酸，是弱酸。吃起來酸酸的水果，大多會讓指示劑變紅。',note:''});
+ Object.assign(C.RMAP.obs_lime_fire,{name:'溫度不夠的碳酸鈣',use:'溫度還不夠高，碳酸鈣沒有分解。火要更旺，還要有地方能把熱留住。'});
  for(const r of add){C.REACTIONS.push(r);C.RMAP[r.id]=r;}
  C.EXTRA=add.map(r=>r.id);
 })();

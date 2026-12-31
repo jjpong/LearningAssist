@@ -19,8 +19,8 @@ const LIVE_OBS=['obs_casoap','obs_s_open','obs_camphor_sub','obs_burn_air','obs_
 function see(txt,id){if(!FS)return false;FS.saw=FS.saw||new Set();if(FS.saw.has(id||txt))return false;FS.saw.add(id||txt);(FS.log=FS.log||[]).push([Math.round(FS.f.T/10)*10,txt]);SFX.bubble();drawSeen();return true;}
 /* 反應說明裡「冷卻以後、敲開以後」的部分，拿出來才會知道，這裡先不說 */
 const nowOnly=t=>t.replace(/(，|。)(冷卻後|冷了以後|敲起來|敲一下|拿來搓手).*$/,'。');
-function drawSeen(){const e=$('seen');if(!e||!FS)return;const L=(FS.log||[]).slice(-4);e.innerHTML=L.map((l,i)=>`<div class="${i===L.length-1?'new':''}"><i>${l[0]} °C</i>${l[1]}</div>`).join('');}
-function observe(d){const f=FS.f,q=FS.dw=FS.dw||{},T=f.T,st=C.STN[f.type],still=f.type==='still',ids=Object.keys(f.charge).filter(k=>f.charge[k]>=1);if(!d||!ids.length||!f.lit&&T<60)return;
+function drawSeen(){const e=$('seen');if(!e||!FS)return;const L=FS.log||[];e.innerHTML=L.map((l,i)=>`<div class="${i===L.length-1?'new':''}"><i>${l[0]} °C</i>${l[1]}</div>`).join('')||'<div class="none">火上有變化時，會寫在這裡。</div>';e.scrollTop=9999;}
+function observe(d){FS.saw=FS.saw||new Set();const f=FS.f,q=FS.dw=FS.dw||{},T=f.T,st=C.STN[f.type],still=f.type==='still',ids=Object.keys(f.charge).filter(k=>f.charge[k]>=1);if(!d||!ids.length||!f.lit&&T<60)return;
  const hold=(k,on,s)=>{q[k]=on?(q[k]||0)+d:0;return q[k]>=s;},has=k=>f.charge[k]>=1,liq=ids.filter(k=>C.LIQ.has(k));
  if(liq.length){if(hold('b1',T>=60,.8))see('鍋底冒出小小的氣泡。','b1');if(hold('b2',T>=98,.8))see('滾了，一直冒出白色的水氣。','b2');if(still&&f.cond===false&&hold('b3',T>=100,2))see('瓶口的白煙全散到空氣裡，什麼也沒接到。','b3');}
  for(const id of ids)if(!f.made[id])for(const [t,txt,c] of SEEN_AT[id]||[])if((!c||c==='alone'&&ids.length===1||c==='closed'&&st.closed||c==='still'&&still)&&hold(id+t,T>=t,.8))see(txt,id+t);
@@ -31,8 +31,8 @@ function observe(d){const f=FS.f,q=FS.dw=FS.dw||{},T=f.T,st=C.STN[f.type],still=
  if(!still)for(const id of ids){if(busy.has(id)||f.made[id])continue;const n=nameOf(id);
   if(C.LIQ.has(id)&&hold('dry'+id,T>=112,7)){f.charge[id]=0;q['dry'+id]=0;(FS.why=FS.why||[]).push(n+'煮乾了');FS.saw.delete('d'+id);see(n+'煮乾了。','d'+id);FS.key='';}
   else if(C.ORG.has(id)&&id!=='wood'&&hold('bn'+id,T>=300,4)&&!C.REACTIONS.some(r=>LIVE_OBS.includes(r.id)&&liveOK(r))){f.charge[id]=0;q['bn'+id]=0;(FS.why=FS.why||[]).push(n+'燒焦了');FS.saw.delete('d'+id);see(n+'燒焦了，只剩一團黑的。','d'+id);FS.key='';}}
- for(const r of C.REACTIONS)if(LIVE_OBS.includes(r.id)&&hold(r.id,liveOK(r)&&T>=(r.failNeeds?C.RMAP[r.failOf].T:r.T),4)){q[r.id]=0;const isNew=!S.found[r.id];S.found[r.id]=true;for(const i of r.lose||[])f.charge[i]=0;FS.saw.delete(r.id);see(nowOnly(r.phen),r.id);(FS.now=FS.now||new Set()).add(r);FS.res=FS.res.filter(x=>x!==r);FS.res.push(r);if(isNew){SFX.discover();toast('📓 筆記多了一頁：'+r.name);}FS.key='';}
+ for(const r of C.REACTIONS)if(LIVE_OBS.includes(r.id)&&hold(r.id,liveOK(r)&&T>=(r.failNeeds?C.RMAP[r.failOf].T:r.T),4)){q[r.id]=0;const isNew=!S.found[r.id];S.found[r.id]=true;spared(f,()=>{for(const i of r.lose||[])f.charge[i]=0;});FS.saw.delete(r.id);see(nowOnly(r.phen),r.id);(FS.now=FS.now||new Set()).add(r);FS.res=FS.res.filter(x=>x!==r);FS.res.push(r);if(isNew){SFX.discover();toast('📓 筆記多了一頁：'+r.name);}FS.key='';}
  /* 火力到頂了，溫度卻還不夠 */
- if(el.some(r=>r.T>T+15)&&!el.some(r=>T>=r.T)&&hold('top',f.lit&&Math.abs((f.Teq||0)-T)<14&&T>120,6)){q.top=-25;see('溫度停在 '+Math.round(T/10)*10+' °C 左右，上不去了。','top'+Math.round(T/60));}}
+ if(!el.some(r=>T>=r.T)&&hold('top',f.lit&&Math.abs((f.Teq||0)-T)<14&&T>120,6)){q.top=-25;see((T>=st.cap-60?'已經是這座爐子的極限了，停在 ':'溫度停在 ')+Math.round(T/10)*10+' °C 左右'+(T>=st.cap-60?'。':'，上不去了。'),'top'+Math.round(T/60));}}
 /* 這個「失敗的觀察」現在會不會發生（和第二版熄火後的判斷同一套條件） */
 function liveOK(r){const f=FS.f,d=C.STN[f.type],at=d.at||'heat';if(r.at!==at&&!(at==='still'&&r.pot))return false;if(r.pot&&!d.pot&&at!=='still')return false;if(r.air&&d.closed)return false;if(!r.inputs.some(a=>a.every(i=>f.charge[i]>=1)))return false;if(r.outdoor&&f.indoor)return false;if(r.alone&&Object.keys(f.charge).filter(k=>f.charge[k]>0).length>1)return false;if(r.not&&r.not.some(i=>f.charge[i]>=1))return false;if(r.fresh&&r.inputs.some(a=>a.some(i=>f.made[i])))return false;if(r.failOf){const R=C.RMAP[r.failOf];if(R.closed&&!d.closed)return false;if(r.failNeeds&&S.abil[R.needs])return false;}return true;}
