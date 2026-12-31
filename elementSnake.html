@@ -429,6 +429,8 @@
       </div>
     </div>
 
+  </main>
+
   <!-- Hidden Printable PDF Report Container -->
   <div id="pdfReportWrapper" class="fixed -left-[9999px] -top-[9999px]">
     <div id="pdfReportContainer" class="bg-slate-950 text-slate-100 p-6 rounded-xl border border-cyan-500/40 w-[700px] font-tech space-y-4">
@@ -487,6 +489,23 @@
         <span>Chem-Snake Educational Chemistry Learning Report</span>
         <span>化學元素評量紀錄表</span>
       </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70">
+    <div class="glass-panel rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col p-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2 shrink-0">
+        <h2 class="font-tech font-bold text-amber-300"><i class="fa-solid fa-atom mr-1"></i>遊戲規則</h2>
+        <button id="closeHelpBtn" class="px-2 text-slate-400 hover:text-white" title="關閉"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="overflow-y-auto text-xs leading-relaxed text-slate-200 space-y-3 flex-1">
+        <div><h3 class="font-bold text-cyan-300">玩法</h3><p>看「當前任務」，吃掉符合條件的元素豆子。蛇穿過邊界會從另一側出現，咬到自己則遊戲結束。</p></div>
+        <div><h3 class="font-bold text-emerald-300">得分與扣分</h3><p>吃對：加上該元素的原子序，蛇身增加 1 節。<br>吃錯：扣掉該元素的原子序，並依週期數斷掉蛇身；節數不夠扣就遊戲結束。</p></div>
+        <div><h3 class="font-bold text-pink-300">階段</h3><p>Lv.1～2：元素名稱與符號對應<br>Lv.3～4：加入元素特性題<br>Lv.5 以上：以特性題為主<br>升級分數：45、110、220、400 分</p></div>
+        <div><h3 class="font-bold text-purple-300">操作</h3><p>方向鍵或 WASD、畫面方向按鈕、在遊戲區滑動手指。空白鍵暫停。</p></div>
+      </div>
+      <button id="gotItBtn" class="mt-3 py-2 rounded-xl font-tech font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 text-sm shrink-0">我知道了</button>
     </div>
   </div>
 
@@ -832,6 +851,7 @@
         case 'ArrowRight': case 'd': case 'D': setDirection(1, 0); break;
         case ' ':
           e.preventDefault();
+          if (!helpModal.classList.contains('hidden')) break;
           togglePause();
           break;
       }
@@ -867,6 +887,8 @@
 
   document.getElementById('mobileDpadUp')?.addEventListener('click', () => setDirection(0, -1));
   document.getElementById('mobileDpadDown')?.addEventListener('click', () => setDirection(0, 1));
+  document.getElementById('mobileDpadLeft')?.addEventListener('click', () => setDirection(-1, 0));
+  document.getElementById('mobileDpadRight')?.addEventListener('click', () => setDirection(1, 0));
     function initGame() {
       score = 0;
       level = 1;
@@ -1205,7 +1227,7 @@
       for (let i = 0; i < penaltySegments; i++) {
         if (snake.length > 1) {
           snake.pop();
-          if (snakeHistory.length > 0) snakeHistory.pop();
+          if (snakeHistory.length > 0) snakeHistory.shift(); // 移除尾端元素
         } else {
           triggerGameOver(`吃錯元素「${wrongElem.name} (${wrongElem.symbol})」！它是 Z=${wrongElem.z}、第 ${wrongElem.period} 週期元素，導致扣除 ${penaltyPoints} 分並斷裂 ${penaltySegments} 節死亡！`);
           return true;
@@ -1231,7 +1253,7 @@
       if (head.y < 0) head.y = GRID_SIZE - 1;
       if (head.y >= GRID_SIZE) head.y = 0;
 
-      for (let i = 0; i < snake.length; i++) {
+      for (let i = 0; i < snake.length - 1; i++) { // 尾巴這一步會移走
         if (snake[i].x === head.x && snake[i].y === head.y) {
           triggerGameOver('事故發生！蛇咬到了自己的身軀。');
           return;
@@ -1732,15 +1754,19 @@
     });
 
     // Help Modal Listeners
-    document.getElementById('helpBtn')?.addEventListener('click', () => {
-      document.getElementById('helpModal')?.classList.remove('hidden');
-    });
-    document.getElementById('closeHelpBtn')?.addEventListener('click', () => {
-      document.getElementById('helpModal')?.classList.add('hidden');
-    });
-    document.getElementById('gotItBtn')?.addEventListener('click', () => {
-      document.getElementById('helpModal')?.classList.add('hidden');
-    });
+    const helpModal = document.getElementById('helpModal');
+    let pausedByHelp = false;
+    function openHelp() {
+      if (isRunning && !isPaused) { togglePause(); pausedByHelp = true; }
+      helpModal.classList.remove('hidden');
+    }
+    function closeHelp() {
+      helpModal.classList.add('hidden');
+      if (pausedByHelp) { pausedByHelp = false; togglePause(); }
+    }
+    document.getElementById('helpBtn').addEventListener('click', openHelp);
+    document.getElementById('closeHelpBtn').addEventListener('click', closeHelp);
+    document.getElementById('gotItBtn').addEventListener('click', closeHelp);
 
     window.onload = function() {
       resizeCanvas();
