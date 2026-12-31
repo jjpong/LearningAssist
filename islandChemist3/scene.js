@@ -16,9 +16,9 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=i
 addEventListener('resize',resize);
 
 /* --- 天空 --- */
-const sky=new G.Mesh(new G.SphereGeometry(600,24,16),new G.ShaderMaterial({side:G.BackSide,depthWrite:false,uniforms:{a:{value:ENV.fog},b:{value:ENV.zenith},s:{value:ENV.sunDir}},
+const sky=new G.Mesh(new G.SphereGeometry(600,24,16),new G.ShaderMaterial({side:G.BackSide,depthWrite:false,uniforms:{a:{value:ENV.fog},b:{value:ENV.zenith},s:{value:ENV.sunDir},k:{value:1}},
  vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying vec3 d;uniform vec3 a,b,s;void main(){vec3 n=normalize(d);float h=max(0.,n.y);vec3 c=mix(a,b,pow(smoothstep(0.,.75,h),.7));float k=max(0.,dot(n,normalize(s)));c+=vec3(1.,.85,.55)*(pow(k,900.)*1.2+pow(k,14.)*.16);gl_FragColor=vec4(c,1.);}'}));
+ fragmentShader:'varying vec3 d;uniform vec3 a,b,s;uniform float k;void main(){vec3 n=normalize(d);float h=max(0.,n.y);vec3 c=mix(a,b,pow(smoothstep(0.,.75,h),.7));float q=max(0.,dot(n,normalize(s)));c+=k*vec3(1.,.85,.55)*(pow(q,900.)*1.2+pow(q,14.)*.16);gl_FragColor=vec4(c,1.);}'}));
 sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
 
 /* --- 海：跟著玩家走的低多邊形波浪，顏色由離岸遠近決定 --- */

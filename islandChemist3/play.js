@@ -91,13 +91,14 @@ function boatsTick(t,dt){for(const o of things.values()){if(o.kind!=='boat')cont
 const turn=(a,b,k)=>{const d=((b-a+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;return a+d*Math.min(1,k);};
 
 /* ---------------- 煙和火光 ---------------- */
-const lamp=new G.PointLight(0xff9a45,0,14,1.6);scene.add(lamp);let puffT=0;
+const lamp=new G.PointLight(0xff9a45,0,14,1.6);scene.add(lamp);const smokeN=new G.Color('#55627c'),smokeF=new G.Color('#ff9a4a');
 function firesTick(t,dt){let near=null,nd=30;for(const o of fires()){const s=fireNow(o),d=Math.hypot(o.x-camera.position.x,o.y-camera.position.z),g=o.g,k=s.lit?Math.min(1,.35+s.fuel/6):0,fl=.9+Math.sin(t/83+o.x)*.08+Math.sin(t/47)*.05;g.flame.visible=k>0;g.flame.scale.set(k*fl,k*(1.1+Math.sin(t/61+o.y)*.13),k*fl);g.logs.scale.y=.35+.65*Math.min(1,s.fuel/4+.2);
-  g.glow.material.opacity=k*(d<110?.55:Math.max(0,.55*(1-(d-110)/25)))*(ENV.night?1:.5);g.glow.scale.setScalar(2.4+k*1.6+d*.012);if(k&&d<nd){nd=d;near=o;}
+  g.glow.material.opacity=k*(d<110?.55:Math.max(0,.55*(1-(d-110)/25)))*(.5+.5*(ENV.n||0));g.glow.scale.setScalar((2.4+k*1.6)*(1+(ENV.n||0)*Math.min(1.6,d*.018)));if(k&&d<nd){nd=d;near=o;}
   /* 平常只有一點煙；剛點著、火不夠熱、放了濕葉子時才冒濃煙 */
   const wet=o.rec.smk>Net.now(),lv=!s.lit?(s.T>70?.45:0):wet?1.6:.3+Math.max(0,1-s.T/520)*.8;o.lv=(o.lv||0)+(lv-(o.lv||0))*Math.min(1,dt*.7);
   const far=d<100?1:d<240?.62-(d-100)/140*.45:0;if(!o.puffs.length)for(let i=0;i<18;i++){const m=new G.Mesh(puffGeo,new G.MeshBasicMaterial({color:'#e9e6e0',transparent:true,depthWrite:false,fog:false,opacity:0}));m.k=i/18;m.rotation.set(i,i*2,0);scene.add(m);o.puffs.push(m);}
-  const Hh=5+o.lv*13,y0=g.position.y+.9;for(const m of o.puffs){m.k+=dt*.075;if(m.k>1)m.k-=1;const q=m.k,w=q*q*(3+o.lv*3);m.position.set(o.x+w+Math.sin(q*9+o.y)*.3,y0+q*Hh,o.y+w*.35+Math.cos(q*7)*.3);m.scale.setScalar((.18+q*1.9)*(.55+o.lv*.55)*(1+Math.max(0,d-60)*.004));m.material.opacity=Math.min(1,q*7)*(1-q)*Math.min(.85,o.lv*.6)*far;m.visible=m.material.opacity>.01;}}
+  const Hh=5+o.lv*13,y0=g.position.y+.9;for(const m of o.puffs){m.k+=dt*.075;if(m.k>1)m.k-=1;const q=m.k,w=q*q*(3+o.lv*3);m.position.set(o.x+w+Math.sin(q*9+o.y)*.3,y0+q*Hh,o.y+w*.35+Math.cos(q*7)*.3);m.scale.setScalar((.18+q*1.9)*(.55+o.lv*.55)*(1+Math.max(0,d-60)*.004));m.material.opacity=Math.min(1,q*7)*(1-q)*Math.min(.85,o.lv*.6)*far;m.visible=m.material.opacity>.01;
+   m.material.color.setRGB(.91,.9,.88).lerp(smokeN,(ENV.n||0)*.75);if(s.lit)m.material.color.lerp(smokeF,Math.max(0,1-q*3.2)*(ENV.n||0)*k);}}
  lamp.intensity=near?(1.1+Math.sin(t/70)*.12)*(ENV.night?1.6:.7)*Math.min(1,near.st.fuel/3+.3):0;if(near)lamp.position.set(near.x,near.g.position.y+1.1,near.y);}
 const sparks=(x,y,z)=>{burst(x,y-.3,z,'#ffd36b');};
 
