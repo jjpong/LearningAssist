@@ -157,7 +157,9 @@ const NEW_CAT = "新加入";
 // 不要自動顯示的檔案（舊版本、測試檔等）
 const HIDDEN = [
   "index.html",
-  "fusion.html"   // 舊版，已由 fusion2.html 取代
+  "fusion.html",   // 舊版，已由 fusion2.html 取代
+  "islandChemist.html",        // 第一版，已由第二、三版取代
+  "islandChemist3-test.html"   // 第三版的測試版
 ];
 
 const PROGRAMS = [
@@ -171,8 +173,8 @@ const PROGRAMS = [
   { cat: "科學遊戲", title: "化學元素霓虹貪食蛇", desc: "邊玩貪食蛇邊認識化學元素。", files: ["elementSnake.html"] },
   { cat: "科學遊戲", title: "恆星核融合 2048", desc: "選擇恆星質量，從質子融合到鐵、再用中子捕獲煉出金與鈾；反應守恆、能量以 MeV 計，附成就與可列印的恆星報告。", files: ["fusion2.html"] },
   { cat: "科學遊戲", title: "光路迷宮", desc: "放置、旋轉鏡子、稜鏡與玻璃磚，用反射、全反射與折射把雷射導進偵測器；六組 30 關，含電池限時關。", files: ["opticsMaze.html"] },
-  { cat: "科學遊戲", title: "荒島化學家", desc: "3D 開放世界化學遊戲：漂流到荒島，從生火、燒陶、煉銅、煉鐵一路做到電池與電燈；自己蓋爐子、控制火候，四座島、43 個主線任務，可存檔。", files: ["islandChemist.html"] },
-  { cat: "科學遊戲", title: "荒島化學家 2", desc: "第二版：世界放大一倍多，新增小河與水車、火山口酸湖、雷擊磁化與發電機、望遠鏡、氫氣球、隱藏的雲頂島，以及第五章「遠方」和無線電結局。存檔與第一版分開。", files: ["islandChemist2.html"] },
+  { cat: "科學遊戲", title: "荒島化學家 2", desc: "3D 開放世界化學遊戲（單機）：漂流到荒島，從生火、燒陶、煉銅、煉鐵一路做到電池、發電機與無線電；自己蓋爐子、控制火候，還有火山口酸湖、雷擊磁化和隱藏的雲頂島，可存檔。", files: ["islandChemist2.html"] },
+  { cat: "科學遊戲", title: "荒島化學家3：船沉了，化學還在", desc: "可以和朋友一起玩（一個世界最多 6 人），也可以自己玩。16 座島、六章主線加支線，靠化學知識和反覆嘗試活下去；失敗也會記進筆記，還能依化學單元匯出自己的化學筆記。", files: ["islandChemist3.html"] },
 
   // ── 教師工具 ──
   { cat: "教師工具", title: "測驗分析系統", desc: "匯入讀卡成績檔，產生全校與班級試題分析、學生診斷與補救名單；成績只在瀏覽器內處理。", files: ["測驗分析系統.html"] },
