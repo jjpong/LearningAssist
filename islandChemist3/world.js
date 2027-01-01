@@ -13,19 +13,31 @@ const ISLANDS=[
  {name:'椰沙島',cx:292,cy:112,r:16,sx:1.25,sy:.85,rot:.1,rock:1.2,sand:.4,lake:[0,3,2.3],nodes:[['coconut',14,[SAND]],['sandpile',10,[SAND]],['shell',6,[SAND]]]},
  /* 大島：big 的地形比較高，沒有出生點的配備。之後的島一律往後加，編號不會動 */
  {name:'綠岩島',big:1,cx:110,cy:110,r:37,sx:1.08,sy:.95,rot:.4,rock:.62,lake:[9,8,4.1],nodes:[['malachite',14,[ROCK]],['cassiterite',13,[ROCK]],['limestone',13,[ROCK]],['quartz',10,[ROCK]],['tree',120,[FOREST]],['coconut',14,[SAND]],['vine',20,[FOREST,GRASS]],['cabbage',7,[GRASS]],['wildgrain',8,[GRASS]],['stone',20,[SAND,ROCK]],['plank',6,[SAND]],['clay',8,[MUD]],['sandpile',8,[SAND]],['grape',8,[FOREST,GRASS]]]},
- /* deep：這個半徑內風浪大，木筏進不去；crater：火山口 */
- {name:'火山島',big:1,dark:1,soda:1,deep:92,rank:2,cx:492,cy:102,r:39,sx:1.02,sy:.98,rot:.2,rock:.58,lake:[-15,-8,4.2],crater:4.2,nodes:[['hematite',16,[ROCK]],['magnetite',10,[ROCK]],['vitriol',11,[ROCK]],['quartz',10,[ROCK]],['limestone',6,[ROCK]],['natron',13,[SALT]],['tree',105,[FOREST]],['coconut',10,[SAND]],['vine',18,[FOREST,GRASS]],['stone',18,[SAND,ROCK]],['sandpile',12,[SAND]],['clay',5,[GRASS]],['wildgrain',6,[GRASS]]]},
- {name:'雷鳴島',big:1,storm:1,river:1,deep:80,rank:3,cx:505,cy:330,r:30,sx:.98,sy:1.03,rot:-.3,rock:.6,lake:[12,7,3.7],nodes:[['coal',12,[ROCK]],['smithsonite',11,[ROCK]],['limestone',8,[ROCK]],['quartz',6,[ROCK]],['hematite',8,[ROCK]],['tree',80,[FOREST]],['vine',12,[FOREST,GRASS]],['stone',12,[SAND,ROCK]],['sandpile',8,[SAND]],['coconut',6,[SAND]],['cabbage',6,[GRASS]],['clay',4,[MUD]]]},
+ /* deep：四周全是暗礁，船進不去（只有平頂山）；其他地方能不能去，看島在哪一片海。crater：火山口 */
+ {name:'火山島',big:1,dark:1,soda:1,cx:492,cy:102,r:39,sx:1.02,sy:.98,rot:.2,rock:.58,lake:[-15,-8,4.2],crater:4.2,nodes:[['hematite',16,[ROCK]],['magnetite',10,[ROCK]],['vitriol',11,[ROCK]],['quartz',10,[ROCK]],['limestone',6,[ROCK]],['natron',13,[SALT]],['tree',105,[FOREST]],['coconut',10,[SAND]],['vine',18,[FOREST,GRASS]],['stone',18,[SAND,ROCK]],['sandpile',12,[SAND]],['clay',5,[GRASS]],['wildgrain',6,[GRASS]]]},
+ {name:'雷鳴島',big:1,storm:1,river:1,cx:505,cy:330,r:30,sx:.98,sy:1.03,rot:-.3,rock:.6,lake:[12,7,3.7],nodes:[['coal',12,[ROCK]],['smithsonite',11,[ROCK]],['limestone',8,[ROCK]],['quartz',6,[ROCK]],['hematite',8,[ROCK]],['tree',80,[FOREST]],['vine',12,[FOREST,GRASS]],['stone',12,[SAND,ROCK]],['sandpile',8,[SAND]],['coconut',6,[SAND]],['cabbage',6,[GRASS]],['clay',4,[MUD]]]},
  /* tepui：平頂山，四周是攀不上去的岩壁，外圍全是暗礁，只能從天上來 */
  {name:'雲頂島',big:1,tepui:.3,deep:38,rank:9,cx:46,cy:352,r:22,rot:.4,rock:.56,lake:[1,2.5,2.2],nodes:[['galena',9,[ROCK]],['quartz',4,[ROCK]],['tree',34,[FOREST]],['vine',10,[FOREST,GRASS]],['cabbage',4,[GRASS]],['clay',4,[MUD]],['stone',5,[GRASS,ROCK]]]},
  {name:'樟樹島',big:1,low:1,cx:40,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['camphor',14,[FOREST,GRASS]],['tree',12,[FOREST]],['vine',5,[FOREST,GRASS]],['stone',4,[SAND]],['clay',3,[MUD,GRASS]]]},
  {name:'香茅島',big:1,low:1,cx:118,cy:352,r:10.5,rock:2,lake:[0,0,0],nodes:[['lemongrass',16,[GRASS,FOREST]],['tree',8,[FOREST]],['coconut',4,[SAND]],['stone',4,[SAND]],['vine',5,[FOREST,GRASS]],['clay',3,[MUD,GRASS]]]},
- {name:'香草島',big:1,low:1,deep:30,rank:2,cx:532,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['vanilla',12,[FOREST,GRASS]],['tree',12,[FOREST]],['coconut',5,[SAND]],['vine',4,[FOREST,GRASS]],['clay',3,[MUD,GRASS]],['stone',4,[SAND]]]},
+ {name:'香草島',big:1,low:1,cx:532,cy:225,r:11,rock:2,lake:[0,0,0],nodes:[['vanilla',12,[FOREST,GRASS]],['tree',12,[FOREST]],['coconut',5,[SAND]],['vine',4,[FOREST,GRASS]],['clay',3,[MUD,GRASS]],['stone',4,[SAND]]]},
  /* 支線三島 */
- {name:'沼澤島',big:1,low:1,wet:1,deep:42,rank:2,cx:212,cy:42,r:24,sx:1.15,sy:.9,rot:.3,rock:2,lake:[-3,2,5],nodes:[['peat',12,[MUD]],['bubble',7,[MUD]],['tree',30,[FOREST]],['cabbage',8,[GRASS]],['vine',10,[FOREST,GRASS]],['clay',5,[MUD]],['stone',8,[SAND]],['guano',4,[SAND]]]},
- {name:'黑油島',big:1,low:1,dark:1,deep:40,rank:2,cx:395,cy:42,r:24,sx:1,sy:1.05,rot:-.4,rock:.66,lake:[5,3,2.4],nodes:[['seep',9,[MUD,GRASS]],['limestone',5,[ROCK]],['sandpile',8,[SAND]],['tree',22,[FOREST]],['coconut',6,[SAND]],['stone',8,[SAND,ROCK]],['vine',6,[FOREST,GRASS]],['clay',4,[MUD]]]},
- {name:'紅土島',big:1,low:1,red:1,deep:42,rank:3,cx:300,cy:368,r:24,sx:1.15,sy:.85,rot:.1,rock:.62,lake:[-5,-2,2.6],nodes:[['bauxite',14,[ROCK,GRASS]],['cryolite',7,[ROCK]],['tree',34,[FOREST]],['coconut',6,[SAND]],['sandpile',6,[SAND]],['vine',8,[FOREST,GRASS]],['clay',5,[MUD]],['stone',8,[SAND]]]}
+ {name:'沼澤島',big:1,low:1,wet:1,cx:212,cy:42,r:24,sx:1.15,sy:.9,rot:.3,rock:2,lake:[-3,2,5],nodes:[['peat',12,[MUD]],['bubble',7,[MUD]],['tree',30,[FOREST]],['cabbage',8,[GRASS]],['vine',10,[FOREST,GRASS]],['clay',5,[MUD]],['stone',8,[SAND]],['guano',4,[SAND]]]},
+ {name:'黑油島',big:1,low:1,dark:1,cx:395,cy:42,r:24,sx:1,sy:1.05,rot:-.4,rock:.66,lake:[5,3,2.4],nodes:[['seep',9,[MUD,GRASS]],['limestone',5,[ROCK]],['sandpile',8,[SAND]],['tree',22,[FOREST]],['coconut',6,[SAND]],['stone',8,[SAND,ROCK]],['vine',6,[FOREST,GRASS]],['clay',4,[MUD]]]},
+ {name:'紅土島',big:1,low:1,red:1,cx:300,cy:368,r:24,sx:1.15,sy:.85,rot:.1,rock:.62,lake:[-5,-2,2.6],nodes:[['bauxite',14,[ROCK,GRASS]],['cryolite',7,[ROCK]],['tree',34,[FOREST]],['coconut',6,[SAND]],['sandpile',6,[SAND]],['vine',8,[FOREST,GRASS]],['clay',5,[MUD]],['stone',8,[SAND]]]}
 ];
+/* ---------------- 三片海：內海（木筏）、外海（帆船）、深海（遠洋帆船） ----------------
+   界線是一條彎彎曲曲的線，把整個北邊和東北劃成外海、東南劃成深海。越過界線，水色漸漸變深、浪漸漸變高 */
+const SEA2=[[158,-60],[163,30],[172,66],[212,82],[260,85],[292,82],[335,84],[388,96],[412,140],[440,172],[456,205],[456,255],[440,285],[405,318],[367,330],[300,333],[256,340],[238,366],[246,460],[640,460],[640,-60]],
+ SEA3=[[456,262],[440,285],[405,318],[367,330],[300,333],[256,340],[238,366],[246,460],[640,460],[640,274],[540,272],[500,278]];
+/* 到界線的距離：裡面是正的 */
+const seaSd=(G0,x0,y0)=>{const x=x0+4*Math.sin(y0/13)+2.5*Math.sin(y0/5.7+x0/19),y=y0+4*Math.sin(x0/15+1)+2.5*Math.sin(x0/6.3-y0/17);let d=1e9,c=false;for(let i=0,j=G0.length-1;i<G0.length;j=i++){const [ax,ay]=G0[j],[bx,by]=G0[i],ux=bx-ax,uy=by-ay,k=Math.max(0,Math.min(1,((x-ax)*ux+(y-ay)*uy)/(ux*ux+uy*uy)));d=Math.min(d,Math.hypot(x-ax-ux*k,y-ay-uy*k));if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)c=!c;}return c?d:-d;};
+const seaRank0=(x,y)=>ISLANDS.some(I=>I.deep&&Math.hypot(x-I.cx,y-I.cy)<I.deep)?9:seaSd(SEA3,x,y)>0?3:seaSd(SEA2,x,y)>0?2:1;
+/* 0 內海，.5 外海，1 深海，中間慢慢過渡 */
+const seaDepth0=(x,y)=>{const f=d=>{const k=Math.max(0,Math.min(1,(d+20)/34));return k*k*(3-2*k);};let q=.5*f(seaSd(SEA2,x,y))+.5*f(seaSd(SEA3,x,y));for(const I of ISLANDS)if(I.deep)q=Math.max(q,Math.min(1,Math.max(0,(I.deep+4-Math.hypot(x-I.cx,y-I.cy))/9)));return q;};
+/* 開場先算好一張表，航行時直接查 */
+const SEAR=new Uint8Array(W*H),SEAD=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){SEAR[y*W+x]=seaRank0(x+.5,y+.5);SEAD[y*W+x]=seaDepth0(x+.5,y+.5);}
+const seaAt=(A,x,y)=>A[Math.max(0,Math.min(H-1,y|0))*W+Math.max(0,Math.min(W-1,x|0))],seaRank=(x,y)=>seaAt(SEAR,x,y),seaDepth=(x,y)=>seaAt(SEAD,x,y);
 const SPAWN=6;   /* 前 6 座是出生島 */
 /* 之後各階段才會放進來的島，位置先保留 */
 /* pick：手就能撿；need：沒有工具時的提示；regrow：幾秒後長回來 */

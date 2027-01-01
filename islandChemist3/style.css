@@ -127,3 +127,11 @@ body.scope #goal,body.scope #mini,body.scope #tools,body.scope #ctx,body.scope #
 @media(max-width:760px){#seen{height:66px}}
 body.talking #ctx{visibility:hidden}
 .btn[disabled]{pointer-events:none}
+
+#tut{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(400px,calc(100vw - 620px));background:rgba(255,250,238,.97);border:3px solid #e0a92e;border-radius:14px;padding:12px 16px;box-shadow:0 8px 22px rgba(20,15,8,.3);z-index:6;font-size:16px;line-height:1.65}#tut[hidden]{display:none}#tut b{font-size:17.5px}#tut p{margin:4px 0 8px}#tut .row{margin:0}
+#tut kbd{display:inline-block;min-width:26px;text-align:center;font:700 15px/1.5 inherit;font-family:inherit;padding:1px 7px;border:2px solid #8a6a44;border-bottom-width:4px;border-radius:7px;background:#fff;color:#4a3520}
+.tuh{display:flex;justify-content:space-between;align-items:center}.tuh i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#e2d6bb;margin-left:6px}.tuh i.on{background:#3b8a5f}.tuh i.now{background:#e0a92e}
+.tusk{border:0;background:none;color:#7a6548;text-decoration:underline;font-size:14px;padding:6px 0;min-height:32px;cursor:pointer}
+#bar .tutb{outline:4px solid #ffd23f;outline-offset:2px}
+body.scope #tut{display:none}
+@media(max-width:1000px){#tut{left:12px;top:126px;transform:none;width:min(360px,calc(100vw - 90px))}}

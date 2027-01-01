@@ -22,15 +22,16 @@ const sky=new G.Mesh(new G.SphereGeometry(600,24,16),new G.ShaderMaterial({side:
 sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
 
 /* --- 海：跟著玩家走的低多邊形波浪，顏色由離岸遠近決定 --- */
-const seaTex=(()=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=ec[y*(W+1)+x],i=(y*W+x)*4;d[i]=Math.round(255*Math.max(0,Math.min(1,(e+.65)/.81)));let q=0;for(const I of ISLANDS)if(I.deep)q=Math.max(q,Math.min(1,Math.max(0,(I.deep+4-Math.hypot(x-I.cx,y-I.cy))/9)));d[i+1]=q*255;d[i+3]=255;}
+const seaTex=(()=>{const d=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const e=ec[y*(W+1)+x],i=(y*W+x)*4;d[i]=Math.round(255*Math.max(0,Math.min(1,(e+.65)/.81)));d[i+1]=seaDepth(x+.5,y+.5)*255;d[i+3]=255;}
  const t=new G.DataTexture(d,W,H,G.RGBAFormat);t.magFilter=t.minFilter=G.LinearFilter;t.needsUpdate=true;return t;})();
 const seaMat=new G.ShaderMaterial({uniforms:{t:{value:0},map:{value:seaTex},c:{value:new G.Vector2()},deep:{value:ENV.deep},mid:{value:ENV.mid},shallow:{value:ENV.shallow},fogC:{value:ENV.fog},fr:{value:new G.Vector2(ENV.near,ENV.far)},sun:{value:ENV.sunDir},lit:{value:1}},
- vertexShader:`uniform float t;uniform vec2 c;varying vec3 w;varying float fz;
+ vertexShader:`uniform sampler2D map;uniform float t;uniform vec2 c;varying vec3 w;varying float fz;
   void main(){vec4 p=modelMatrix*vec4(position,1.);float f=1.-smoothstep(60.,78.,max(abs(p.x-c.x),abs(p.z-c.y)));
-  p.y+=f*(sin(p.x*.52+p.z*.21+t*1.05)*.055+sin(p.z*.63-p.x*.17+t*.85)*.05+sin((p.x+p.z)*.95+t*1.6)*.022);w=p.xyz;vec4 v=viewMatrix*p;fz=-v.z;gl_Position=projectionMatrix*v;}`,
+  vec2 mu=p.xz/vec2(${W}.,${H}.);float big=1.+1.1*texture2D(map,clamp(mu,0.,1.)).g;p.y+=f*big*(sin(p.x*.52+p.z*.21+t*1.05)*.055+sin(p.z*.63-p.x*.17+t*.85)*.05+sin((p.x+p.z)*.95+t*1.6)*.022);w=p.xyz;vec4 v=viewMatrix*p;fz=-v.z;gl_Position=projectionMatrix*v;}`,
  fragmentShader:`uniform sampler2D map;uniform float t,lit;uniform vec3 deep,mid,shallow,fogC,sun;uniform vec2 fr;varying vec3 w;varying float fz;
   void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));if(n.y<0.)n=-n;vec2 uv=w.xz/vec2(${W}.,${H}.);float s=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?0.:texture2D(map,uv).r;float dp=(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)?0.:texture2D(map,uv).g;
   vec3 col=mix(mix(deep,deep*vec3(.62,.62,.8),dp),mid,smoothstep(.05,.55,s));col=mix(col,shallow,smoothstep(.55,.98,s));
+  col=mix(col,vec3(.9,.96,1.),dp*.5*smoothstep(.1,.2,w.y)*(1.-smoothstep(.1,.4,s)));
   float d=max(0.,dot(n,normalize(sun)));col*=.80+.30*d;vec3 e=normalize(cameraPosition-w);float sp=pow(max(0.,dot(reflect(-normalize(sun),n),e)),60.);col+=vec3(1.,.93,.75)*sp*.45;
   float foam=smoothstep(.972+.02*sin(t*.9+w.x*.35+w.z*.27),1.,s);float ring=smoothstep(.012,.0,abs(s-(.86+.05*sin(t*.55+w.x*.12-w.z*.09))));col=mix(col,vec3(1.),clamp(foam*.7+ring*.26,0.,.85));
   col*=lit;gl_FragColor=vec4(mix(col,fogC,smoothstep(fr.x,fr.y,fz)),1.);}`,extensions:{derivatives:true}});

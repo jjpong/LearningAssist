@@ -114,7 +114,7 @@ async function make(id){const m=MAKE.find(m=>m.id===id);if(!m||!enough(m))return
  progress();store();}
 function spotNear(R){for(const r of R?[1.9,2.3,2.8]:[1.4,1.8,2.2])for(let i=0;i<10;i++){const a=P.ang+(i%2?1:-1)*Math.ceil(i/2)*.62,x=+(P.x+Math.sin(a)*r).toFixed(1),y=+(P.y+Math.cos(a)*r).toFixed(1);if(!free(x,y)||Math.hypot(x-LIB.x,y-LIB.y)<6.2||Math.hypot(x-TOWER.x,y-TOWER.y)<4)continue;const t=Net.now();if(nodes.some(n=>n.ready<=t&&Math.hypot(n.x-x,n.y-y)<(R?1.35:.9))||(R&&!(free(x+.8,y)&&free(x-.8,y)&&free(x,y+.8)))||[...things.values()].some(o=>Math.hypot(o.x-x,o.y-y)<(R||o.kind==='st'?2.3:1.6)))continue;return{x,y};}return null;}
 /* 大浪只擋「從外面開進去」；人已經在裡面時，再小的船也出得去，不會困在島上 */
-const seaOK=(x,y,r,any)=>{if(B&&!any){const o=myBoat();if(o&&ISLANDS.some(I=>{if(!I.deep||I.rank<=o.r)return false;return Math.hypot(x-I.cx,y-I.cy)<I.deep&&Math.hypot(P.x-I.cx,P.y-I.cy)>=I.deep;}))return false;}for(const q of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(tileAt(x+q[0],y+q[1])!==SEA)return false;return x>5&&y>5&&x<W-5&&y<H-5;};
+const seaOK=(x,y,r,any)=>{if(B&&!any){const o=myBoat();if(o&&o.r<3){const k=seaRank(x,y);if(k>o.r&&k>seaRank(P.x,P.y))return false;}else if(o&&seaRank(x,y)===9&&seaRank(P.x,P.y)!==9)return false;}for(const q of [[0,0],[r,0],[-r,0],[0,r],[0,-r]])if(tileAt(x+q[0],y+q[1])!==SEA)return false;return x>5&&y>5&&x<W-5&&y<H-5;};
 function seaSpot(){let b=null,bd=6.5;for(let dy=-7;dy<=7;dy+=.5)for(let dx=-7;dx<=7;dx+=.5){const d=Math.hypot(dx,dy);if(d>=bd)continue;const x=+(P.x+dx).toFixed(1),y=+(P.y+dy).toFixed(1);if(!seaOK(x,y,.8)||[...things.values()].some(o=>o.kind==='boat'&&Math.hypot(o.x-x,o.y-y)<2.4))continue;bd=d;b={x,y};}return b;}
 
 /* 兩塊石頭互敲：敲幾下才裂開，偶爾碎成渣 */
@@ -125,7 +125,9 @@ function knap(){if(P.act||modalOpen||B)return;if((S.inv.stone||0)<2)return toast
 /* ---------------- 船 ---------------- */
 let B=null;const CAP={1:2,2:4,3:6,4:2,5:6,6:4},BN={1:'木筏',2:'帆船',3:'遠洋帆船',4:'熱氣球',5:'燃油動力船',6:'飛艇'},BV={1:SPEED.raft,2:SPEED.sail,3:SPEED.ship,4:SPEED.balloon,5:SPEED.engine,6:SPEED.airship},SEATS={1:[[0,.35],[0,-.55]],2:[[0,-1.15],[-.35,-.2],[.35,-.2],[0,1.05]],3:[[0,-2.1],[-.5,-.2],[.5,-.2],[-.5,.6],[.5,.6],[0,2.1]],4:[[-.22,0],[.24,.05]],5:[[0,-.3],[-.5,.5],[.5,.5],[-.5,1.3],[.5,1.3],[0,2.2]],6:[[0,.85],[-.3,.1],[.3,.1],[0,-.7]]};
 const boatV=()=>{const o=myBoat();return o?o.r===5&&!oilLeft()?3:BV[o.r]:SPEED.raft;},mateV=k=>{for(const [id,m] of riders)if(m[k]!=null){const o=things.get('v'+id);if(o)return BV[o.r];}return SPEED.raft;};
-const deepAt=(x,y,r)=>ISLANDS.some(I=>I.deep&&I.rank>r&&Math.hypot(x-I.cx,y-I.cy)<I.deep);let boatStill=0,boatSaveT=0;
+const deepAt=(x,y,r)=>{const k=seaRank(x,y);return k>r&&k>seaRank(P.x,P.y);};
+/* 小船靠近大浪的海：越近越慢，最後被推回來 */
+const rough=()=>{const o=myBoat();if(!o||o.r>2)return 1;const k=seaRank(P.x,P.y);if(k>o.r)return 1;const d=Math.min(o.r<2?-seaSd(SEA2,P.x,P.y):99,-seaSd(SEA3,P.x,P.y));return d<10?.4+.06*Math.max(0,d):1;};let boatStill=0,boatSaveT=0;
 const seats=id=>Object.entries(riders.get(id)||{}).map(([k,t])=>[+k,t]).filter(([k])=>k===mySlot()||Net.others.has(k)).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
 const mySlot=()=>Net.mode==='online'?Net.slot:0,helmOf=id=>{const s=seats(id);return s.length?s[0]+1:0;},iSteer=()=>!!B&&helmOf(B)===mySlot()+1,myBoat=()=>B?things.get('v'+B):null;
 Net.on.riders=(id,v)=>{if(v===null)riders.delete(id);else riders.set(id,v);if(B===id&&!(v&&v[mySlot()])&&Net.connected&&!Net.riding)B=null;};
@@ -146,7 +148,7 @@ function boatsTick(t,dt){for(const o of things.values()){if(o.kind!=='boat')cont
   else if(h){const m=mates.get(h-1),q=Net.others.get(h-1);if(m&&m.b&&q&&(q.m===3||q.m===4)){if(Math.hypot(m.b.x-o.x,m.b.y-o.y)>.02){if(B===o.id)boatStill=t;mv=1;}o.x=m.b.x;o.y=m.b.y;if(q.m===3)o.a=turn(o.a||0,q.a,dt*3);}}
   else{const f=1-Math.exp(-dt*4);o.x+=(o.sx-o.x)*f;o.y+=(o.sy-o.y)*f;}
   if(B===o.id&&h!==mySlot()+1){P.x=o.x;P.y=o.y;P.ang=o.a||0;P.mov=false;}
-  const ph=t/700+o.sx;o.by=.06+Math.sin(ph)*.05;if(isFly(o))balloonTick(o,h,t,dt);else if(o.r===5)engineTick(o,h,dt);o.g.position.set(o.x,o.by,o.y);o.g.rotation.set(Math.sin(ph*.8)*.03,o.a||0,Math.cos(ph*.7)*.035);if(o.r===1&&!h){o.g.oar.position.set(.42,.24,0);o.g.oar.rotation.set(0,.12,0);}
+  const ph=t/700+o.sx;const sw=1+2.2*seaDepth(o.x,o.y);o.by=.06+Math.sin(ph)*.05*sw+(sw-1)*.03;if(isFly(o))balloonTick(o,h,t,dt);else if(o.r===5)engineTick(o,h,dt);o.g.position.set(o.x,o.by,o.y);o.g.rotation.set(Math.sin(ph*.8)*.03*sw,o.a||0,Math.cos(ph*.7)*.035*sw);if(o.r===1&&!h){o.g.oar.position.set(.42,.24,0);o.g.oar.rotation.set(0,.12,0);}
   seats(o.id).forEach((k,i)=>{const g=k===mySlot()?hero:mates.get(k);if(!g)return;const [sx,z]=(SEATS[o.r]||SEATS[1])[i]||[0,0],a=o.a||0;g.position.set(o.x+Math.sin(a)*z+Math.cos(a)*sx,o.by+(o.r===6?.2:o.r===4?.16:o.r===5?.68:o.r===3?(i?.64:1.31):o.r===2?.4:.17),o.y+Math.cos(a)*z-Math.sin(a)*sx);g.rotation.y=a;g.riding=t;ridePose(g,o,i,mv,t,dt);});}}
 const turn=(a,b,k)=>{const d=((b-a+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;return a+d*Math.min(1,k);};
 
