@@ -85,7 +85,7 @@ function gotAbil(){if(S.found.pottery)S.abil.pottery=true;}
 let mixSel=[],mixRes=null,mixIn=false,mixAt='table';
 function tableCard(indoor,at){mixIn=!!indoor;mixAt=at||'table';SFX.ui();mixSel=[];mixRes=null;openModal('<div id="mp"></div>',mixIn?houseBack:null);drawMix();}
 function drawMix(){mixSel=mixSel.filter(id=>S.inv[id]>0);const can=Object.keys(S.inv).filter(id=>S.inv[id]>0&&C.ITEMS[id]),R=mixRes;
- $('mp').innerHTML=head(mixAt==='cell'?'電解槽':'實驗桌')+`<p class="muted" style="margin:0 0 8px">${mixAt==='cell'?'把東西放進槽裡，兩根電極通上電。'+(S.hydro?'接著水力發電機。':S.pile?(S.pile.dan?'丹尼爾電池':'伏打電堆')+' '+S.pile.n+' 層，還能用 '+S.pile.life+' 次。':''):'選 1 到 3 樣東西：可以混合、溶解、研磨，也可以加水。'}</p><div class="opts">${can.map(id=>`<button class="opt" data-mix="${id}" aria-pressed="${mixSel.includes(id)}">${icon(id)} ${nameOf(id)} ×${S.inv[id]}</button>`).join('')||'背包裡沒有可以實驗的東西。'}</div>
+ $('mp').innerHTML=head(mixAt==='cell'?'電解槽':'實驗桌')+`<p class="muted" style="margin:0 0 8px">${mixAt==='cell'?'把東西放進槽裡，兩根電極通上電。'+(S.hydro?'接著水力發電機。':S.pile?(S.pile.dan?'丹尼耳電池':'伏打堆')+' '+S.pile.n+' 層，還能用 '+S.pile.life+' 次。':''):'選 1 到 3 樣東西：可以混合、溶解、研磨，也可以加水。'}</p><div class="opts">${can.map(id=>`<button class="opt" data-mix="${id}" aria-pressed="${mixSel.includes(id)}">${icon(id)} ${nameOf(id)} ×${S.inv[id]}</button>`).join('')||'背包裡沒有可以實驗的東西。'}</div>
  <div class="row"><button class="btn" data-act="mixgo" ${mixSel.length?'':'disabled'}>動手試試</button><button class="btn alt" data-mix="clear" ${mixSel.length?'':'disabled'}>重選</button><span class="muted">${triedText(mixSel,mixAt==='cell'?'電解槽':'實驗桌')}</span></div>${R?R.err?`<p class="err">${R.err}</p>`:R.r?entry(R.r)+(R.lost?`<p class="muted">浪費掉了：${R.lost.map(nameOf).join('、')}</p>`:Object.keys(R.r.out).length?`<p><b>得到 ${Object.keys(R.r.out).map(k=>nameOf(k)+' ×'+R.r.out[k]).join('、')}</b></p>`:''):`<div class="page">沒有觀察到明顯的變化。${R.lost?'<br>'+R.lost.map(nameOf).join('和')+'混在一起，已經分不開了。':''}<br><span class="muted">看不出變化，不代表現實中一定沒有反應。</span></div>`:''}`;}
 function mixGo(){if(!mixSel.length)return;if(mixAt==='cell'&&homeSt)pileIn(things.get('b'+homeSt.id)||homeSt);const ids=mixSel.slice(),L0=mixAt==='cell'&&labOf(homeSt).life,R=mixRes=C.mixReact(S,ids,mixAt,mixIn);if(mixAt==='cell'&&S.pile&&S.pile.life<L0)labAdd(homeSt,q=>{q.life=Math.max(0,q.life-1);});if(!R.err){const r=R.r;note(ids,mixAt==='cell'?'電解槽':'實驗桌',null,r&&r.kind!=='obs'?1:0,r?(r.kind==='obs'?r.phen.slice(0,80):r.name):'沒有觀察到明顯的變化');if(r){if(r.boom)SFX.boom();else if(r.hot)SFX.hiss();R.isNew?SFX.discover():SFX.react();}else SFX.ui();}else SFX.deny();gotAbil();drawMix();$('modal').scrollTop=0;const e=$('mp').querySelector('.page,.err');if(e)e.scrollIntoView({block:'nearest'});progress();store();}
 
@@ -97,7 +97,7 @@ const MAKE=[
  {id:'raft',ic:'🛶',n:'木筏',show:()=>got('evap'),need:{wood:8,fiber:4,salt:2,ceramic:1},d:'要在沙灘上造。鹽用來醃糧食，陶罐用來裝淡水。可以坐兩個人。'},
  {id:'sail',ic:'⛵',n:'帆船',show:()=>S.abil.bronze_tools,need:{wood:10,fiber:6,bronze:2},d:'要在沙灘上造。比木筏快得多，浪大的海也過得去，可以坐四個人。'},
  {id:'motorboat',ic:'🛥️',n:'柴油動力船',show:()=>S.abil.iron_tools&&got('fraction'),need:{wood:10,steel:4,copper:3,fueloil:2},d:'要在沙灘上造。引擎燒柴油，跑得比任何帆船都快；沒油的時候只能慢慢划。可以坐六個人。'},
- {id:'airship',ic:'🛩️',n:'飛船',show:()=>S.abil.motor&&(S.inv.aluminum>0||got('hall')),need:{aluminum:4,fiber:16,h2:8,copper:2},d:'鋁做的骨架又輕又堅固，氣囊灌滿氫氣，靠電動機推著走，不必燒任何東西。千萬別讓火靠近。可以坐四個人。'},
+ {id:'airship',ic:'🛩️',n:'飛船',show:()=>S.abil.motor&&(S.inv.aluminum>0||got('hall')),need:{aluminum:4,fiber:16,h2:8,copper:2},d:'鋁做的骨架又輕又堅固，氣囊灌滿氫氣，靠電動機（馬達）推著走，不必燒任何東西。千萬別讓火靠近。可以坐四個人。'},
  {id:'gaslamp',ic:'🏮',n:'沼氣燈',show:()=>S.inv.methane>0&&got('glass'),done:()=>S.abil.gaslamp,need:{methane:3,glass:1,copper:1},d:'玻璃罩裡一朵安靜的藍色火焰。帶在身上，天黑也看得清楚。'},
  {id:'balloon',ic:'🎈',n:'熱氣球',show:()=>S.abil.scope||curIsl===9,need:{fiber:12,wood:4,ceramic:1},d:'纖維織成的大氣囊，底下吊著陶火盆。把空氣燒熱就飛得起來，飛行時會一直燒掉背包裡的木炭或木頭。可以坐兩個人。'},
  {id:'ship',ic:'🚢',n:'遠洋帆船',show:()=>S.abil.compass,need:{wood:12,fiber:6,iron:4},d:'要在沙灘上造。船身用熟鐵加固，再大的浪也打不翻，可以坐六個人。'},
@@ -207,7 +207,7 @@ const GOALS=[
  ['砍樹，蒐集 3 個木頭','「天黑以前，一定要先有火。」',()=>S.known.fire||(S.inv.wood||0)>=3],
  ['找一塊空地，堆一座營火','「木頭堆好了，還要有柴，才點得起來。」',()=>S.known.fire],
  ['替營火添柴、點火','「柴越多，火越旺。看著溫度，試試放 2 根和放 6 根差多少。」',()=>got('tech_fire')],
- ['做出能裝水、又能放在火上煮的容器','「水塘邊的泥巴捏得出形狀，可是一泡水就化開。要讓它永遠不再是泥巴。」',()=>got('pottery')],
+ ['做出能裝水、又能放在火上煮的容器','「池塘邊的泥巴捏得出形狀，可是一泡水就化開。要讓它永遠不再是泥巴。」',()=>got('pottery')],
  ['從海水裡取出食鹽','「海水是鹹的。鹽在裡面，水也在裡面。讓其中一個離開就好。」有了陶罐，就能到海邊裝水。',()=>got('evap')],
  ['在沙灘上造一艘木筏','「要浮得起來，要有不會壞的食物，還要有能喝的水。」',()=>S.known.raft||S.known.sail],
  ['划到別的島看看','「站在沙灘上往遠處看。有人生火的地方，就會有煙。」',()=>Object.keys(S.seen||{}).length>1],
@@ -235,7 +235,7 @@ const GOALS=[
  ['把遺跡修好','「牆要用灰泥補，窗要用玻璃擋風。這裡從前放的，好像都是書。」',()=>libStage()>2],
  ['蓋一間不怕風吹雨打的屋子','「精細的器材要放在屋子裡。有了金屬工具，原木才接得牢。」',()=>has('cabin')],
  ['在屋裡裝一套能接住蒸氣的器材','「燒瓶、彎彎的管子、接收瓶。玻璃 3、銅 1。」走進木屋安裝。',()=>S.abil.distill],
- ['從藍綠色的結晶裡做出「礬油」','「鍊金術士叫它礬油。把結晶加熱，冒出來的氣體要有水接住。」',()=>got('h2so4')],
+ ['從藍綠色的結晶裡做出「礬油」','「煉金術士叫它礬油。把結晶加熱，冒出來的氣體要有水接住。」',()=>got('h2so4')],
  ['做出藍色的溶液，再放一塊鐵進去','「煉銅時見過的黑色粉末，遇到礬油會變色。看看鐵的表面長出什麼。」',()=>got('fe_cuso4')],
  ['做一個永遠指著同一個方向的東西','「黑色、會吸鐵的石頭。針太軟就留不住磁，先讓它在炭火裡變硬。」',()=>S.abil.compass],
  /* ---- 第四章 ---- */
@@ -305,7 +305,7 @@ function chapterTick(t,dt){boatsTick(t,dt);firesTick(t,dt);bubblesTick(t);crankT
 const boxView=()=>modalOpen&&!!$('modal').querySelector('[data-box^="tab:"]');
 let homeSt=null,boxTab='pub';
 const boxGet=id=>{const o={};String(shared.c.get(id)||'').split(';').forEach(q=>{const [k,n]=q.split(':');if(k&&+n>0)o[k]=+n;});return o;},boxStr=o=>Object.keys(o).filter(k=>o[k]>0).map(k=>k+':'+o[k]).join(';');
-/* 屋裡的器材大家共用，寫在屋子那一筆的最後一格：1 蒸餾器、2 電池與電解槽、4 丹尼爾電池、×16 層數、×256 鋅片還能用幾次 */
+/* 屋裡的器材大家共用，寫在屋子那一筆的最後一格：1 蒸餾器、2 電池與電解槽、4 丹尼耳電池、×16 層數、×256 鋅片還能用幾次 */
 const labOf=o=>{const v=o&&o.lab||0;return{still:v&1,cell:v>>1&1,dan:v>>2&1,wire:v>>3&1,n:v>>4&15,life:v>>8};},labNum=q=>(q.still?1:0)|(q.cell?2:0)|(q.dan?4:0)|(q.wire?8:0)|(Math.min(15,q.n)<<4)|(Math.max(0,q.life)<<8);
 const labAdd=(o,fn)=>Net.change('b',o.id,stStr(o,o.user,o.until,o.on),v=>{const q=v.split(','),L=labOf({lab:+q[6]||0});if(fn(L)===false)return undefined;q[6]=labNum(L);return q.join(',');});
 const pileIn=o=>{const L=labOf(o);S.pile=L.cell?{n:L.n,life:L.life,dan:!!L.dan}:null;if(L.cell)S.abil.elec=true;if(L.dan)S.abil.daniell=true;if(L.still)S.abil.distill=true;S.hydro=!!L.wire;if(L.wire)S.abil.gen=true;return L;};
@@ -317,7 +317,7 @@ const needTxt=n=>Object.keys(n).map(k=>nameOf(k)+' '+(S.inv[k]||0)+'／'+n[k]).j
 const CELLN={zinc:2,copper:2,salt:1,fiber:1};
 function houseCard(o){homeSt=o;SFX.ui();const lab=o.type!=='hut',dry=ST[o.type].dry,L=pileIn(o),z=L.cell?Math.ceil((L.n*(L.dan?20:5)-L.life)/(L.dan?20:5)):0;progress();openModal(head(ST[o.type].n)+`<p class="muted" style="margin-top:0">${dry?'屋裡又乾又穩，精細的器材也放得住。':lab?'屋裡擋得住風雨，可以做怕風吹日曬的實驗。':'幾根木頭搭的骨架，鋪上藤蔓和葉子。可以放東西。'}</p>
  <div class="stack" style="margin-top:0"><button class="btn" data-home="store">倉庫</button>${lab?'<p class="muted" style="margin:0">安裝器材時，背包不夠的材料會從這間屋子的公共箱拿。</p>':''}${lab?`<button class="btn" data-home="table">室內實驗桌</button>${(S.inv.soap||0)+inBox('soap')>0?`<button class="btn alt" data-home="wash">用肥皂洗手　${homeTxt({soap:1,water:1})}</button>`:''}${S.clean>0?`<p class="muted" style="margin:0">手很乾淨，還能做 ${S.clean} 次怕雜菌的實驗。</p>`:''}${L.still?'<button class="btn" data-home="still">蒸餾器</button>':`<button class="btn alt" data-home="mkstill">安裝蒸餾器　${homeTxt({glass:3,copper:1})}</button>`}`:''}
- ${!dry||!(S.abil.distill&&got('smelt_zn')||L.cell)?'':L.cell?`<button class="btn" data-home="cell">電解槽</button><p class="muted" style="margin:0">${L.wire?'銅線一路接到水力發電機，電用不完。':(L.dan?'丹尼爾電池':'伏打電堆')+' '+L.n+' 層，鋅片還能用 '+L.life+' 次。'}</p>${L.wire?'':wireOf(o)?`<button class="btn alt" data-home="wire">從水力發電機拉銅線過來　${homeTxt({copper:wireOf(o)})}</button>`:''}${L.wire?'':(L.n<8?`<button class="btn alt" data-home="pileadd">再疊一層　${homeTxt({zinc:1,copper:1})}</button>`:'')+(z>0?`<button class="btn alt" data-home="pilefix">換鋅片　${homeTxt({zinc:z,salt:1,water:1})}</button>`:'')+(L.dan?'':`<button class="btn alt" data-home="piledan">改裝：兩邊各泡自己的溶液，中間用陶片隔開</button>`)}`:`<button class="btn alt" data-home="mkcell">把鋅片和銅片疊起來　${homeTxt(CELLN)}</button>`}</div>`);}
+ ${!dry||!(S.abil.distill&&got('smelt_zn')||L.cell)?'':L.cell?`<button class="btn" data-home="cell">電解槽</button><p class="muted" style="margin:0">${L.wire?'銅線一路接到水力發電機，電用不完。':(L.dan?'丹尼耳電池':'伏打堆')+' '+L.n+' 層，鋅片還能用 '+L.life+' 次。'}</p>${L.wire?'':wireOf(o)?`<button class="btn alt" data-home="wire">從水力發電機拉銅線過來　${homeTxt({copper:wireOf(o)})}</button>`:''}${L.wire?'':(L.n<8?`<button class="btn alt" data-home="pileadd">再疊一層　${homeTxt({zinc:1,copper:1})}</button>`:'')+(z>0?`<button class="btn alt" data-home="pilefix">換鋅片　${homeTxt({zinc:z,salt:1,water:1})}</button>`:'')+(L.dan?'':`<button class="btn alt" data-home="piledan">改裝：兩邊各泡自己的溶液，中間用陶片隔開</button>`)}`:`<button class="btn alt" data-home="mkcell">把鋅片和銅片疊起來　${homeTxt(CELLN)}</button>`}</div>`);}
 async function pileDo(a){const o=homeSt;pileIn(o);if(!S.pile)return;const inv={...S.inv},p={...S.pile},ab=S.abil.daniell,r=C[a](S);if(r.err)return toast(r.err);const q={...S.pile},ok=await labAdd(o,L=>{if(a==='pileDan'){if(L.dan)return false;L.dan=1;L.life=L.n*20;}else{L.n=Math.min(8,L.n+q.n-p.n);L.life=Math.min(L.n*(L.dan?20:5),L.life+q.life-p.life);}});if(!ok){S.inv=inv;S.abil.daniell=ab;return toast('沒有成功，再試一次。');}SFX.done();if(a==='pileDan')toast('📓 筆記多了一頁：'+C.RMAP.tech_daniell.name);progress();store();setTimeout(()=>{if(modalOpen)houseCard(o);},500);}
 async function homeDo(a){const o=homeSt;if(!o||boxBusy)return;const nd=homeNeed(a,o);if(nd)await fetchBox(nd);if(a==='store'){boxTab='pub';return drawBox();}if(a==='table')return tableCard(true);if(a==='still')return fireCard(o,'still');
  if(a==='wash'){if(!enoughOf({soap:1,water:1}))return toast('要肥皂 1、淡水 1。');S.inv.soap--;S.inv.water--;S.clean=5;SFX.water();learn('tech_wash');store();return houseCard(o);}if(a==='wire')return pullWire(o);if(a==='cell'){pileIn(o);return tableCard(true,'cell');}if(a==='pileadd')return pileDo('pileAdd');if(a==='pilefix')return pileDo('pileFix');if(a==='piledan')return pileDo('pileDan');
@@ -358,13 +358,13 @@ const worldScore=()=>[...shared.k.keys()].reduce((a,id)=>a+(C.RMAP[id]?PTS[C.RMA
 let pubT=0;function publish(){if(Net.mode!=='online'||!Net.connected)return;clearTimeout(pubT);pubT=setTimeout(()=>{if(!playing||Net.mode!=='online')return;const g=shared.c.has('test');if(!S.test&&!g)Net.rank('p',myScore());if(!g)Net.rank('w',worldScore());},1500);}
 function usedTest(){if(!S.test){S.test=1;store();}if(Net.mode==='online'&&!shared.c.has('test'))Net.put('c','test','x:1');}
 
-/* ---------------- 雷鳴島：山頂的信號塔、天邊的閃電 ---------------- */
+/* ---------------- 雷鳴島：山頂的訊號塔、天邊的閃電 ---------------- */
 const TOWER=(()=>{const I=ISLANDS[8];let b=null,bh=-1;for(let y=I.cy-12;y<I.cy+12;y++)for(let x=I.cx-12;x<I.cx+12;x++){const h=hAt(x+.5,y+.5);if(h>bh){bh=h;b={x:x+.5,y:y+.5};}}return{kind:'tower',id:'tower',...b};})(),TNEED={copper:3,glass:1,filament:1,steel:2};
 {const g=towerModel();let lo=99;for(const q of [[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]])lo=Math.min(lo,hAt(TOWER.x+q[0],TOWER.y+q[1]));g.position.set(TOWER.x,lo-.1,TOWER.y);scene.add(g);TOWER.g=g;for(const n of nodes)if(Math.hypot(n.x-TOWER.x,n.y-TOWER.y)<3.4){n.dead=true;n.ready=Infinity;drawNode(n,0);}}
 const towerOn=()=>shared.c.has('tower');
 function drawTower(){if(!TOWER.g)return;const on=towerOn(),g=TOWER.g;g.bulb.material.color.set(on?'#fff3c4':'#6b7278');g.halo.visible=g.beam.visible=on;}
 drawTower();
-function towerCard(){SFX.ui();if(towerOn())return openModal(head('信號塔')+'<p style="margin:0">碳絲在玻璃罩裡亮得發白。光柱慢慢掃過海面，夜裡在很遠的地方也看得到。</p>');const L=S.abil.daniell;openModal(head('沒有亮過的塔')+`<p style="margin-top:0">鋼架還站得住，燈座是空的，導線早就爛掉了。</p>${L?`<p class="muted">導線、燈罩、燈絲、燈架：${needTxt(TNEED)}</p><div class="row"><button class="btn" data-tower="1" ${enoughOf(TNEED)?'':'disabled'}>裝上去</button></div>`:'<p class="muted">就算裝了燈，也還沒有撐得住一整夜的電。</p>'}`);}
+function towerCard(){SFX.ui();if(towerOn())return openModal(head('訊號塔')+'<p style="margin:0">碳絲在玻璃罩裡亮得發白。光柱慢慢掃過海面，夜裡在很遠的地方也看得到。</p>');const L=S.abil.daniell;openModal(head('沒有亮過的塔')+`<p style="margin-top:0">鋼架還站得住，燈座是空的，導線早就爛掉了。</p>${L?`<p class="muted">導線、燈罩、燈絲、燈架：${needTxt(TNEED)}</p><div class="row"><button class="btn" data-tower="1" ${enoughOf(TNEED)?'':'disabled'}>裝上去</button></div>`:'<p class="muted">就算裝了燈，也還沒有撐得住一整夜的電。</p>'}`);}
 async function towerDo(){if(towerOn()||!enoughOf(TNEED)||!S.abil.daniell)return;for(const k in TNEED)S.inv[k]-=TNEED[k];if(!(await Net.put('c','tower','on:1'))){for(const k in TNEED)give(k,TNEED[k]);return toast('連線中斷了，沒有裝好。');}S.abil.beacon=true;learn('tech_beacon');SFX.done();closeModal();toast('塔亮了。整片海都看得到。');progress();store();}
 /* 閃電只讓天空微微變亮，不做強烈閃爍 */
 let boltT=0,boltK=0,boltAt=0;const boltEl=document.createElement('div');boltEl.style.cssText='position:fixed;inset:0;background:#dfe6ff;pointer-events:none;opacity:0;z-index:3';document.body.appendChild(boltEl);

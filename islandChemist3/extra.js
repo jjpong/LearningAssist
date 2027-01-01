@@ -9,7 +9,7 @@
   kerosene:{n:'煤油',f:'C12H26（代表成分）',c:'#e9d27a',d:'比輕油難揮發，放在燈裡燒得又穩又亮。'},
   fueloil:{n:'柴油',f:'C16H34（代表成分）',c:'#b98a35',d:'比煤油更難揮發，能量很高，適合推動引擎。'},
   asphalt:{n:'瀝青',f:'',c:'#17171a',d:'蒸餾到最後留在瓶底的東西，冷了又硬又黏，不透水。'},
-  bauxite:{n:'鋁土礦',f:'Al(OH)3＋Fe2O3',c:'#b5532e',d:'紅褐色的土石。白色的氫氧化鋁裡混了很多氧化鐵，才會這麼紅。'},
+  bauxite:{n:'鋁礬土',f:'Al(OH)3＋Fe2O3',c:'#b5532e',d:'紅褐色的土石。白色的氫氧化鋁裡混了很多氧化鐵，才會這麼紅。'},
   aluminate:{n:'鋁酸鈉溶液',f:'NaAlO2',c:'#e8f1f4',d:'鋁溶在強鹼裡的樣子，看起來和清水一樣。'},
   aloh3:{n:'氫氧化鋁',f:'Al(OH)3',c:'#f7f7f4',d:'白色的粉末，遇到酸會溶，遇到強鹼也會溶。'},
   alumina:{n:'氧化鋁',f:'Al2O3',c:'#ffffff',d:'白色的硬粉末，要兩千多度才會熔化。'},
@@ -32,7 +32,7 @@
   {id:'al_calcine',name:'煅燒氫氧化鋁',kind:'chem',at:'heat',T:1000,inputs:[['aloh3']],out:{alumina:1},eq:'2Al(OH)3 -> Al2O3 + 3H2O',phen:'白粉還是白粉，只是輕了一些，摸起來更粗。',use:'加熱把水趕走，留下氧化鋁。它硬得能磨玻璃，紅寶石和藍寶石的主要成分也是它。',note:''},
   {id:'obs_al_carbon',name:'用木炭煉氧化鋁',kind:'obs',at:'heat',T:1000,inputs:[['alumina','charcoal'],['alumina','coke']],out:{},eqx:'沒有變化',phen:'燒了半天，白粉還是白粉。',use:'鋁抓氧抓得太緊，這種溫度下碳搶不走。煉銅和煉鐵的老方法，到這裡行不通了。',note:'所以鋁雖然是地殼裡最多的金屬，人類到十九世紀才拿到它。'},
   {id:'obs_al_nomelt',name:'只有氧化鋁的電解',kind:'obs',at:'cell',inputs:[['alumina'],['alumina','charcoal'],['alumina','water']],out:{},eqx:'沒有變化',phen:'電極插在白粉裡，一點反應也沒有。',use:'離子要能移動才導得了電。氧化鋁不溶於水，要兩千多度才熔化。得找一種東西，讓它在比較低的溫度就能化開。',note:''},
-  {id:'hall',name:'熔融電解氧化鋁',kind:'chem',at:'cell',V:12,inputs:[['alumina','cryolite','charcoal']],out:{aluminum:2,cryolite:1},eq:'2Al2O3 + 3C -> 4Al + 3CO2',phen:'電流一通，冰晶石熔成一池發亮的液體，白粉溶了進去。過一會兒，池底積了一灘銀白色的金屬。',use:'氧化鋁溶在熔化的冰晶石裡，不到一千度就能導電。鋁離子在負極得到電子變成鋁；氧在碳做的正極和碳結合，變成二氧化碳。',note:'1886 年，二十二歲的霍爾和埃魯在兩個國家各自想出這個方法。在那之前，鋁比黃金還貴。煉鋁非常耗電，所以回收鋁罐很划算，只要百分之五左右的能量。'}];
+  {id:'hall',name:'熔融電解氧化鋁',kind:'chem',at:'cell',V:12,inputs:[['alumina','cryolite','charcoal']],out:{aluminum:2,cryolite:1},eq:'2Al2O3 + 3C -> 4Al + 3CO2',phen:'電流一通，冰晶石熔成一池發亮的液體，白粉溶了進去。過一下子，池底積了一灘銀白色的金屬。',use:'氧化鋁溶在熔化的冰晶石裡，不到一千度就能導電。鋁離子在負極得到電子變成鋁；氧在碳做的正極和碳結合，變成二氧化碳。',note:'1886 年，二十二歲的霍爾和埃魯在兩個國家各自想出這個方法。在那之前，鋁比黃金還貴。煉鋁非常耗電，所以回收鋁罐很划算，只要百分之五左右的能量。'}];
  add.push({id:'obs_claylime',name:'石灰和黏土一起燒',kind:'obs',at:'heat',T:850,failOf:'cement',inputs:[['clay','quicklime'],['clay','caco3']],out:{},eqx:'黏土 ＋ 石灰（溫度不夠，只有邊緣黏住）',phen:'石灰和黏土黏成一塊，一捏就碎。',use:'黏土混了石灰，就燒不成結實的陶。這兩樣東西要熱得多，才會真正結合成新的東西。',note:''});
  add.push({id:'ind_grape',name:'指示劑檢驗葡萄汁',kind:'chem',at:'table',inputs:[['indicator','grapejuice'],['indicator','tartar']],out:{},eqx:'紫色高麗菜指示劑 ＋ 酒石酸 → 粉紅色',phen:'紫色的指示劑變成粉紅色。',use:'葡萄汁裡有酒石酸，是弱酸。吃起來酸酸的水果，大多會讓指示劑變紅。',note:''});
  Object.assign(C.RMAP.obs_lime_fire,{name:'溫度不夠的碳酸鈣',use:'溫度還不夠高，碳酸鈣沒有分解。火要更旺，還要有地方能把熱留住。'});
