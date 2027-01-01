@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='0.17 測試版（筆記註明知識來源）',SOLO='island3_solo_v1',BAGCAP=99;
+const VERSION='0.18 測試版（修正第五小時回報）',SOLO='island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -181,7 +181,7 @@ const keyOf=e=>/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.code===
 function keyCam(dt){if(scopeOn||modalOpen)return;const x=(keys.q?1:0)-(keys.r?1:0),y=(keys.e?1:0)-(keys.w?1:0),z=(keys['-']||keys._?1:0)-(keys['=']||keys['+']?1:0);if(!x&&!y&&!z)return;lastInput=performance.now();cam.yaw+=x*dt*1.9;cam.pitch=Math.max(-.6,Math.min(1.35,cam.pitch+y*dt*1.1));if(z)zoom(Math.exp(z*dt*1.3));}
 const zoom=k=>{cam.dist=Math.max(4,Math.min(26,cam.dist*k));};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0011));lastInput=performance.now();},{passive:false});
-addEventListener('keydown',e=>{lastInput=performance.now();if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=keyOf(e);if(e.ctrlKey||e.metaKey||e.altKey)return;if(k==='escape'&&modalOpen)return closeModal();if(!playing||modalOpen)return;if(scopeOn){if(k==='escape'||k==='v'&&!e.repeat)scopeToggle();else keys[k]=true;if(/^arrow| /.test(k))e.preventDefault();return;}keys[k]=true;
+addEventListener('keydown',e=>{lastInput=performance.now();if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=keyOf(e);if(e.ctrlKey||e.metaKey||e.altKey)return;if(k==='escape'&&modalOpen)return e.repeat?0:closeModal();if(!playing||modalOpen)return;if(scopeOn){if(k==='escape'||k==='v'&&!e.repeat)scopeToggle();else keys[k]=true;if(/^arrow| /.test(k))e.preventDefault();return;}keys[k]=true;
  if(k===' '){e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(!e.repeat)interact();}else if(k==='b')bag();else if(k==='f'&&!e.repeat)knap();else if(k==='c')makeCard();else if(k==='n')notes();else if(k==='enter'){e.preventDefault();openTalk();}else if(k==='v'&&!e.repeat)scopeToggle();if(/^arrow/.test(k))e.preventDefault();});
 addEventListener('keyup',e=>{keys[keyOf(e)]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 
