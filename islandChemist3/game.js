@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='0.11 測試版（修正第一輪測試回報）',SOLO='island3_solo_v1',BAGCAP=99;
+const VERSION='0.12 測試版（小地圖標記、鍵盤視角、沼氣）',SOLO='island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -92,7 +92,7 @@ function notebook(){SFX.page();openModal(`<div class="story">腳邊的沙裡，�
 「這片海上什麼都有。缺的只是知道怎麼把它們變成你需要的東西。」
 
 後半本全是空白，只有頁角寫著一行小字：
-「換你了。成功的要記，失敗的更要記。」</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">收起筆記本</button></div>`,()=>{SFX.page();toast('點地面走路，拖曳可以轉動視角');});}
+「換你了。成功的要記，失敗的更要記。」</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">收起筆記本</button></div>`,()=>{SFX.page();toast('點地面走路，拖曳或按方向鍵轉動視角');});}
 function who(){const w=$('who');if(!playing||Net.mode!=='online'){w.innerHTML='';return;}const k=Object.keys(Net.members).map(Number).sort((a,b)=>a-b);w.innerHTML=k.map(i=>`<span class="${i===Net.slot||Net.others.has(i)?'on':''}">${esc(Net.members[i]&&Net.members[i].n)}${i===Net.slot?'（你）':''}</span>`).join('');}
 
 /* ---------------- 走路與撞到東西 ---------------- */
@@ -116,7 +116,7 @@ function route(gx,gy,near){const R=48,N=R*4+1,q=.5,ox=P.x-R*q*2,oy=P.y-R*q*2,st=
 let path=[],pathFor=null,pathNo=0;const near=o=>o.kind==='boat'?3:o.kind==='st'?1.75:o.kind?1.5:1.1;
 const keys={};let goTo=null,todo=null,goT=0,curIsl=-1,stepT=0,lastInput=0,side=1,stuckT=0;
 function update(dt){P.mov=false;const t=performance.now();if(P.act&&t>P.act)P.act=0;if(modalOpen||scopeOn)return;if(B&&!iSteer())return;
- let fx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),fz=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),dx=0,dy=0;
+ let fx=(keys.d?1:0)-(keys.a?1:0),fz=(keys.w?1:0)-(keys.s?1:0),dx=0,dy=0;
  if(fx||fz){goTo=null;todo=null;const s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);dx=fx*c-fz*s;dy=-fx*s-fz*c;lastInput=t;}
  else{if(todo&&Math.hypot(todo.x-P.x,todo.y-P.y)<(todo.kind==='boat'?3.3:todo.kind==='st'?2.2:todo.kind?1.75:1.25)){const n=todo;todo=null;goTo=null;if(n.kind==='boat')lockE=t+900;n.kind?useThing(n):use(n);return;}
   if(goTo){if(B&&!flying()&&pathFor!==goTo&&!goTo.land&&walkable(goTo.x,goTo.y))goTo=landing(goTo)||goTo;if(pathFor!==goTo){if(!goTo.leg)pathNo=0;goTo.leg=1;pathFor=goTo;let gx=goTo.x,gy=goTo.y;const D=Math.hypot(gx-P.x,gy-P.y);if(D>44){gx=P.x+(gx-P.x)*40/D;gy=P.y+(gy-P.y)*40/D;}path=route(gx,gy,todo?near(todo):0)||[goTo];}
@@ -145,6 +145,8 @@ async function use(n){const d=NODES[n.type],t=performance.now();if(n.busy||P.act
  const has=d.pick||(d.tool==='flake'?S.inv.flake>0||S.tool.axe:d.tool==='axe'?S.tool.axe:d.tool==='pot'?got('pottery')&&S.inv.ceramic>0:d.tool==='iron'?S.abil.iron_tools:d.tool==='bronze'?S.abil.bronze_tools||S.abil.iron_tools:d.tool==='hammer'&&(S.tool.hammer||S.abil.bronze_tools||S.abil.iron_tools));
  if(!has){SFX[d.rock?'rock':'deny']();if(d.tool==='hammer'){S.known.hardrock=1;progress();}return toast(d.hard&&(d.tool!=='hammer'&&d.tool!=='pot'?S.tool.hammer||S.tool.axe:S.tool.axe)?d.hard:d.need);}
  if((S.inv[d.item]||0)>=BAGCAP)return toast('背包裡的'+nameOf(d.item)+'已經放不下了。');
+ /* 從地底一直冒出來的：接不完，只是每一罐都要等它慢慢裝滿；誰都可以接，不會被拿走 */
+ if(d.flow){P.act=t+d.flow;n.wob=P.act;SFX.bubble();toast('把罐子倒過來，等氣泡慢慢裝滿……');setTimeout(()=>{if(playing&&P.act)SFX.bubble();},d.flow/2);setTimeout(()=>{if(!playing||Math.hypot(n.x-P.x,n.y-P.y)>4)return;give(d.item,d.n);SFX.pick();toast('＋'+d.n+' '+nameOf(d.item));progress();store();},d.flow);return;}
  if(d.hp){P.act=t+420;d.rock?SFX.rock():SFX.chop();d.rock?sparks(n.x,n.y3+.7,n.y):burst(n.x,n.y3+.5,n.y,'#8a5634');n.hits=(n.hits||0)+1;if(n.hits<C.hitsNeed(S,d)){chopping=n;return;}n.hits=0;d.rock?SFX.crack():SFX.fall();}
  n.busy=true;/* 同一座島上同類的東西只剩這一個時，很快就長回來：不管怎麼用掉，都不會卡住 */
  const now0=Net.now(),lastOne=!nodes.some(m=>m!==n&&!m.dead&&m.isl===n.isl&&NODES[m.type].item===d.item&&m.ready<=now0),ready=now0+(lastOne?45:d.regrow*(.85+Math.random()*.3))*1000,r=await Net.claim(n.id,ready);n.busy=false;
@@ -176,15 +178,17 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;
  if(!drag||drag.id!==e.pointerId)return;if(!drag.on&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8)drag.on=true;if(drag.on){cam.yaw-=(e.clientX-drag.x)*(scopeOn?.0012:.006);cam.pitch=Math.max(-.6,Math.min(1.35,cam.pitch+(e.clientY-drag.y)*.005));}drag.x=e.clientX;drag.y=e.clientY;});
 const up=e=>{const was=ptr.delete(e.pointerId);if(!was||!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;if(d.on||e.type!=='pointerup'||modalOpen||scopeOn||d.btn===2)return;const h=pick(e.clientX,e.clientY);goT=performance.now();stuckT=0;chopping=null;pathFor=null;if(!h.node&&h.pt&&!B&&(tileAt(h.pt.x,h.pt.y)===SEA||tileAt(h.pt.x,h.pt.y)===LAKE)&&Math.hypot(h.pt.x-P.x,h.pt.y-P.y)<4&&dipWater())return;if(h.node){todo=h.node;goTo={x:h.node.x,y:h.node.y};}else if(h.pt){todo=null;goTo=h.pt;}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
+/* 按住方向鍵轉視角，＋ － 拉近拉遠 */
+function keyCam(dt){if(scopeOn||modalOpen)return;const x=(keys.arrowleft||keys.q?1:0)-(keys.arrowright||keys.r?1:0),y=(keys.arrowdown?1:0)-(keys.arrowup?1:0),z=(keys['-']||keys._?1:0)-(keys['=']||keys['+']?1:0);if(!x&&!y&&!z)return;lastInput=performance.now();cam.yaw+=x*dt*1.9;cam.pitch=Math.max(-.6,Math.min(1.35,cam.pitch+y*dt*1.1));if(z)zoom(Math.exp(z*dt*1.3));}
 const zoom=k=>{cam.dist=Math.max(4,Math.min(26,cam.dist*k));};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0011));lastInput=performance.now();},{passive:false});
 addEventListener('keydown',e=>{lastInput=performance.now();if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'&&modalOpen)return closeModal();if(!playing||modalOpen)return;if(scopeOn){if(k==='escape'||k==='v'&&!e.repeat)scopeToggle();else keys[k]=true;if(/^arrow| /.test(k))e.preventDefault();return;}keys[k]=true;
- if((k==='e'||k===' ')&&!e.repeat){e.preventDefault();interact();}else if(k==='b')bag();else if(k==='f'&&!e.repeat)knap();else if(k==='c')makeCard();else if(k==='n')notes();else if(k==='enter'){e.preventDefault();openTalk();}else if(k==='v'&&!e.repeat)scopeToggle();else if(k==='q')cam.yaw+=.35;else if(k==='r')cam.yaw-=.35;if(/^arrow/.test(k))e.preventDefault();});
+ if((k==='e'||k===' ')&&!e.repeat){e.preventDefault();interact();}else if(k==='b')bag();else if(k==='f'&&!e.repeat)knap();else if(k==='c')makeCard();else if(k==='n')notes();else if(k==='enter'){e.preventDefault();openTalk();}else if(k==='v'&&!e.repeat)scopeToggle();if(/^arrow/.test(k))e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 
 /* ---------------- 面板 ---------------- */
 function bag(){const L=[...Object.keys(ITEMS),...Object.keys(C.ITEMS).filter(k=>!ITEMS[k])].filter(id=>S.inv[id]>0);SFX.ui();openModal(head('背包')+(L.length?`<div class="items">${L.map(id=>{const c=C.ITEMS[id]||{},t=(ITEMS[id]||c).d;return `<div class="item">${icon(id)}<div><b>${nameOf(id)}</b><span class="n">× ${S.inv[id]}</span>${c.f?`<span class="muted">　${C.fh(c.f)}</span>`:''}<br>${t}</div></div>`;}).join('')}</div>`:'<p>背包是空的。走近東西點一下，或按 E 撿起來。</p>'));}
-function help(){openModal(head('操作')+`<div class="keys"><b>點地面</b><span>走過去（也可以用 W A S D 或方向鍵）</span><b>點東西、按 E</b><span>走近並撿起來、使用、上下船</span><b>點海面</b><span>掌舵時往那邊划，點陸地會靠岸下船</span><b>按住 W</b><span>船往鏡頭看的方向一直走。用鍵盤開船時，靠岸後按 E 才會下船</span><b>拖曳</b><span>轉動視角。往上拖可以抬頭看天空和遠方的島</span><b>滾輪、雙指</b><span>拉近拉遠</span><b>F</b><span>兩塊石頭互敲</span><b>B、C、N</b><span>背包、做東西、筆記</span><b>Enter</b><span>講話，附近的人才看得清楚</span><b>Q、R</b><span>用鍵盤轉視角</span></div><p class="muted">畫面不順時，按右上角的 ✨ 改成低畫質。</p>`);}
+function help(){openModal(head('操作')+`<div class="keys"><b>點地面</b><span>走過去（也可以用 W A S D）</span><b>點東西、按 E</b><span>走近並撿起來、使用、上下船</span><b>點海面</b><span>掌舵時往那邊划，點陸地會靠岸下船</span><b>按住 W</b><span>船往鏡頭看的方向一直走。用鍵盤開船時，靠岸後按 E 才會下船</span><b>拖曳</b><span>轉動視角。往上拖可以抬頭看天空和遠方的島</span><b>滾輪、雙指</b><span>拉近拉遠</span><b>F</b><span>兩塊石頭互敲</span><b>B、C、N</b><span>背包、做東西、筆記</span><b>Enter</b><span>講話，附近的人才看得清楚</span><b>方向鍵</b><span>按住就能轉視角：左右轉身，上下抬頭低頭</span><b>＋、－</b><span>用鍵盤拉近拉遠</span></div><p class="muted">畫面不順時，按右上角的 ✨ 改成低畫質。</p>`);}
 function test(){const u=Net.usage();openModal(head('測試工具')+`<p class="muted" style="margin-top:0">只給測試用，正式開放前會拿掉。</p><div class="row"><button class="btn" data-act="kit">給我第一章的材料</button><button class="btn" data-act="kit2">給我第二章的材料</button><button class="btn" data-act="kit3">給我第三章的材料</button><button class="btn" data-act="kit4">給我第四章的材料</button><button class="btn" data-act="kit5">給我第五章的材料</button><button class="btn" data-act="kit6">給我支線三島的材料</button><button class="btn alt" data-act="clock">時間往前 5 分鐘（只有自己看得到）</button></div><div class="row">${ISLANDS.map((I,i)=>`<button class="btn alt" data-tele="${i}">${I.name}</button>`).join('')}</div><div class="lab">試聽音樂</div><div class="row"><select id="tuneSel" onchange="AU.pre=this.value===''?null:this.value"><option value="">跟著遊戲</option>${Object.keys(TUNES).map(k=>`<option value="${k}" ${String(AU.pre)===k?'selected':''}>${TUNES[k].name}</option>`).join('')}</select></div>${Net.mode==='online'?`<p class="muted">這次連線到現在，估計下載了 ${(u/1024).toFixed(1)} KB。</p>`:''}`);}
 function menu(){openModal(head(Net.mode==='online'?'離開世界':'存檔與離開')+(Net.mode==='online'?'<p style="margin-top:0">進度已經自動存好。離開以後，世界的時間還是會繼續走。</p><div class="row"><button class="btn" data-act="leave">離開這個世界</button></div>':'<p style="margin-top:0">進度會自動存在這個瀏覽器裡。換電腦或清除瀏覽資料前，記得下載存檔。</p><div class="row"><button class="btn alt" data-act="dl">下載存檔</button><button class="btn" data-act="leave">回首頁</button></div>'));}
 function download(){store(true);const d=new Date(),a=document.createElement('a'),z=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:'island-chemist-3-solo',v:1,savedAt:d.toISOString(),state:S})],{type:'application/json'}));a.download=`荒島化學家3_單機_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('存檔下載好了');}
@@ -211,6 +215,8 @@ function fogReveal(){const r=20/FC,cx=P.x/FC,cy=P.y/FC;for(let y=Math.max(0,Math
  if(fogDirty){fogDirty=false;const c=mfog.getContext('2d'),im=c.createImageData(FW,FH);for(let i=0;i<fog.length;i++){im.data[i*4]=214;im.data[i*4+1]=226;im.data[i*4+2]=228;im.data[i*4+3]=fog[i]?0:255;}c.putImageData(im,0,0);}}
 /* 平常只畫自己附近，點開才看整片海 */
 function drawMini(){const big=$('mini').classList.contains('big'),z=big?1:2.6,vw=W/z,vh=H/z,ox=big?0:P.x-vw/2,oy=big?0:P.y-vh/2;mctx.setTransform(1,0,0,1,0,0);mctx.fillStyle='#8fa3ab';mctx.fillRect(0,0,W,H);mctx.setTransform(z,0,0,z,-ox*z,-oy*z);mctx.fillStyle='#d6e2e4';mctx.fillRect(0,0,W,H);mctx.imageSmoothingEnabled=true;mctx.drawImage(mbase,0,0);mctx.drawImage(mfog,0,0,W,H);
+ /* 走過的地方才標：橘點是營火，棕色方塊是爐子和器材，紅屋頂是房子 */
+ {const u=big?1.5:1.75;mctx.lineWidth=u*.7;mctx.strokeStyle='#fff';const hs=o=>o.kind==='st'&&ST[o.type].house?0:1;for(const o of [...things.values()].sort((a,b)=>hs(a)-hs(b))){if(o.kind==='boat'||!fog[(o.y/FC|0)*FW+(o.x/FC|0)])continue;mctx.beginPath();if(o.kind==='fire'){mctx.arc(o.x,o.y,u*1.5,0,7);mctx.fillStyle='#f08a24';}else if(ST[o.type].house){mctx.moveTo(o.x,o.y-u*2.8);mctx.lineTo(o.x+u*2.6,o.y);mctx.lineTo(o.x+u*1.8,o.y);mctx.lineTo(o.x+u*1.8,o.y+u*2);mctx.lineTo(o.x-u*1.8,o.y+u*2);mctx.lineTo(o.x-u*1.8,o.y);mctx.lineTo(o.x-u*2.6,o.y);mctx.closePath();mctx.fillStyle='#b8352a';}else{mctx.rect(o.x-u*1.4,o.y-u*1.4,u*2.8,u*2.8);mctx.fillStyle='#6b4423';}mctx.stroke();mctx.fill();}}
  mctx.translate(P.x,P.y);mctx.rotate(-P.ang);const k=(big?.9:2)/z;mctx.scale(k,k);mctx.fillStyle='#e0322b';mctx.strokeStyle='#fff';mctx.lineWidth=2;mctx.beginPath();mctx.moveTo(0,8);mctx.lineTo(-5.5,-5);mctx.lineTo(0,-2);mctx.lineTo(5.5,-5);mctx.closePath();mctx.fill();mctx.stroke();}
 
 /* ---------------- 每一格畫面 ---------------- */

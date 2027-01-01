@@ -853,7 +853,7 @@ function fireSummary(f,s){const d=STN[f.type],at=d.at||'heat',obs=[],hints=[],co
   if(r.lose)for(const id of r.lose)if(f.charge[id]>0){lost[id]=(lost[id]||0)+f.charge[id];f.charge[id]=0;}}   /* 失敗的代價：這些材料回不來了 */
  for(const r of eligible(f)){if(covered[r.id]||(r.needs&&!s.abil[r.needs]))continue;
   const a=r.inputs.find(a=>a.every(i=>f.charge[i]>=1)).map(i=>ITEMS[i].n).join('＋');
-  hints.push(f.peak<r.T?`${a}：沒有明顯變化。最高只燒到 ${Math.round(f.peak/10)*10} °C——也許要更熱。`:`${a}：溫度到了，但撐得不夠久就降下來了。燃料再多放一些。`);}
+  hints.push(f.peak<r.T?`${a}：沒有明顯變化。最高只燒到 ${Math.round(f.peak/10)*10} °C${f.peak>=d.cap-60?'，已經是這座爐子的極限了。':'——也許要更熱。'}`:`${a}：溫度到了，但撐得不夠久就降下來了。燃料再多放一些。`);}
  /* 沒有參與任何反應、卻被留在火上的東西：液體煮乾，會燒的東西燒焦 */
  if(at==='heat'){const busy=new Set();for(const r of eligible(f))r.inputs.forEach(a=>{if(a.every(i=>f.charge[i]>=1))a.forEach(i=>busy.add(i));});
   for(const id of Object.keys(f.charge)){const n=Math.floor(f.charge[id]+1e-6);if(n<=0||busy.has(id)||f.made[id]||keepL[id])continue;   /* 這次燒出來的成品不算 */
