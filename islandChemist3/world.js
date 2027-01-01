@@ -41,7 +41,7 @@ const seaAt=(A,x,y)=>A[Math.max(0,Math.min(H-1,y|0))*W+Math.max(0,Math.min(W-1,x
 const SPAWN=6;   /* 前 6 座是出生島 */
 /* 之後各階段才會放進來的島，位置先保留 */
 /* pick：手就能撿；need：沒有工具時的提示；regrow：幾秒後長回來 */
-const HARD3='刃口在石頭上磨出一道白痕，石頭一點事也沒有。要更硬的工具。',HARD2='這裡的石頭硬得多，石鎚敲下去只會彈回來。',HARD0='空手敲不開這塊岩石。',HARD1='石斧砍下去，只在岩石上留了一道白痕。要更重的東西。';
+const HARD3='刀刃在石頭上刮出一道白痕，石頭一點事也沒有。要更硬的工具。',HARD2='這裡的石頭硬得多，石鎚敲下去只會彈回來。',HARD0='空手敲不開這塊岩石。',HARD1='石斧砍下去，只在岩石上留了一道白痕。要更重的東西。';
 const NODES={
  stone:{item:'stone',label:'石頭',pick:1,regrow:180,block:0},
  plank:{item:'plank',label:'碎木條',pick:1,regrow:240,block:0},
@@ -53,7 +53,7 @@ const NODES={
  wildgrain:{item:'grain',n:2,label:'野生穀物',pick:1,regrow:200},
  guano:{item:'guano',n:3,label:'鳥糞石',pick:1,regrow:600},
  vine:{item:'fiber',n:2,label:'藤蔓',tool:'flake',regrow:200,need:'藤蔓很韌，拉不斷。要是有鋒利的東西就好了……海邊的石頭敲開來，邊緣好像很利。'},
- tree:{item:'wood',n:4,hp:3,label:'樹',tool:'axe',regrow:320,block:.36,need:'空手弄不倒這棵樹。得先做一把斧頭，把石頭敲出刃口，綁在木柄上。'},
+ tree:{item:'wood',n:4,hp:3,label:'樹',tool:'axe',regrow:320,block:.36,need:'空手弄不倒這棵樹。得先做一把斧頭，把石頭敲出銳利的邊緣，綁在木柄上。'},
  quartz:{item:'quartz',n:4,hp:3,vein:'白色透明',label:'岩石（露出一點透明的白色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1},
  limestone:{item:'caco3',n:4,hp:3,vein:'灰白色',kn:'石灰石',label:'岩石（露出一點灰白色）',tool:'hammer',regrow:600,block:.5,rock:1,need:HARD0,hard:HARD1},
  natron:{item:'natron',n:3,label:'湖邊的白色結晶',pick:1,regrow:360},

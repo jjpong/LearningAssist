@@ -23,7 +23,7 @@
  C.FUEL.drypeat={hv:.85,cap:900,life:55};C.FUELS.push('drypeat');const nf=C.newFire;C.newFire=(...a)=>{const f=nf(...a);f.fuel.drypeat=0;return f;};
  const add=[
   {id:'dry_peat',name:'把泥炭烤乾',kind:'phys',at:'heat',T:100,inputs:[['peat']],out:{drypeat:1},eqx:'濕泥炭 —(加熱)→ 乾泥炭 ＋ 水蒸氣',phen:'冒了好一陣子白色的水蒸氣，泥炭縮小、變硬，拿起來輕了很多。',use:'水要變成蒸氣得吸收很多熱。濕的燃料燒不旺，就是因為熱都拿去蒸發水了。',note:'愛爾蘭和蘇格蘭的人把泥炭切成磚、疊起來風乾，當燃料用了上千年。'},
-  {id:'biogas',name:'把菜葉和糞便封起來發酵',kind:'chem',at:'table',inputs:[['cabbage','guano','water']],out:{methane:2,co2:1},eqx:'有機物 —(沒有氧氣，細菌分解)→ CH4 ＋ CO2',phen:'罐子封緊放著，裡面一直冒出小氣泡。',use:'沼澤底下沒有氧氣，細菌只好用另一種方法分解植物，產生的就是甲烷。沼氣池做的是同一件事。',note:'牛打嗝也會吐出甲烷。它讓地球變暖的能力比二氧化碳強得多。'},
+  {id:'biogas',name:'把菜葉和糞便封起來發酵',kind:'chem',at:'table',inputs:[['cabbage','guano','water']],out:{methane:2,co2:1},eqx:'有機物 —(沒有氧氣，細菌分解)→ CH4 ＋ CO2',phen:'罐子封緊放著，裡面一直冒出小氣泡。',use:'沼澤底下沒有氧氣，細菌只好用另一種方法分解植物，產生的就是甲烷。養豬場的沼氣發酵槽，做的是同一件事。',note:'牛打嗝也會吐出甲烷。它讓地球變暖的能力比二氧化碳強得多。'},
   {id:'tech_gaslamp',name:'沼氣燈',kind:'tech',inputs:[],out:{},eq:'CH4 + 2O2 -> CO2 + 2H2O',phen:'玻璃罩裡亮起一朵安靜的藍色火焰。',use:'甲烷燃燒變成二氧化碳和水。煮飯用的天然氣，主要成分也是甲烷。',note:'甲烷本身沒有味道，家裡瓦斯的臭味是故意加進去的，漏氣時才聞得到。'},
   {id:'fraction',name:'原油分餾',kind:'phys',at:'still',T:360,inputs:[['crude']],out:{naphtha:1,kerosene:1,fueloil:1,asphalt:1},eqx:'原油 —(依沸點分開)→ 輕油、煤油、柴油 ＋ 瀝青（留在燒瓶）',phen:'溫度一路往上，先滴出來的油又清又淡，後面的越來越黃、越來越稠。燒瓶底剩下一層黑膠。',use:'原油是混合物，每種成分的沸點不同。碳鏈短的先變成蒸氣，碳鏈長的要更熱。分開接，就得到不同的油。',note:'這裡只有分開，沒有變成新的物質，所以是物理變化。煉油廠用幾十公尺高的分餾塔，一次就能分好。'},
   {id:'tech_engine',name:'柴油引擎',kind:'tech',inputs:[],out:{},eq:'2C16H34 + 49O2 -> 32CO2 + 34H2O',phen:'引擎咳了幾聲，接著噗噗噗地響個不停，船尾翻起白浪。',use:'把空氣用力壓縮，溫度就會升到讓柴油自己著火。燃燒產生的氣體膨脹，推動活塞。',note:'1897 年，狄塞爾做出第一具能用的柴油引擎。英文的柴油 diesel 就是他的名字。'},
@@ -34,7 +34,7 @@
   {id:'obs_al_nomelt',name:'只有氧化鋁的電解',kind:'obs',at:'cell',inputs:[['alumina'],['alumina','charcoal'],['alumina','water']],out:{},eqx:'沒有變化',phen:'電極插在白粉裡，一點反應也沒有。',use:'離子要能移動才導得了電。氧化鋁不溶於水，要兩千多度才熔化。得找一種東西，讓它在比較低的溫度就能化開。',note:''},
   {id:'hall',name:'熔融電解氧化鋁',kind:'chem',at:'cell',V:12,inputs:[['alumina','cryolite','charcoal']],out:{aluminum:2,cryolite:1},eq:'2Al2O3 + 3C -> 4Al + 3CO2',phen:'電流一通，冰晶石熔成一池發亮的液體，白粉溶了進去。過一會兒，池底積了一灘銀白色的金屬。',use:'氧化鋁溶在熔化的冰晶石裡，不到一千度就能導電。鋁離子在負極得到電子變成鋁；氧在碳做的正極和碳結合，變成二氧化碳。',note:'1886 年，二十二歲的霍爾和埃魯在兩個國家各自想出這個方法。在那之前，鋁比黃金還貴。煉鋁非常耗電，所以回收鋁罐很划算，只要百分之五左右的能量。'}];
  add.push({id:'obs_claylime',name:'石灰和黏土一起燒',kind:'obs',at:'heat',T:850,failOf:'cement',inputs:[['clay','quicklime'],['clay','caco3']],out:{},eqx:'黏土 ＋ 石灰（溫度不夠，只有邊緣黏住）',phen:'石灰和黏土黏成一塊，一捏就碎。',use:'黏土混了石灰，就燒不成結實的陶。這兩樣東西要熱得多，才會真正結合成新的東西。',note:''});
- add.push({id:'ind_grape',name:'指示劑檢驗葡萄汁',kind:'chem',at:'table',inputs:[['indicator','grapejuice'],['indicator','tartar']],out:{},eqx:'紫甘藍指示劑 ＋ 酒石酸 → 粉紅色',phen:'紫色的指示劑變成粉紅色。',use:'葡萄汁裡有酒石酸，是弱酸。吃起來酸酸的水果，大多會讓指示劑變紅。',note:''});
+ add.push({id:'ind_grape',name:'指示劑檢驗葡萄汁',kind:'chem',at:'table',inputs:[['indicator','grapejuice'],['indicator','tartar']],out:{},eqx:'紫色高麗菜指示劑 ＋ 酒石酸 → 粉紅色',phen:'紫色的指示劑變成粉紅色。',use:'葡萄汁裡有酒石酸，是弱酸。吃起來酸酸的水果，大多會讓指示劑變紅。',note:''});
  Object.assign(C.RMAP.obs_lime_fire,{name:'溫度不夠的碳酸鈣',use:'溫度還不夠高，碳酸鈣沒有分解。火要更旺，還要有地方能把熱留住。'});
  for(const r of add){C.REACTIONS.push(r);C.RMAP[r.id]=r;}
  C.EXTRA=add.map(r=>r.id);

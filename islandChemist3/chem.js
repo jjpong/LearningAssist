@@ -35,7 +35,7 @@ const ITEMS={
  boiledegg:{n:'熟蛋',f:'',c:'#fff7e0',d:'加熱後凝固的蛋。回不去了。'},
  cement:{n:'水泥',f:'',c:'#9a9c98',d:'灰色的粉末，主要是矽酸鈣。加水以後會發生化學反應，硬得像石頭。'},
  concrete:{n:'混凝土',f:'',c:'#b4b6b2',d:'水泥、沙和水拌在一起，凝固以後非常耐壓。'},
- cabbage:{n:'紫甘藍',f:'',c:'#7a3fa0',d:'葉子裡的花青素會隨酸鹼改變顏色。'},
+ cabbage:{n:'紫色高麗菜',f:'',c:'#7a3fa0',d:'葉子裡的花青素會隨酸鹼改變顏色。'},
  ash:{n:'草木灰',f:'K2CO3',c:'#b9b4aa',d:'木頭燒完剩下的灰，含有碳酸鉀，溶於水呈鹼性。'},
  salt:{n:'食鹽',f:'NaCl',c:'#ffffff',d:'氯化鈉，白色晶體。可以醃漬保存食物。'},
  charcoal:{n:'木炭',f:'C',c:'#33302c',d:'主要成分是碳。當燃料比木頭熱，也能把金屬氧化物裡的氧「搶走」。'},
@@ -44,7 +44,7 @@ const ITEMS={
  limewater:{n:'澄清石灰水',f:'Ca(OH)2',c:'#d8ecef',d:'氫氧化鈣的水溶液，無色透明，鹼性。'},
  co2:{n:'二氧化碳',f:'CO2',c:'#c9c9c9',d:'無色無味的氣體。爐火裡生成的會直接散掉；在實驗桌上冒出來的，可以用罐子倒扣在水裡接住。'},
  mortar:{n:'灰泥',f:'',c:'#cfc8b4',d:'熟石灰加沙加水。乾了以後會吸收空氣中的二氧化碳，慢慢變回堅硬的碳酸鈣。'},
- indicator:{n:'紫甘藍指示劑',f:'',c:'#8e44ad',d:'紫色液體。遇酸偏紅、遇鹼偏綠。'},
+ indicator:{n:'紫色高麗菜指示劑',f:'',c:'#8e44ad',d:'紫色液體。遇酸偏紅、遇鹼偏綠。'},
  carbonic:{n:'碳酸水',f:'H2CO3',c:'#dff3ee',d:'二氧化碳溶於水，弱酸性。'},
  lye:{n:'草木灰水',f:'K2CO3',c:'#d9d2bd',d:'草木灰泡水過濾出來的液體，含碳酸鉀，摸起來滑滑的。'},
  koh:{n:'氫氧化鉀溶液',f:'KOH',c:'#e9e4f5',d:'強鹼，有腐蝕性。古人叫它「苛性鉀」。'},
@@ -60,7 +60,7 @@ const ITEMS={
  pig_green:{n:'石綠',f:'Cu2(OH)2CO3',c:'#2f9a6a',d:'磨得細細的孔雀石粉。中國山水畫裡的青綠色。'},
  pig_blue:{n:'埃及藍',f:'CaCuSi4O10',c:'#2f6fb8',d:'銅、鈣和石英在窯裡燒成的藍色晶體，磨成粉就是顏料。人類最早的人造顏料。'},
  pig_black:{n:'碳黑',f:'C',c:'#2c2b2a',d:'磨得極細的木炭粉。和膠調在一起，就是墨。'},
- dye_pink:{n:'粉紅色染液',f:'',c:'#d0679a',d:'紫甘藍汁加了醋，變成粉紅色。花青素在酸裡偏紅。'},
+ dye_pink:{n:'粉紅色染液',f:'',c:'#d0679a',d:'紫色高麗菜汁加了醋，變成粉紅色。花青素在酸裡偏紅。'},
  grape:{n:'葡萄',f:'',c:'#5a2a6a',d:'一串一串紫黑色的野葡萄，又酸又甜。果皮上那層白白的粉裡，住著天然的酵母菌。'},
  grapejuice:{n:'葡萄汁',f:'',c:'#7a2f6a',d:'壓碎葡萄擠出來的紫紅色果汁，含有很多糖，還有葡萄特有的酒石酸。'},
  grapewine:{n:'葡萄酒',f:'',c:'#7a1f3a',d:'葡萄汁發酵成的酒。含有少量酒精，也溶著酒石酸。'},
@@ -108,7 +108,7 @@ const ITEMS={
  naoh:{n:'氫氧化鈉溶液',f:'NaOH',c:'#e4dff0',d:'強鹼，有腐蝕性。'},
  h2:{n:'氫氣',f:'H2',c:'#f2d5d5',d:'最輕的氣體，可燃。'},
  o2:{n:'氧氣',f:'O2',c:'#d5e6f2',d:'助燃的氣體。'},
- cl2:{n:'氯氣',f:'Cl2',c:'#d6e38a',d:'黃綠色、有刺激性臭味的有毒氣體。現實中只能在通風櫥中由專業人員處理。'},
+ cl2:{n:'氯氣',f:'Cl2',c:'#d6e38a',d:'黃綠色、有刺激性臭味的有毒氣體。現實中只能在抽氣櫃中由專業人員處理。'},
  clwater:{n:'氯水',f:'',c:'#eef3be',d:'氯氣溶在水裡，淡淡的黃綠色。含有鹽酸和次氯酸，能漂白、能殺菌。'},
  bleach:{n:'漂白水',f:'NaClO',c:'#f3f6e2',d:'次氯酸鈉溶液。強力殺菌、漂白。絕對不能和酸性的清潔劑混用。'}
 };
@@ -141,31 +141,31 @@ const BUILD=[
  {id:'bucket',n:'木桶',icon:'🪣',era:'約西元前 2500 年',craft:1,req:['bronze_tools'],need:{wood:4,fiber:2},grant:'bucket',d:'把木板削得服服貼貼，再用纖維箍緊，就不會漏水。提一桶水抵得上跑好幾趟——一次可以裝 5 份。',entry:'tech_bucket'},
  {id:'bronze_tools',n:'青銅工具',icon:'⛏️',era:'約西元前 3300 年',craft:1,req:['f:bronze'],need:{bronze:3,wood:2},grant:'bronze_tools',d:'敲得開更硬的石頭，也能把木頭加工成船板。',entry:'tech_bronze'},
  {id:'sail',n:'帆船',icon:'⛵',era:'約西元前 3000 年',dock:1,req:['bronze_tools','raft'],need:{wood:10,fiber:6,bronze:2},grant:'sail',d:'要蓋在沙灘上。可以航行到更遠的海域，淺海也進得去。',entry:'tech_sail'},
- {id:'iron_tools',n:'鐵製工具',icon:'🔨',era:'約西元前 1200 年',craft:1,req:[],need:{iron:3,wood:2,charcoal:1},grant:'iron_tools',d:'熟鐵打成的工具。刃口埋在燒紅的木炭裡吸了碳，再放進水裡淬火，變得又硬又利，敲得開最堅硬的岩石。',entry:'tech_iron'},
+ {id:'iron_tools',n:'鐵製工具',icon:'🔨',era:'約西元前 1200 年',craft:1,req:[],need:{iron:3,wood:2,charcoal:1},grant:'iron_tools',d:'熟鐵打成的工具。刀刃埋在燒紅的木炭裡吸了碳，再放進水裡淬火，變得又硬又利，敲得開最堅硬的岩石。',entry:'tech_iron'},
  {id:'still',n:'玻璃蒸餾器',icon:'⚗️',era:'約西元 800 年',inLab:1,req:['f:glass'],need:{glass:3,copper:1},grant:'distill',d:'燒瓶、冷凝管和接收瓶：把東西混合以後加熱，再把跑出來的蒸氣接住。要裝在屋裡的實驗室（木屋以上）。有了它，陶窯也能接上冷凝管，把金屬蒸氣接住。',entry:'tech_distill'},
  {id:'compass',n:'指南針',icon:'🧭',era:'約西元 1100 年',craft:1,req:[],need:{magnetite:1,iron:1,charcoal:1},grant:'compass',d:'看不到陸地也不會迷航。',entry:'tech_compass'},
  {id:'ship',n:'遠洋帆船',icon:'🚢',era:'約西元 1500 年',dock:1,req:['compass','sail'],need:{wood:12,fiber:6,iron:4},grant:'ship',d:'要蓋在海夠深的沙灘上（火山島）。可以穿越風浪最大的外海；但船身大、吃水深，進淺海會擱淺，所以原來的帆船要留著用。',entry:'tech_ship'},
  {id:'blast',n:'高爐',icon:'🏭',era:'西元 1709 年',req:['f:coke'],need:{clay:6,mortar:4,iron:4,fiber:2},d:'更高的爐身、用鐵箍加固。燒焦炭並持續鼓風，可以超過 1500 °C，讓鐵熔成鐵水流出來。',entry:'tech_blast'},
- {id:'cell',n:'伏打堆與電解槽',icon:'⚡',era:'西元 1800 年',inLab:2,req:['distill'],need:{zinc:2,copper:2,salt:1,fiber:1},grant:'elec',d:'一片鋅、一片銅、一塊浸了鹽水的布，疊起來就有電。先疊兩層，之後可以再往上加：疊得越高，電壓越高。電極怕潮，要裝在磚瓦屋以上的實驗室裡。',entry:'tech_elec'},
+ {id:'cell',n:'伏打電堆與電解槽',icon:'⚡',era:'西元 1800 年',inLab:2,req:['distill'],need:{zinc:2,copper:2,salt:1,fiber:1},grant:'elec',d:'一片鋅、一片銅、一塊浸了鹽水的布，疊起來就有電。先疊兩層，之後可以再往上加：疊得越高，電壓越高。電極怕受潮，要裝在磚瓦屋以上的實驗室裡。',entry:'tech_elec'},
  {id:'wheel',n:'水車',icon:'🎡',era:'約西元前 100 年',river:1,req:['iron_tools'],need:{wood:10,fiber:4,iron:2},d:'要蓋在河邊。流水推著輪子轉，輪子拉動風箱——附近的鼓風爐和高爐不用再自己踩風箱了。',entry:'tech_wheel'},
  {id:'rod',n:'避雷針',icon:'🌩️',era:'西元 1752 年',isl:3,req:['iron_tools'],need:{iron:3,copper:2,wood:2},d:'只能立在雷鳴島。一根高高的鐵桿，用銅線接到地下，銅線在底下繞成一圈一圈。把鋼棒放進線圈，等雷打下來。',entry:'tech_rod'},
  {id:'generator',n:'水力發電機',icon:'🌀',era:'西元 1831 年',craft:1,req:['elec','f:tech_wheel'],need:{magnet:1,copper:3,wood:2},grant:'gen',d:'裝在水車上。流水帶著磁鐵在銅線圈旁邊轉，線圈裡就有電。同一座島上的屋子拉銅線過來，電壓又高又穩，從此不必再換鋅片。',entry:'tech_gen'},
  {id:'motor',n:'電動鼓風機',icon:'💨',era:'西元 1834 年',craft:1,req:['gen'],need:{magnet:1,copper:3,iron:2},grant:'motor',d:'把發電機倒過來用：通了電的線圈在磁鐵旁邊自己轉起來。接上風扇，再拉銅線到水力發電機，離河再遠的鼓風爐和高爐也不用踩風箱了。',entry:'tech_motor'},
  {id:'mask',n:'活性碳面具',icon:'😷',era:'西元 1915 年',craft:1,req:['f:actcarbon'],need:{actcarbon:2,fiber:3,glass:1},grant:'mask',d:'一層活性碳、一層布，加上玻璃護目鏡。戴上它，才進得了火山口。',entry:'tech_mask'},
- {id:'scope',n:'望遠鏡',icon:'🔭',era:'西元 1608 年',craft:1,req:['f:lens'],need:{lens:2,copper:1,wood:1},grant:'scope',d:'兩片透鏡裝在筒子的兩端。遠方看不清楚的東西，會被拉到眼前。',entry:'tech_scope'},
+ {id:'scope',n:'望遠鏡',icon:'🔭',era:'西元 1608 年',craft:1,req:['f:lens'],need:{lens:2,copper:1,wood:1},grant:'scope',d:'兩片透鏡裝在圓筒的兩端。遠方看不清楚的東西，會被拉到眼前。',entry:'tech_scope'},
  {id:'balloon',n:'熱氣球',icon:'🎈',era:'西元 1783 年',req:['scope'],need:{fiber:12,wood:4,ceramic:1},grant:'balloon',d:'纖維織成的大氣囊，底下吊著一個陶火盆。燒柴把氣囊裡的空氣燒熱，熱空氣變輕，就把吊籃帶上天。燃料燒完就得降落。',entry:'tech_balloon'},
- {id:'airship',n:'氫氣飛艇',icon:'🛩️',era:'西元 1884 年',req:['balloon','motor','daniell'],need:{fiber:16,wood:4,h2:8,copper:2},d:'長長的氣囊灌滿氫氣，不必燒任何東西就浮得起來；吊艙上裝著電動機和螺旋槳，靠電池推著走，想去哪裡就去哪裡。',entry:'tech_airship'},
+ {id:'airship',n:'氫氣飛船',icon:'🛩️',era:'西元 1884 年',req:['balloon','motor','daniell'],need:{fiber:16,wood:4,h2:8,copper:2},d:'長長的氣囊灌滿氫氣，不必燒任何東西就浮得起來；吊艙上裝著電動機和螺旋槳，靠電池推著走，想去哪裡就去哪裡。',entry:'tech_airship'},
  {id:'radio',n:'無線電發報機',icon:'📡',era:'西元 1895 年',req:['gen','beacon'],need:{copper:6,galena:1,rochelle:1,glass:1,wood:4},grant:'radio',d:'線圈和天線把電火花變成看不見的波送出去；方鉛礦和酒石晶體，把回來的波變成聽得見的聲音。',entry:'tech_radio'},
  {id:'field',n:'農田',icon:'🌾',era:'約 1 萬年前',req:[],need:{wood:2,fiber:2},d:'翻鬆一塊地、圍上籬笆。種子、水、肥料和土壤的酸鹼，都會決定收成。',entry:'tech_field'},
  {id:'hut',n:'草棚',icon:'⛺',era:'約 1 萬年前',house:1,lab:0,maxF:1,req:[],need:{wood:4,fiber:4},d:'幾根木頭搭起骨架，鋪上藤蔓和葉子。屋裡有倉庫，可以把背包放不下的東西存起來。',entry:'tech_hut'},
  {id:'cabin',n:'木屋',icon:'🏠',era:'約西元前 3000 年',house:1,lab:1,maxF:2,req:['bronze_tools'],need:{wood:12,fiber:2},floor:{wood:8},d:'有了金屬工具，才能把原木削平、開出榫頭接起來。屋裡多了室內實驗桌：釀酒、做醋、發麵團這些怕風吹日曬的事，要在這裡做。最高 2 層。',entry:'tech_cabin'},
- {id:'brickhouse',n:'磚瓦屋',icon:'🏡',era:'約西元前 2500 年',house:1,lab:2,maxF:3,req:['f:mortar'],need:{ceramic:8,mortar:3,wood:4},floor:{ceramic:6,mortar:2},d:'燒過的磚瓦不怕火也不怕雨，用灰泥黏合。屋裡多了爐灶，可以烤麵包。最高 3 層。',entry:'tech_brick'},
+ {id:'brickhouse',n:'磚瓦屋',icon:'🏡',era:'約西元前 2500 年',house:1,lab:2,maxF:3,req:['f:mortar'],need:{ceramic:8,mortar:3,wood:4},floor:{ceramic:6,mortar:2},d:'燒過的磚瓦不怕火也不怕雨，用灰泥黏起來。屋裡多了爐灶，可以烤麵包。最高 3 層。',entry:'tech_brick'},
  {id:'highrise',n:'鋼筋混凝土樓房',icon:'🏢',era:'西元 1870 年代',house:1,lab:3,maxF:8,req:['f:concrete','f:steel'],need:{concrete:6,steel:2,glass:2},floor:{concrete:4,steel:1,glass:1},d:'混凝土耐壓、鋼筋耐拉，兩個合在一起才蓋得高。屋裡是完整的實驗室：實驗桌、爐灶、蒸餾器、電解槽都在同一個地方。最高 8 層。',entry:'tech_rc'},
  {id:'tower',n:'電燈信號塔',icon:'💡',era:'西元 1879 年',fixed:1,req:['daniell'],need:{copper:3,glass:1,filament:1,steel:2},grant:'beacon',d:'雷鳴島山頂的塔。需要銅線、玻璃燈罩、碳絲（悶燒過的植物纖維），和撐起燈座的鋼架。',entry:'tech_beacon'}
 ];
 const BMAP={};BUILD.forEach(b=>BMAP[b.id]=b);
 const hasReq=(s,q)=>q.startsWith('f:')?!!s.found[q.slice(2)]:!!s.abil[q];
-const reqName=q=>q.startsWith('f:')?'學會「'+RMAP[q.slice(2)].name+'」':q==='pottery'?'燒出陶器':q==='daniell'?'把伏打堆改裝成丹尼爾電池':'完成「'+BUILD.find(b=>b.id===q||b.grant===q).n+'」';
+const reqName=q=>q.startsWith('f:')?'學會「'+RMAP[q.slice(2)].name+'」':q==='pottery'?'燒出陶器':q==='daniell'?'把伏打電堆改裝成丹尼爾電池':'完成「'+BUILD.find(b=>b.id===q||b.grant===q).n+'」';
 
 /* ---------- 火的模型：溫度由「同時在燒的燃料量 × 燃料種類 × 空氣」決定 ---------- */
 /* 燃料：hv＝每份的火力；cap＝這種燃料的火焰最高能到幾度；life＝一份能燒多久。依冶金史的順序：木頭 < 木炭 ≈ 煤 < 焦炭 */
@@ -187,19 +187,19 @@ const REACTIONS=[
  {id:'ash',name:'燃燒木頭',kind:'chem',at:'fuel',inputs:[],out:{},eqx:'木頭 + 氧氣 → 二氧化碳 + 水蒸氣 + 草木灰',
   phen:'火焰、濃煙，最後只剩下一小撮灰白色的灰。',use:'燃燒是劇烈的氧化。木頭大部分變成氣體飄走了，留下的灰含有碳酸鉀。',note:''},
  {id:'pottery',name:'把黏土燒成陶',kind:'chem',at:'heat',T:600,not:['caco3','quicklime'],inputs:[['clay']],out:{ceramic:1},grant:'pottery',eqx:'黏土 —(600 °C 以上)→ 陶',
-  phen:'土坯由灰褐色變成磚紅色，敲起來鏗鏘作響，泡水也不會再化開。',use:'高溫讓黏土顆粒失去結晶水並互相熔結，變成新的物質——這是化學變化，回不去了。從此你有了鍋子和罐子。',note:'最早的陶器就是直接在火堆裡燒出來的。'},
+  phen:'陶坯由灰褐色變成磚紅色，敲起來鏗鏘作響，泡水也不會再化開。',use:'高溫讓黏土顆粒失去結晶水並互相熔結，變成新的物質——這是化學變化，回不去了。從此你有了鍋子和罐子。',note:'最早的陶器就是直接在火堆裡燒出來的。'},
  {id:'evap',name:'煮海水取鹽',kind:'phys',at:'heat',T:100,pot:1,defer:['distill_sea'],inputs:[['seawater'],['brine']],out:{salt:1},eqx:'海水 → 食鹽 + 水蒸氣',
   phen:'水沸騰、越來越少，鍋底出現白色晶體。',use:'水變成水蒸氣離開，食鹽留下來，沒有產生新物質。',note:'真實的海水含鹽約 3.5%，要煮掉很多水才有一點鹽。'},
- {id:'indicator',name:'萃取紫甘藍指示劑',kind:'phys',at:'heat',T:80,pot:1,inputs:[['cabbage','water']],out:{indicator:3},eqx:'紫甘藍 + 熱水 → 紫色汁液（萃取）',
+ {id:'indicator',name:'萃取紫色高麗菜指示劑',kind:'phys',at:'heat',T:80,pot:1,inputs:[['cabbage','water']],out:{indicator:3},eqx:'紫色高麗菜 + 熱水 → 紫色汁液（萃取）',
   phen:'熱水漸漸被染成紫色。',use:'花青素溶進熱水裡，就成了天然的酸鹼指示劑。',note:''},
- {id:'oil',name:'熬煮椰肉取油',kind:'phys',at:'heat',T:100,pot:1,inputs:[['coconut']],out:{oil:1},eqx:'椰肉 → 椰子油（分離）',
+ {id:'oil',name:'熬煮椰子肉取油',kind:'phys',at:'heat',T:100,pot:1,inputs:[['coconut']],out:{oil:1},eqx:'椰子肉 → 椰子油（分離）',
   phen:'鍋面浮出一層清澈的油。',use:'油的密度比水小，而且不溶於水，所以會浮在上面。',note:''},
  {id:'soap',name:'皂化反應',kind:'chem',at:'heat',T:90,pot:1,inputs:[['oil','koh'],['oil','naoh']],out:{soap:1},eqx:'油脂 + 強鹼（氫氧化鉀／氫氧化鈉）→ 脂肪酸鹽（肥皂）+ 甘油',
   phen:'邊煮邊攪，油和鹼液漸漸變成濃稠的糊狀，冷卻後凝成軟軟的皂。',use:'油脂和強鹼反應生成肥皂。肥皂分子一端親油、一端親水，能把油汙帶進水裡沖走。',note:'用氫氧化鉀做的是軟皂；用氫氧化鈉做的才是硬的肥皂塊。'},
  {id:'soap_soda',name:'用天然鹼做肥皂',kind:'chem',at:'heat',T:90,pot:1,inputs:[['oil','natron','water'],['oil','sodawater']],out:{soap:1},eqx:'油脂 + 碳酸鈉溶液 → 脂肪酸鈉（肥皂）+ 甘油',
   phen:'天然鹼溶進水裡，和油一起煮了很久，慢慢變稠；冷卻後凝成一塊比較硬的皂。',use:'碳酸鈉溶於水也是鹼性，同樣能讓油脂皂化。古埃及和兩河流域的人，就是用鹽湖邊的天然鹼和油脂做肥皂。',note:'鈉皂比鉀皂硬，可以切成塊；鹼性比氫氧化鈉弱，所以要煮比較久。'},
  {id:'obs_casoap',name:'用石灰水煮油',kind:'obs',at:'heat',T:90,pot:1,lose:['oil','limewater','slaked'],inputs:[['oil','limewater'],['oil','slaked','water']],out:{},eqx:'油脂 + 氫氧化鈣 → 脂肪酸鈣（鈣皂，不溶於水）+ 甘油',
-  phen:'鍋裡結出一團灰白色、滑膩的渣，沉在水底。拿來搓手，一點泡沫也沒有。',use:'氫氧化鈣也是鹼，油脂一樣被皂化了；但生成的脂肪酸鈣不溶於水，起不了泡，洗不掉油。能當肥皂的，是溶於水的鈉皂和鉀皂。',note:'用含鈣、鎂多的「硬水」洗澡，肥皂會變成一層洗不掉的皂垢，就是同一種東西。'},
+  phen:'鍋裡結出一團灰白色、滑膩的東西，沉在水底。拿來洗手，一點泡沫也搓不出來。',use:'氫氧化鈣也是鹼，油脂一樣被皂化了；但生成的脂肪酸鈣不溶於水，起不了泡，洗不掉油。能當肥皂的，是溶於水的鈉皂和鉀皂。',note:'用含鈣、鎂多的「硬水」洗澡，肥皂會變成一層洗不掉的皂垢，就是同一種東西。'},
  {id:'soap_ash',name:'用草木灰水做肥皂',kind:'chem',at:'heat',T:90,pot:1,inputs:[['oil','lye'],['oil','ash','water']],out:{soap:1},eqx:'油脂 + 草木灰水（碳酸鉀溶液）→ 脂肪酸鉀（肥皂）+ 甘油',
   phen:'油和灰水一起煮很久，慢慢乳化變稠，冷卻後成了黃白色的軟皂。',use:'草木灰水含碳酸鉀，水解後是鹼性，也能讓油脂皂化。古人就是這樣用灰和動植物油做肥皂的。',note:'碳酸鉀的鹼性比氫氧化鉀弱，所以要煮得比較久；做出來的也是軟皂。'},
  {id:'malachite',lab:1,name:'加熱孔雀石',kind:'chem',at:'heat',T:350,inputs:[['malachite']],out:{cuo:2,co2:1},eq:'Cu2(OH)2CO3 -> 2CuO + H2O + CO2',
@@ -213,7 +213,7 @@ const REACTIONS=[
  {id:'smelt_sn',name:'木炭還原錫石',kind:'chem',at:'heat',T:1000,inputs:[['cassiterite','charcoal'],['cassiterite','coke'],['cassiterite','coal']],out:{tin:2,co2:1},eq:'SnO2 + C -> Sn + CO2',
   phen:'爐底流出銀白色的液態金屬。',use:'用碳把氧搶走，和煉銅是同一個原理。',note:''},
  {id:'smelt_cu',name:'木炭還原氧化銅',kind:'chem',at:'heat',T:1100,inputs:[['cuo','charcoal'],['cuo','coke'],['cuo','coal']],out:{copper:2,co2:1},eq:'2CuO + C -> 2Cu + CO2',
-  phen:'黑色粉末中流出紅色、有金屬光澤的銅！',use:'氧化還原：碳搶走氧化銅的氧（碳被氧化），氧化銅失去氧變成銅（被還原）。',note:'放 1 份氧化銅和 1 份木炭就煉得出來；真正的比例要看反應式：兩份氧化銅才配一份碳。焦炭和煤的主要成分也是碳，一樣可以當還原劑。它們搶氧的本事和木炭差不多，真正的優勢是燒得更熱、更耐壓。'},
+  phen:'黑色粉末中流出紅色、有金屬光澤的銅！',use:'氧化還原：碳搶走氧化銅的氧（碳被氧化），氧化銅失去氧變成銅（被還原）。',note:'放 1 份氧化銅和 1 份木炭就煉得出來；真正的比例要看反應式：兩份氧化銅才配一份碳。焦炭和煤的主要成分也是碳，一樣可以當還原劑。它們搶氧的能力和木炭差不多，真正的優勢是燒得更熱、更耐壓。'},
  {id:'bronze',name:'熔合銅與錫',kind:'phys',at:'heat',T:950,inputs:[['copper','tin']],out:{bronze:2},eqx:'銅 + 錫 → 青銅（合金）',
   phen:'兩種金屬熔在一起，冷卻後變成金褐色、敲起來很硬的金屬。',use:'合金是混合物，沒有固定的化學式。但性質可以比原本的金屬更好：青銅比銅硬、比銅容易熔鑄。',note:'青銅大約含 10% 的錫。'},
  {id:'smelt_fe',name:'木炭還原赤鐵礦',kind:'chem',at:'heat',T:1200,sulfur:1,defer:['pig_iron'],inputs:[['hematite','charcoal'],['hematite','coke'],['hematite','coal']],out:{sponge:2,co2:1},eq:'2Fe2O3 + 3C -> 4Fe + 3CO2',
@@ -231,19 +231,19 @@ const REACTIONS=[
  {id:'steel_o2',name:'吹氧煉鋼',kind:'chem',at:'heat',T:1500,inputs:[['pigiron','o2']],out:{steel:1},eq:'C + O2 -> CO2',
   phen:'氧氣吹進鐵水，爐口噴出的火花比鼓風時更猛。',use:'用純氧代替空氣，碳燒得更快、更乾淨。',note:'現代煉鋼廠吹的就是純氧。'},
  {id:'cement',name:'燒製水泥',kind:'chem',at:'heat',T:1400,inputs:[['caco3','clay'],['quicklime','clay']],out:{cement:2},eqx:'石灰石 + 黏土 —(1450 °C)→ 水泥 + 二氧化碳',
-  phen:'石灰和黏土燒成一顆顆灰黑色的硬塊，磨碎以後是灰色的粉末。',use:'石灰裡的鈣和黏土裡的矽、鋁在高溫下結合成新的化合物（主要是矽酸鈣）。這些化合物遇水會起反應、變硬。',note:'1824 年英國人阿斯普丁發明。因為硬化後的顏色像波特蘭島的石頭，所以叫波特蘭水泥。'},
+  phen:'石灰和黏土燒成一顆顆灰黑色的硬塊，磨碎以後是灰色的粉末。',use:'石灰裡的鈣和黏土裡的矽、鋁在高溫下結合成新的化合物（主要是矽酸鈣）。這些化合物遇水會起反應、變硬。',note:'1824 年英國人阿斯普丁發明。因為硬化後的顏色像波特蘭島的石頭，所以叫卜特蘭水泥（也譯成波特蘭水泥）。'},
  {id:'smelt_zn',name:'木炭還原氧化鋅',kind:'chem',at:'heat',T:950,closed:1,needs:'distill',inputs:[['zno','charcoal'],['zno','coke'],['zno','coal']],out:{zinc:2},eq:'ZnO + C -> Zn + CO',
-  phen:'爐裡冒出的金屬蒸氣，在冷凝管裡凝成銀灰色的鋅。',use:'鋅在 907 °C 就沸騰，一煉出來就變成蒸氣跑掉，必須冷凝收集。蒸氣一碰到空氣又會燒回氧化鋅，所以要在封閉的窯裡煉，不能用鼓風爐。所以鋅比鐵晚了兩千多年才被煉出來。',note:'產生的一氧化碳有毒。'},
+  phen:'爐裡冒出的金屬蒸氣，在冷凝管裡凝成銀灰色的鋅。',use:'鋅在 907 °C 就沸騰，一煉出來就變成蒸氣跑掉，必須冷卻下來才收集得到。蒸氣一碰到空氣又會燒回氧化鋅，所以要在封閉的窯裡煉，不能用鼓風爐。所以鋅比鐵晚了兩千多年才被煉出來。',note:'產生的一氧化碳有毒。'},
  {id:'bread',name:'烤麵包',kind:'chem',at:'heat',T:180,indoor:1,inputs:[['risen']],out:{bread:1},eqx:'發好的麵團 —(180 °C 以上)→ 麵包',phen:'麵團表面變成金黃色，飄出香味。',use:'高溫讓澱粉吸水糊化、蛋白質凝固，把氣孔的形狀固定下來；表面的糖和蛋白質反應，產生褐色和香氣。',note:''},
  {id:'boiledegg',name:'把蛋加熱',kind:'chem',at:'heat',T:70,inputs:[['egg']],out:{boiledegg:1},eqx:'蛋白質 —(加熱)→ 凝固',phen:'透明的蛋白變成不透明的白色固體。',use:'蛋白質受熱後形狀改變、互相纏在一起。冷卻也變不回去，所以是化學變化。',note:''},
  {id:'burn_ethanol',name:'酒精燃燒',kind:'chem',at:'heat',T:100,air:1,defer:['ester'],inputs:[['ethanol']],out:{co2:1},eq:'C2H5OH + 3O2 -> 2CO2 + 3H2O',phen:'淡藍色的火焰，幾乎沒有煙。',use:'酒精燈的原理。燃燒完全，所以火焰乾淨。',note:''},
- {id:'burn_h2',name:'氫氣燃燒',kind:'chem',at:'heat',T:300,air:1,defer:['burn_h2_o2','h2_cl2','h2_cuo','h2_fe'],inputs:[['h2']],out:{water:1},eq:'2H2 + O2 -> 2H2O',phen:'「啵！」一聲爆鳴，壁上出現水珠。',use:'氫和氧化合變成水——所以水不是元素，是化合物。',note:'氫氣和空氣混合遇火會爆炸，現實中只能用極少量做爆鳴測試。'},
+ {id:'burn_h2',name:'氫氣燃燒',kind:'chem',at:'heat',T:300,air:1,defer:['burn_h2_o2','h2_cl2','h2_cuo','h2_fe'],inputs:[['h2']],out:{water:1},eq:'2H2 + O2 -> 2H2O',phen:'「啵！」一聲爆鳴，杯壁上出現水珠。',use:'氫和氧化合變成水——所以水不是元素，是化合物。',note:'氫氣和空氣混合遇火會爆炸，現實中只能用極少量做爆鳴測試。'},
  {id:'burn_c',lab:1,name:'木炭在氧氣中燃燒',kind:'chem',at:'heat',T:300,inputs:[['charcoal','o2'],['coke','o2'],['coal','o2']],out:{co2:1},eq:'C + O2 -> CO2',phen:'木炭在純氧中發出耀眼的白光！',use:'氧氣濃度越高，燃燒越劇烈。',note:''},
  {id:'cu_o2',lab:1,name:'銅在氧氣中加熱',kind:'chem',at:'heat',T:300,inputs:[['copper','o2']],out:{cuo:1},eq:'2Cu + O2 -> 2CuO',phen:'紅色的銅表面變黑。',use:'金屬的氧化。黑色的氧化銅可以再用木炭還原回銅。',note:''},
  {id:'fe_o2',lab:1,name:'鐵在氧氣中燃燒',kind:'chem',at:'heat',T:500,fresh:1,inputs:[['iron','o2'],['sponge','o2'],['steel','o2']],out:{magnetite:1},eq:'3Fe + 2O2 -> Fe3O4',phen:'火星四射！留下黑色的固體。',use:'鐵在純氧中可以燃燒，產物是四氧化三鐵——和磁鐵礦是同一種物質。',note:'把鋼絲絨點著了伸進氧氣瓶，會燒得像仙女棒一樣火花四射。'},
  /* ===== 蒸餾器 ===== */
- {id:'distill_wine',name:'蒸餾酒',kind:'phys',at:'still',T:78,inputs:[['wine'],['grapewine']],out:{ethanol:1},eqx:'酒 → 酒精蒸氣 → 冷凝成酒精',phen:'還沒到水的沸點，就有透明液體滴進接收瓶，一點就著。',use:'酒精的沸點（78 °C）比水（100 °C）低，會先被蒸出來。',note:''},
- {id:'distill_sea',name:'蒸餾海水',kind:'phys',at:'still',T:100,inputs:[['seawater']],out:{water:1,salt:1},eqx:'海水 → 水蒸氣 → 冷凝成淡水',phen:'燒瓶裡的海水沸騰，冷凝管另一端滴出清澈的水，嚐起來不鹹。',use:'利用沸點不同來分離混合物：水先變成氣體跑出去，鹽留在原地。',note:''},
+ {id:'distill_wine',name:'蒸餾酒',kind:'phys',at:'still',T:78,inputs:[['wine'],['grapewine']],out:{ethanol:1},eqx:'酒 → 酒精蒸氣 → 凝結成酒精',phen:'還沒到水的沸點，就有透明液體滴進接收瓶，一點就著。',use:'酒精的沸點（78 °C）比水（100 °C）低，會先被蒸出來。',note:''},
+ {id:'distill_sea',name:'蒸餾海水',kind:'phys',at:'still',T:100,inputs:[['seawater']],out:{water:1,salt:1},eqx:'海水 → 水蒸氣 → 凝結成淡水',phen:'燒瓶裡的海水沸騰，冷凝管另一端滴出清澈的水，嚐起來不鹹。',use:'利用沸點不同來分離混合物：水先變成氣體跑出去，鹽留在原地。',note:''},
  {id:'hcl',name:'食鹽加硫酸製鹽酸',kind:'chem',at:'still',T:150,inputs:[['salt','h2so4']],out:{hcl:1},eq:'NaCl + H2SO4 -> NaHSO4 + HCl',phen:'冒出刺鼻的白霧，通入水中就成了鹽酸。',use:'「鹽酸」這個名字，就是因為它是從食鹽做出來的酸。',note:'氯化氫氣體有強烈刺激性。'},
  {id:'h2so4',name:'乾餾綠礬製硫酸',kind:'chem',at:'still',T:480,inputs:[['vitriol','water']],out:{h2so4:1,hematite:1},eq:'2FeSO4 + H2O -> Fe2O3 + SO2 + H2SO4',
   phen:'藍綠色的晶體變白、再變成紅褐色粉末；冷凝管滴出油狀的液體，還有刺鼻的氣味。',use:'這是八世紀鍊金術士發現的方法，硫酸因此被叫做「礬油」。留下的紅色粉末就是三氧化二鐵。',note:'二氧化硫有毒、有刺激性。現代工業改用硫磺和接觸法製硫酸。'},
@@ -252,9 +252,9 @@ const REACTIONS=[
  {id:'limewater',name:'配製澄清石灰水',kind:'phys',at:'table',inputs:[['slaked','water']],out:{limewater:1},eqx:'熟石灰 + 水 → 澄清石灰水（溶解）',phen:'攪拌後液體混濁，靜置後取上層澄清液。',use:'氫氧化鈣只微溶於水，所以要取上層澄清的部分。',note:''},
  {id:'breath',name:'對石灰水吹氣',kind:'chem',at:'table',ppt:1,inputs:[['limewater']],out:{caco3:1},eq:'Ca(OH)2 + CO2 -> CaCO3 + H2O',phen:'用一根空心的草莖，對著澄清的石灰水慢慢吹氣。吹著吹著，水變得白白濁濁的。',use:'你呼出來的氣體裡有二氧化碳，它和石灰水反應，生成不溶於水的碳酸鈣——和貝殼、石灰石是同一種東西。',note:'燒石灰石時從爐口散掉的，也是二氧化碳。吸進去的空氣裡很少，呼出來的卻變多了：身體裡也在進行某種「燃燒」。'},
  {id:'limewater_co2',name:'二氧化碳通入石灰水',kind:'chem',at:'table',ppt:1,inputs:[['limewater','co2']],out:{caco3:1},eq:'Ca(OH)2 + CO2 -> CaCO3 + H2O',phen:'澄清的石灰水變成白色混濁！',use:'這是檢驗二氧化碳的方法。白色沉澱就是碳酸鈣——和貝殼是同一種物質，繞了一圈又回來了。',note:''},
- {id:'mortar',name:'調製灰泥',kind:'phys',at:'table',inputs:[['slaked','sand','water'],['quicklime','sand','water']],out:{mortar:2},eqx:'熟石灰 + 石英砂 + 水 → 灰泥（混合）',phen:'攪成黏稠的灰白色泥漿。',use:'調的時候只是混合。但抹上牆之後，熟石灰會吸收空氣中的二氧化碳，慢慢變回堅硬的碳酸鈣——那就是化學變化了。',note:'羅馬人和古代中國的城牆都用它。'},
+ {id:'mortar',name:'調製灰泥',kind:'phys',at:'table',inputs:[['slaked','sand','water'],['quicklime','sand','water']],out:{mortar:2},eqx:'熟石灰 + 石英砂 + 水 → 灰泥（混合）',phen:'攪成黏稠的灰白色泥漿。',use:'調的時候只是混合。但抹到牆上之後，熟石灰會吸收空氣中的二氧化碳，慢慢變回堅硬的碳酸鈣——那就是化學變化了。',note:'羅馬人和古代中國的城牆都用它。'},
  {id:'crush',name:'把石英敲碎',kind:'phys',at:'table',inputs:[['quartz']],out:{sand:2},eqx:'石英 → 石英砂（敲碎）',phen:'透明的晶體碎成一堆白色的細砂。',use:'只是顆粒變小，成分還是二氧化矽——沒有產生新物質，這是物理變化。',note:''},
- {id:'forge',name:'鍛打海綿鐵',kind:'phys',at:'table',n:{sponge:2},inputs:[['sponge']],out:{iron:1},eqx:'海綿鐵 —(燒紅、反覆鍛打)→ 熟鐵 + 擠出來的爐渣',phen:'趁海綿鐵還燒得通紅，放在石砧上用力敲。每敲一下，就有火星和黑色的渣噴出來；鐵塊越打越小、越打越結實。',use:'爐子的溫度不夠讓鐵熔化，鐵和爐渣混成一團多孔的海綿。把它燒紅反覆鍛打，渣被擠出來，鐵被壓成緻密的一塊，才成為能用的熟鐵。兩塊海綿鐵只打得出一塊。',note:'世界上大多數地方，最早的鐵都是這樣一鎚一鎚打出來的。中國很早就把爐子蓋高、把風鼓足，讓鐵熔成鐵水直接流出來，走上了另一條路。'},
+ {id:'forge',name:'鍛打海綿鐵',kind:'phys',at:'table',n:{sponge:2},inputs:[['sponge']],out:{iron:1},eqx:'海綿鐵 —(燒紅、反覆鍛打)→ 熟鐵 + 擠出來的爐渣',phen:'趁海綿鐵還燒得通紅，放在石砧上用力敲。每敲一下，就有火星和黑色的爐渣噴出來；鐵塊越打越小、越打越結實。',use:'爐子的溫度不夠讓鐵熔化，鐵和爐渣混成一團多孔的海綿。把它燒紅反覆鍛打，爐渣被擠出來，鐵被壓成緻密的一塊，才成為能用的熟鐵。兩塊海綿鐵只打得出一塊。',note:'世界上大多數地方，最早的鐵都是這樣一鎚一鎚打出來的。中國很早就把爐子蓋高、把風鼓足，讓鐵熔成鐵水直接流出來，走上了另一條路。'},
  {id:'concrete',name:'拌混凝土',kind:'chem',at:'table',hot:1,inputs:[['cement','sand','water']],out:{concrete:2},eqx:'水泥 + 水 → 水合矽酸鈣（硬化）',phen:'灰色的泥漿慢慢變稠、發熱，最後硬得像石頭，再泡水也不會散。',use:'水泥不是「乾了」才變硬，而是和水發生化學反應（水化），所以在水裡也能凝固。這和灰泥不一樣——灰泥是靠吸收空氣中的二氧化碳。',note:'反應會放熱。大型水壩灌漿時，還得埋冷卻水管幫它降溫。'},
  {id:'flour',name:'把穀物磨成粉',kind:'phys',at:'table',inputs:[['grain']],out:{flour:1},eqx:'穀物 → 麵粉（磨碎）',phen:'穀粒在石頭上磨成白色的細粉。',use:'只是顆粒變小，成分沒有變——物理變化。',note:''},
  {id:'dough',name:'揉麵團',kind:'phys',at:'table',inputs:[['flour','water']],out:{dough:1},eqx:'麵粉 + 水 → 麵團',phen:'粉和水揉成一團有彈性的麵團。',use:'麵粉裡的蛋白質吸水後互相拉在一起，形成有彈性的網（麵筋）。',note:''},
@@ -273,31 +273,31 @@ const REACTIONS=[
  {id:'ind_koh',name:'指示劑檢驗氫氧化鉀',kind:'chem',at:'table',col:'#b7c23a',inputs:[['indicator','koh'],['indicator','naoh']],out:{},eqx:'紫色 → 黃綠色（強鹼性）',phen:'紫色的指示劑變成黃綠色！',use:'強鹼讓顏色變化得比石灰水更明顯。',note:''},
  {id:'ind_h2so4',name:'指示劑檢驗強酸',kind:'chem',at:'table',col:'#e0393e',inputs:[['indicator','h2so4'],['indicator','hcl']],out:{},eqx:'紫色 → 紅色（強酸性）',phen:'紫色的指示劑變成鮮紅色！',use:'強酸讓指示劑變成紅色。',note:''},
  {id:'lye',name:'草木灰泡水',kind:'phys',at:'table',inputs:[['ash','water']],out:{lye:1},eqx:'草木灰 + 水 → 草木灰水（溶解、過濾）',phen:'灰沉到底部，上層的水略帶黃色，摸起來滑滑的。',use:'灰裡的碳酸鉀溶進水裡，不溶的雜質留下來。',note:''},
- {id:'causticize',name:'草木灰水加石灰水',kind:'chem',at:'table',ppt:1,inputs:[['lye','limewater'],['lye','slaked'],['ash','limewater'],['ash','slaked','water']],out:{koh:1,caco3:1},eq:'K2CO3 + Ca(OH)2 -> 2KOH + CaCO3',phen:'混合後出現白色沉澱，上層液體變得更滑、更「咬手」。',use:'沉澱是碳酸鈣；留在水裡的氫氧化鉀是比原來強得多的鹼。這是古人製造強鹼的方法。',note:'氫氧化鉀有腐蝕性。'},
+ {id:'causticize',name:'草木灰水加石灰水',kind:'chem',at:'table',ppt:1,inputs:[['lye','limewater'],['lye','slaked'],['ash','limewater'],['ash','slaked','water']],out:{koh:1,caco3:1},eq:'K2CO3 + Ca(OH)2 -> 2KOH + CaCO3',phen:'混合後出現白色沉澱，上層液體摸起來更滑，腐蝕性也更強。',use:'沉澱是碳酸鈣；留在水裡的氫氧化鉀是比原來強得多的鹼。這是古人製造強鹼的方法。',note:'氫氧化鉀有腐蝕性。'},
  {id:'juice',name:'榨甘蔗汁',kind:'phys',at:'table',inputs:[['sugarcane','water']],out:{juice:1},eqx:'甘蔗 + 水 → 糖水（溶解）',phen:'得到一罐甜甜的黃綠色汁液。',use:'糖溶在水裡，形成溶液。',note:''},
  {id:'ferment',name:'糖水發酵',kind:'chem',at:'table',indoor:1,clean:1,inputs:[['juice']],out:{wine:1,co2:1},eq:'C6H12O6 -> 2C2H5OH + 2CO2',phen:'靜置幾天，液面不斷冒出小氣泡，聞起來有酒味。',use:'空氣中的酵母菌把糖分解成酒精和二氧化碳。',note:'甘蔗裡的蔗糖會先被分解成葡萄糖和果糖（都是 C₆H₁₂O₆）再發酵。現實中要等上好幾天。'},
  {id:'caco3_hcl',name:'石灰石加鹽酸',kind:'chem',at:'table',inputs:[['caco3','hcl'],['caco3','acidlake']],out:{co2:1},eq:'CaCO3 + 2HCl -> CaCl2 + H2O + CO2',phen:'石頭表面冒出大量氣泡，慢慢變小。',use:'碳酸鹽遇到酸會放出二氧化碳。這也是實驗室製造二氧化碳的方法。',note:''},
  {id:'cuo_acid',name:'氧化銅加稀硫酸',kind:'chem',at:'table',inputs:[['cuo','h2so4']],out:{cuso4:1},eq:'CuO + H2SO4 -> CuSO4 + H2O',phen:'黑色粉末消失，溶液變成漂亮的藍色！',use:'金屬氧化物 + 酸 → 鹽 + 水。藍色來自銅離子。',note:'稍微加熱會反應得更快。'},
  {id:'fe_cuso4',name:'鐵放進硫酸銅溶液',kind:'chem',at:'table',col:'#bfe0c8',inputs:[['iron','cuso4'],['sponge','cuso4'],['pigiron','cuso4'],['steel','cuso4']],out:{copper:1,vitriol:1},eq:'Fe + CuSO4 -> FeSO4 + Cu',phen:'鐵的表面長出一層紅色的銅，藍色溶液漸漸變成淺綠色。',use:'鐵比銅活潑，把銅從溶液裡「趕」了出來。古人叫它「膽水煉銅」。',note:''},
  {id:'cu_hot_acid',name:'銅加硫酸加熱',kind:'chem',at:'heat',T:200,pot:1,inputs:[['copper','h2so4']],out:{cuso4:1},eq:'Cu + 2H2SO4 -> CuSO4 + SO2 + 2H2O',
-  phen:'一開始什麼事也沒有。水越煮越少，酸越來越濃，銅片表面開始冒出刺鼻的氣體，溶液慢慢變成藍色。',use:'冷的稀硫酸拿銅沒辦法；但加熱把水趕走以後，又濃又熱的硫酸能直接把銅氧化，生成硫酸銅，同時放出二氧化硫。',note:'這和「金屬把酸裡的氫趕出來」是不同的反應——冒出來的不是氫氣，是有毒的二氧化硫。現實中必須在抽風櫃裡做。'},
+  phen:'一開始什麼事也沒有。水越煮越少，酸越來越濃，銅片表面開始冒出刺鼻的氣體，溶液慢慢變成藍色。',use:'冷的稀硫酸拿銅沒辦法；但加熱把水趕走以後，又濃又熱的硫酸能直接把銅氧化，生成硫酸銅，同時放出二氧化硫。',note:'這和「金屬把酸裡的氫趕出來」是不同的反應——冒出來的不是氫氣，是有毒的二氧化硫。現實中必須在抽氣櫃裡做。'},
  {id:'actcarbon',name:'用水蒸氣活化木炭',kind:'chem',at:'heat',T:800,closed:1,inputs:[['charcoal','water']],out:{actcarbon:1},eq:'C + H2O -> CO + H2',phen:'悶在窯室裡的木炭被滾燙的水蒸氣一點一點「蛀」掉，剩下的部分佈滿了看不見的小孔，變得又輕又脆。',use:'高溫的水蒸氣會和碳反應，把一部分的碳變成氣體帶走。留下來的碳像海綿一樣全是孔洞——一小撮的表面積就有好幾座籃球場大，能把氣體和雜質牢牢吸在表面。',note:'這叫「吸附」，是物理變化。淨水器、口罩、冰箱除臭劑裡的黑色顆粒，都是活性碳。'},
  {id:'obs_actc_cold',name:'溫度不夠的木炭和水',kind:'obs',at:'heat',T:150,failOf:'actcarbon',lose:['water'],inputs:[['charcoal','water']],out:{},eqx:'（水只是蒸發了）',phen:'水燒乾了，木炭還是原來的木炭。',use:'水蒸氣要夠燙，才咬得動碳。',note:''},
  {id:'filament',name:'把纖維悶成碳絲',kind:'chem',at:'heat',T:800,closed:1,needs:'pottery',inputs:[['fiber']],out:{filament:1},eqx:'植物纖維 —(隔絕空氣加熱)→ 碳絲 + 水蒸氣 + 可燃氣體',phen:'把纖維埋在炭粉裡、封進有蓋的陶罐再燒。細細的纖維沒有燒掉，而是整條變黑、變硬，還保持著原來的形狀。',use:'和悶木炭是同一件事，只是要燒得更熱，碳絲才導得了電：沒有氧氣，纖維裡的氫和氧先跑掉，留下一條細細的碳。碳能導電，又耐高溫，是最早的燈絲。',note:'愛迪生試了六千多種材料，最後用的是日本京都的竹子悶成的碳絲，可以亮一千多個小時。'},
  {id:'lens',name:'把玻璃磨成透鏡',kind:'phys',at:'table',inputs:[['glass','sand']],out:{lens:1},eqx:'玻璃 —(用細沙研磨)→ 透鏡',phen:'玻璃片在沾濕的細沙上一圈一圈地磨。磨了很久很久，中間厚、邊緣薄，對著太陽能把光聚成一個亮點。',use:'石英砂比玻璃硬，所以磨得動玻璃。光從空氣進到玻璃會偏折；把玻璃磨成弧面，就能讓光線往中間集中。',note:'十七世紀的磨鏡師傅磨一片好透鏡要好幾天。'},
  {id:'rochelle',name:'製作酒石晶體',kind:'chem',at:'heat',T:80,pot:1,inputs:[['tartar','natron','water'],['tartar','sodawater'],['tartar','naoh']],out:{rochelle:1},eqx:'酒石（酒石酸氫鉀）+ 含鈉的鹼（碳酸鈉或氫氧化鈉）→ 酒石酸鉀鈉',phen:'酒石在溫熱的鹼水裡冒著細泡溶掉了。放涼以後，杯底慢慢長出一顆透明的大晶體。',use:'酒石是酸性的鹽，遇到碳酸鈉會冒二氧化碳，生成更容易溶解、也更容易長成大晶體的酒石酸鉀鈉。這種晶體一被擠壓就產生電，一通電就振動。',note:'這叫「壓電效應」。早期的麥克風、耳機和唱針，用的就是這種晶體。'},
- {id:'caramel',name:'把糖水熬成焦糖',kind:'chem',at:'heat',T:170,pot:1,inputs:[['juice']],out:{caramel:1},eqx:'蔗糖 —(約 170 °C)→ 焦糖 + 水',phen:'水先滾乾，糖漿從透明變成金黃、再變成深褐色，冒出又甜又苦的香氣。',use:'糖受熱到一百七十度左右會分解、互相結合，變成幾百種有顏色、有香氣的新物質。這是化學變化——焦糖再也變不回白糖。',note:'再燒下去就只剩黑色的碳了：糖是碳、氫、氧組成的。'},
+ {id:'caramel',name:'把糖水熬成焦糖',kind:'chem',at:'heat',T:170,pot:1,inputs:[['juice']],out:{caramel:1},eqx:'蔗糖 —(約 170 °C)→ 焦糖 + 水',phen:'水先煮乾，糖漿從透明變成金黃、再變成深褐色，冒出又甜又苦的香氣。',use:'糖受熱到一百七十度左右會分解、互相結合，變成幾百種有顏色、有香氣的新物質。這是化學變化——焦糖再也變不回白糖。',note:'再燒下去就只剩黑色的碳了：糖是碳、氫、氧組成的。'},
  {id:'cola',name:'調一瓶可樂',kind:'phys',at:'table',inputs:[['caramel','carbonic']],out:{cola:1},eqx:'焦糖 + 碳酸水 → 可樂（混合）',phen:'褐色的糖漿在冒泡的水裡化開。喝一口——氣泡在舌頭上炸開，甜中帶一點苦。',use:'汽水的「氣」就是溶在水裡的二氧化碳。打開瓶子壓力變小，二氧化碳就跑出來。',note:'真正的可樂還加了磷酸和香料。配方是商業機密。'},
  {id:'unslake',lab:1,name:'加熱熟石灰',kind:'chem',at:'heat',T:520,inputs:[['slaked']],out:{quicklime:1},eq:'Ca(OH)2 -> CaO + H2O',phen:'白色粉末冒出水氣，變得更乾、更輕。',use:'熟石灰加熱到五百多度會把水吐出來，變回生石灰。加水變熟石灰、加熱變回生石灰——這個反應可以來回走。',note:'所以灰泥砌的爐子，內壁其實一直在失水、吸水之間循環。'},
  {id:'dry_lime',name:'煮乾石灰水',kind:'phys',at:'heat',T:100,pot:1,not:['oil'],inputs:[['limewater']],out:{slaked:1},eqx:'澄清石灰水 → 水蒸氣 + 熟石灰（析出）',phen:'水煮乾了，鍋底留下一層薄薄的白色粉末。',use:'石灰水是熟石灰溶在水裡。把水趕走，溶質就留下來——和煮海水得到食鹽是同一個道理。',note:'氫氧化鈣很難溶，所以留下來的粉末只有一點點。'},
  {id:'roast_vitriol',name:'在火上直接燒綠礬',kind:'chem',at:'heat',T:480,inputs:[['vitriol']],out:{hematite:1},eqx:'硫酸亞鐵 —(加熱)→ 氧化鐵 + 二氧化硫 + 三氧化硫',phen:'藍綠色的晶體先變白，再變成紅褐色的粉末，同時冒出嗆鼻的白煙，一下就散掉了。',use:'綠礬受熱分解，留下的紅色粉末是氧化鐵（鐵紅），和赤鐵礦是同一種東西。真正值錢的是那陣白煙——可惜在敞開的火上，它全跑掉了。',note:'如果能把那陣煙接住、讓它溶進水裡呢？'},
  {id:'carb_acid',name:'碳酸鹽遇到酸',kind:'chem',at:'table',inputs:[['natron','vinegar'],['natron','hcl'],['natron','h2so4'],['lye','vinegar'],['lye','hcl'],['lye','h2so4'],['sodawater','vinegar'],['sodawater','hcl'],['sodawater','h2so4'],['ash','vinegar'],['ash','hcl'],['ash','h2so4'],['natron','h2so3'],['sodawater','h2so3'],['lye','h2so3'],['natron','acidlake'],['lye','acidlake'],['ash','acidlake']],out:{co2:1},eqx:'碳酸鹽 + 酸 → 鹽 + 水 + 二氧化碳',phen:'一碰到酸就嘶嘶作響，冒出大量氣泡。',use:'天然鹼和鹼湖水裡是碳酸鈉，草木灰和草木灰水裡是碳酸鉀，貝殼是碳酸鈣——名字裡有「碳酸」的，遇到酸都會放出二氧化碳。',note:'這是檢驗碳酸鹽最簡單的方法。'},
  {id:'obs_caco3_h2so4',name:'石灰石加稀硫酸',kind:'obs',at:'table',inputs:[['caco3','h2so4']],out:{},eqx:'CaCO₃ + H₂SO₄ → CaSO₄（微溶，包住表面）+ H₂O + CO₂',phen:'冒了幾個氣泡，很快就停了。石頭表面蓋上一層白白的東西。',use:'反應生成的硫酸鈣很難溶於水，像一層殼包住石灰石，酸碰不到裡面，反應就停了。換成鹽酸或醋就不會這樣。',note:'所以實驗室製二氧化碳用的是鹽酸，不用硫酸。'},
- {id:'neutral3',name:'酸鹼中和',kind:'chem',at:'table',hot:1,inputs:[['h2so4','limewater'],['hcl','limewater'],['vinegar','limewater'],['h2so4','koh'],['hcl','koh'],['vinegar','koh'],['h2so4','naoh'],['vinegar','naoh'],['slaked','h2so4'],['slaked','hcl'],['slaked','vinegar'],['quicklime','hcl'],['quicklime','h2so4'],['quicklime','vinegar'],['h2so3','naoh'],['h2so3','koh'],['acidlake','naoh'],['acidlake','koh'],['acidlake','limewater'],['acidlake','slaked']],out:{},eqx:'酸 + 鹼 → 鹽 + 水',phen:'兩種液體倒在一起，杯子微微發熱。看起來還是一杯水，但酸不再酸、鹼不再滑了。',use:'酸和鹼會互相抵消，生成鹽和水，並放出熱。先滴幾滴紫甘藍指示劑再混合，可以看到顏色一路變回紫色。',note:'硫酸加石灰水會出現白色混濁，那是難溶的硫酸鈣（石膏）。'},
+ {id:'neutral3',name:'酸鹼中和',kind:'chem',at:'table',hot:1,inputs:[['h2so4','limewater'],['hcl','limewater'],['vinegar','limewater'],['h2so4','koh'],['hcl','koh'],['vinegar','koh'],['h2so4','naoh'],['vinegar','naoh'],['slaked','h2so4'],['slaked','hcl'],['slaked','vinegar'],['quicklime','hcl'],['quicklime','h2so4'],['quicklime','vinegar'],['h2so3','naoh'],['h2so3','koh'],['acidlake','naoh'],['acidlake','koh'],['acidlake','limewater'],['acidlake','slaked']],out:{},eqx:'酸 + 鹼 → 鹽 + 水',phen:'兩種液體倒在一起，杯子微微發熱。看起來還是一杯水，但酸不再酸、鹼不再滑了。',use:'酸和鹼會互相抵消，生成鹽和水，並放出熱。先滴幾滴紫色高麗菜指示劑再混合，可以看到顏色一路變回紫色。',note:'硫酸加石灰水會出現白色混濁，那是難溶的硫酸鈣（石膏）。'},
  {id:'metal_hcl',name:'金屬與稀鹽酸',kind:'chem',at:'table',inputs:[['iron','hcl'],['sponge','hcl'],['zinc','hcl'],['pigiron','hcl'],['steel','hcl'],['tin','hcl'],['iron','acidlake'],['sponge','acidlake'],['pigiron','acidlake'],['zinc','acidlake']],out:{h2:1},eqx:'活潑金屬 + 鹽酸 → 金屬的氯化物 + 氫氣',phen:'金屬表面冒出氣泡，慢慢變小。鋅冒得比鐵快得多。',use:'和稀硫酸一樣，鹽酸裡的氫也會被比氫活潑的金屬趕出來。',note:'錫也會冒泡，只是比鐵慢。銅放進鹽酸裡，一樣沒有動靜。'},
  {id:'mal_acid',name:'孔雀石加稀硫酸',kind:'chem',at:'table',inputs:[['malachite','h2so4']],out:{cuso4:2,co2:1},eq:'Cu2(OH)2CO3 + 2H2SO4 -> 2CuSO4 + CO2 + 3H2O',phen:'綠色的石頭冒著氣泡溶進酸裡，溶液變成漂亮的藍色。',use:'孔雀石是鹼式碳酸銅：有「碳酸」，所以遇酸冒二氧化碳；有銅，所以溶液變藍。不必先燒成氧化銅，酸可以直接把銅「泡」出來。',note:'現代的銅礦場有一大部分就是用酸把銅從礦石裡淋洗出來，再用電把銅鍍回來。'},
  {id:'obs_ash_heat',name:'把草木灰再燒一次',kind:'obs',at:'heat',T:600,alone:1,inputs:[['ash']],out:{},eqx:'（碳酸鉀很耐熱，沒有分解）',phen:'灰還是灰。燒得通紅，冷了以後一點也沒變。',use:'草木灰的主要成分是碳酸鉀。同樣是碳酸鹽，貝殼裡的碳酸鈣八百多度就分解了，碳酸鉀卻要到一千兩百度以上——不是每一種碳酸鹽都燒得動。',note:'天然鹼（碳酸鈉）也一樣耐熱。'},
- {id:'obs_seawater',name:'用海水代替淡水',kind:'obs',at:'none',inputs:[],out:{},eqx:'（反應照樣發生，但鹽留在成品裡）',phen:'看起來和用淡水做的差不多。可是乾了以後，表面浮出一層白白的鹽霜，摸起來潮潮的。',use:'海水每一百份裡大約有三份半的鹽。水參加反應或蒸發以後，鹽全留在成品裡：灰泥會吸潮、鬆掉，溶液不純，吃的東西鹹得不能入口。',note:'生石灰加海水一樣會發熱變成熟石灰，只是裡面混了鹽，不能用了。化學實驗講究「純」，就是這個原因。'},
+ {id:'obs_seawater',name:'用海水代替淡水',kind:'obs',at:'none',inputs:[],out:{},eqx:'（反應照樣發生，但鹽留在成品裡）',phen:'看起來和用淡水做的差不多。可是乾了以後，表面浮出一層白白的鹽霜，摸起來潮潮的。',use:'海水每一百份裡大約有三份半的鹽。水參加反應或蒸發以後，鹽全留在成品裡：灰泥會吸收濕氣、變得鬆散，溶液不純，吃的東西鹹得不能入口。',note:'生石灰加海水一樣會發熱變成熟石灰，只是裡面混了鹽，不能用了。化學實驗講究「純」，就是這個原因。'},
  {id:'fe_acid',name:'鐵加稀硫酸',kind:'chem',at:'table',col:'#cfe6d0',inputs:[['iron','h2so4'],['sponge','h2so4'],['pigiron','h2so4'],['steel','h2so4']],out:{vitriol:1,h2:1},eq:'Fe + H2SO4 -> FeSO4 + H2',phen:'鐵的表面冒出氣泡，溶液變成淺綠色。',use:'活潑的金屬能把酸裡的氫趕出來，變成氫氣。',note:'1766 年卡文迪西就是這樣發現氫氣的。'},
  {id:'zn_acid',name:'鋅加稀硫酸',kind:'chem',at:'table',inputs:[['zinc','h2so4']],out:{znso4:1,h2:1},eq:'Zn + H2SO4 -> ZnSO4 + H2',phen:'鋅的表面劇烈冒泡，比鐵快得多。',use:'鋅比鐵更活潑，所以反應更快。實驗室常用這個方法製造氫氣。',note:''},
  {id:'zn_cuso4',name:'鋅放進硫酸銅溶液',kind:'chem',at:'table',inputs:[['zinc','cuso4']],out:{copper:1,znso4:1},eq:'Zn + CuSO4 -> ZnSO4 + Cu',phen:'鋅的表面長出紅色的銅，藍色溶液褪成無色。',use:'鋅比銅活潑。金屬活性：鋅 > 鐵 > 銅。',note:''},
@@ -308,7 +308,7 @@ const REACTIONS=[
  {id:'bleach',name:'製作漂白水',kind:'chem',at:'table',inputs:[['cl2','naoh'],['clwater','naoh']],out:{bleach:1},eq:'Cl2 + 2NaOH -> NaClO + NaCl + H2O',phen:'黃綠色的氣體通進氫氧化鈉溶液，顏色消失了，溶液帶著一股熟悉的消毒水味。',use:'氯氣和鹼反應，生成次氯酸鈉，就是家用漂白水的主要成分。電解食鹽水正好同時得到氯氣和氫氧化鈉——兩個產物湊在一起，就是一瓶漂白水。',note:'回屋裡用它消毒發酵罐，比洗手更能防止雜菌污染。'},
  {id:'bleach_acid',name:'漂白水遇到酸',kind:'chem',at:'table',inputs:[['bleach','hcl'],['bleach','vinegar'],['bleach','h2so4'],['bleach','acidlake']],out:{cl2:1},eq:'NaClO + 2HCl -> NaCl + Cl2 + H2O',phen:'溶液冒出氣泡，一股刺鼻的黃綠色氣體湧了出來！',use:'漂白水碰到酸，次氯酸根會變回氯氣跑出來。氯氣有毒，吸進去會傷害呼吸道。',note:'⚠️ 家裡的漂白水絕對不能和浴廁清潔劑（含鹽酸）混用，每年都有人因此中毒。'},
  /* ===== v2.19 補齊的反應 ===== */
- {id:'causticize_na',name:'天然鹼加石灰水',kind:'chem',at:'table',ppt:1,inputs:[['natron','limewater'],['sodawater','limewater'],['natron','slaked','water'],['sodawater','slaked']],out:{naoh:1,caco3:1},eq:'Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3',phen:'混合後出現白色沉澱，上層的液體摸起來更滑、更「咬手」。',use:'和草木灰水加石灰水是同一個反應，只是把鉀換成鈉：沉下去的是碳酸鈣，留在水裡的是氫氧化鈉。十九世紀的工廠就是這樣把蘇打變成燒鹼，後來才改用電解食鹽水。',note:'氫氧化鈉有強腐蝕性，現實中要戴手套和護目鏡。'},
+ {id:'causticize_na',name:'天然鹼加石灰水',kind:'chem',at:'table',ppt:1,inputs:[['natron','limewater'],['sodawater','limewater'],['natron','slaked','water'],['sodawater','slaked']],out:{naoh:1,caco3:1},eq:'Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3',phen:'混合後出現白色沉澱，上層的液體摸起來更滑，腐蝕性也更強。',use:'和草木灰水加石灰水是同一個反應，只是把鉀換成鈉：沉下去的是碳酸鈣，留在水裡的是氫氧化鈉。十九世紀的工廠就是這樣把蘇打變成燒鹼，後來才改用電解食鹽水。',note:'氫氧化鈉有強腐蝕性，現實中要戴手套和護目鏡。'},
  {id:'ore_acid',name:'碳酸鹽礦石遇到酸',kind:'chem',at:'table',inputs:[['malachite','hcl'],['malachite','vinegar'],['smithsonite','hcl'],['smithsonite','vinegar'],['egg','hcl'],['egg','acidlake']],out:{co2:1},eqx:'碳酸鹽 + 酸 → 鹽 + 水 + 二氧化碳',phen:'表面冒出一串串氣泡。泡孔雀石的那杯，溶液染成了藍綠色。',use:'孔雀石、菱鋅礦、蛋殼，成分裡都有「碳酸」，遇到酸都會放出二氧化碳。銅的化合物溶在水裡，大多帶著藍綠色。',note:'用醋的話冒得慢很多——醋是弱酸。'},
  {id:'smith_acid',name:'菱鋅礦加稀硫酸',kind:'chem',at:'table',inputs:[['smithsonite','h2so4']],out:{znso4:1,co2:1},eq:'ZnCO3 + H2SO4 -> ZnSO4 + H2O + CO2',phen:'礦石冒著氣泡溶進酸裡，留下一杯無色的溶液。',use:'不必先把鋅煉出來，酸就能直接把礦石裡的鋅溶出來，得到硫酸鋅。',note:'現代的鋅大多是這樣先溶成硫酸鋅，再用電把鋅鍍出來。'},
  {id:'zno_acid',name:'氧化鋅加稀硫酸',kind:'chem',at:'table',inputs:[['zno','h2so4']],out:{znso4:1},eq:'ZnO + H2SO4 -> ZnSO4 + H2O',phen:'白色粉末慢慢溶掉，留下無色的溶液。',use:'金屬氧化物 + 酸 → 鹽 + 水，和氧化銅加稀硫酸是同一類反應。鋅的鹽沒有顏色，不像銅那麼藍。',note:''},
@@ -319,10 +319,10 @@ const REACTIONS=[
  {id:'h2so3_lime',name:'亞硫酸加石灰水',kind:'chem',at:'table',ppt:1,inputs:[['h2so3','limewater']],out:{},eq:'H2SO3 + Ca(OH)2 -> CaSO3 + 2H2O',phen:'混合後出現白色混濁。',use:'酸鹼中和，生成難溶的亞硫酸鈣。發電廠的煙囪就是用石灰漿把二氧化硫抓下來，減少酸雨。',note:''},
  {id:'metal_vinegar',name:'金屬泡醋',kind:'chem',at:'table',inputs:[['iron','vinegar'],['sponge','vinegar'],['pigiron','vinegar'],['zinc','vinegar']],out:{h2:1},eq:'Zn + 2CH3COOH -> Zn(CH3COO)2 + H2',phen:'過了好一陣子，金屬表面才冒出零星的小氣泡。',use:'醋是弱酸，比氫活潑的金屬一樣能把它的氫趕出來，只是慢得多。用鐵鍋煮醋會溶出一點鐵，就是這個道理。',note:''},
  {id:'sn_cuso4',name:'錫放進硫酸銅溶液',kind:'chem',at:'table',inputs:[['tin','cuso4']],out:{copper:1},eq:'Sn + CuSO4 -> SnSO4 + Cu',phen:'銀白色的錫表面慢慢鍍上一層紅色的銅，藍色變淡了。',use:'錫比銅活潑，也能把銅從溶液裡趕出來，只是比鐵和鋅慢。',note:''},
- {id:'zn_vitriol',name:'鋅放進綠礬溶液',kind:'chem',at:'table',inputs:[['zinc','vitriol','water']],out:{znso4:1},eq:'Zn + FeSO4 -> ZnSO4 + Fe',phen:'鋅片表面長出一層黑色的細粉，淺綠色的溶液慢慢褪成無色。',use:'鋅比鐵活潑，把鐵從溶液裡趕了出來。析出的鐵是極細的黑色粉末，收集不起來。',note:'鍍鋅的鐵皮不容易生鏽，也是因為鋅比鐵活潑：要被氧化，鋅會先頂上去。'},
- {id:'obs_no_displace',name:'不夠活潑的金屬',kind:'obs',at:'table',inputs:[['copper','znso4'],['iron','znso4'],['sponge','znso4'],['tin','znso4'],['copper','vitriol','water']],out:{},eqx:'（沒有反應）',phen:'泡了很久，金屬表面還是亮亮的，溶液顏色也沒變。',use:'金屬只能把「比自己不活潑」的金屬從溶液裡趕出來。活性大小：鉀 > 鈉 > 鋅 > 鐵 > 錫 > 氫 > 銅。銅趕不動鋅和鐵，鐵和錫也趕不動鋅。',note:'材料沒有壞，撈起來還能再用。'},
+ {id:'zn_vitriol',name:'鋅放進綠礬溶液',kind:'chem',at:'table',inputs:[['zinc','vitriol','water']],out:{znso4:1},eq:'Zn + FeSO4 -> ZnSO4 + Fe',phen:'鋅片表面長出一層黑色的細粉，淺綠色的溶液慢慢褪成無色。',use:'鋅比鐵活潑，把鐵從溶液裡趕了出來。析出的鐵是極細的黑色粉末，收集不起來。',note:'鍍鋅的鐵皮不容易生鏽，也是因為鋅比鐵活潑：鋅會先被氧化，底下的鐵就受到保護。'},
+ {id:'obs_no_displace',name:'不夠活潑的金屬',kind:'obs',at:'table',inputs:[['copper','znso4'],['iron','znso4'],['sponge','znso4'],['tin','znso4'],['copper','vitriol','water']],out:{},eqx:'（沒有反應）',phen:'泡了很久，金屬表面還是亮亮的，溶液顏色也沒變。',use:'金屬只能把「比自己不活潑」的金屬從溶液裡趕出來。活性大小：鉀 > 鈉 > 鋅 > 鐵 > 錫 > 氫 > 銅。銅沒辦法把鋅和鐵趕出來，鐵和錫也沒辦法把鋅趕出來。',note:'材料沒有壞，撈起來還能再用。'},
  {id:'cu_oh',name:'硫酸銅加強鹼',kind:'chem',at:'table',ppt:1,col:'#4a90d9',inputs:[['naoh','cuso4'],['koh','cuso4']],out:{},eq:'CuSO4 + 2NaOH -> Cu(OH)2 + Na2SO4',phen:'藍色溶液裡立刻生成一團一團淺藍色、像棉絮一樣的沉澱。',use:'銅離子和氫氧根結合成不溶於水的氫氧化銅，就沉了下來。要檢驗溶液裡有沒有銅，常用這一招。',note:'把這團藍色沉澱加熱，會變成黑色的氧化銅。'},
- {id:'bordeaux',name:'調製波爾多液',kind:'chem',at:'table',ppt:1,col:'#7fb6e0',inputs:[['limewater','cuso4'],['slaked','cuso4']],out:{},eq:'CuSO4 + Ca(OH)2 -> Cu(OH)2 + CaSO4',phen:'藍色溶液變成一缸天藍色、糊糊的懸濁液。',use:'1880 年代，法國波爾多的葡萄園在路邊的葡萄上噴石灰和硫酸銅，本來是要嚇阻路人偷摘，卻發現那些葡萄不長黴病。銅離子對黴菌有毒，石灰讓它黏在葉子上、不被雨沖走。這是人類最早的殺菌農藥之一，果農到現在還在用。',note:''},
+ {id:'bordeaux',name:'調製波爾多液',kind:'chem',at:'table',ppt:1,col:'#7fb6e0',inputs:[['limewater','cuso4'],['slaked','cuso4']],out:{},eq:'CuSO4 + Ca(OH)2 -> Cu(OH)2 + CaSO4',phen:'藍色溶液變成一缸天藍色、糊糊的懸浮液。',use:'1880 年代，法國波爾多的葡萄園在路邊的葡萄上噴石灰和硫酸銅，本來是要嚇阻路人偷摘，卻發現那些葡萄沒有發霉生病。銅離子對黴菌有毒，石灰讓它黏在葉子上、不被雨沖走。這是人類最早的殺菌農藥之一，果農到現在還在用。',note:''},
  {id:'fe_oh',name:'綠礬加鹼',kind:'chem',at:'table',ppt:1,col:'#8a9a6a',inputs:[['naoh','vitriol'],['koh','vitriol'],['limewater','vitriol']],out:{pig_yellow:1},eq:'FeSO4 + 2NaOH -> Fe(OH)2 + Na2SO4',phen:'出現灰綠色的沉澱。放著放著，表面慢慢變成紅褐色。',use:'先生成灰綠色的氫氧化亞鐵；它碰到空氣裡的氧，又被氧化成紅褐色的氫氧化鐵——和鐵生鏽是同一家人。',note:'把沉澱濾出來曬乾，就是黃色的顏料「鐵黃」。'},
  {id:'zn_oh',name:'硫酸鋅加強鹼',kind:'chem',at:'table',ppt:1,col:'#f2f2ee',inputs:[['naoh','znso4'],['koh','znso4']],out:{},eq:'ZnSO4 + 2NaOH -> Zn(OH)2 + Na2SO4',phen:'無色溶液裡出現白色的沉澱。',use:'鋅離子遇到氫氧根，生成白色的氫氧化鋅。和銅（藍）、鐵（灰綠轉紅褐）比一比：看沉澱的顏色，就能猜出溶液裡是哪一種金屬。',note:''},
  {id:'cu_co3',name:'硫酸銅遇到碳酸鹽',kind:'chem',at:'table',ppt:1,col:'#3fae86',inputs:[['natron','cuso4'],['sodawater','cuso4'],['lye','cuso4'],['ash','cuso4']],out:{co2:1},eq:'2CuSO4 + 2Na2CO3 + H2O -> Cu2(OH)2CO3 + 2Na2SO4 + CO2',phen:'冒出一點氣泡，生成一團藍綠色的沉澱。',use:'這團沉澱是鹼式碳酸銅——和孔雀石、銅器上的銅綠是同一種東西。從礦石煉成的銅，又繞回了礦石。',note:'沉澱又細又少，撈不起來。'},
@@ -331,10 +331,10 @@ const REACTIONS=[
  {id:'co2_naoh',name:'氫氧化鈉吸收二氧化碳',kind:'chem',at:'table',inputs:[['co2','naoh']],out:{natron:1},eq:'2NaOH + CO2 -> Na2CO3 + H2O',phen:'氣體被吸得一乾二淨。把溶液蒸乾，留下白色的粉末。',use:'氫氧化鈉吸收二氧化碳，變成碳酸鈉——就是天然鹼。燒鹼放久了會變成蘇打，所以要密封保存。',note:''},
  {id:'egg_ethanol',name:'雞蛋泡酒精',kind:'chem',at:'table',inputs:[['egg','ethanol']],out:{},eqx:'蛋白質 —(酒精)→ 凝固',phen:'透明的蛋白變成白色、不透明的固體。沒有加熱，蛋卻「熟」了。',use:'酒精和加熱一樣，會讓蛋白質變形、凝固。細菌也是由蛋白質組成的，所以酒精能殺菌。',note:'消毒用的酒精濃度約 75%；太濃反而只把細菌表面凝固，裡面殺不死。'},
  {id:'pidan',name:'用強鹼醃蛋',kind:'chem',at:'table',inputs:[['egg','naoh'],['egg','koh'],['egg','lye','slaked']],out:{},eqx:'蛋白質 —(強鹼)→ 凝固',phen:'泡了一陣子，蛋白變成透明的茶褐色果凍，蛋黃變成墨綠色。',use:'這就是皮蛋。強鹼和加熱、酒精一樣，能讓蛋白質變性凝固。傳統做法是用石灰、草木灰和鹽調成泥裹在蛋外面——石灰和草木灰在泥裡，就變成了氫氧化鉀。',note:'現實中要醃上一個月左右。'},
- {id:'soap_hard',name:'肥皂遇到硬水',kind:'chem',at:'table',ppt:1,inputs:[['soap','seawater'],['soap','limewater']],out:{},eqx:'肥皂（脂肪酸鈉）+ 鈣、鎂離子 → 皂垢（不溶於水）',phen:'怎麼搓都搓不出泡沫，水面浮起一層灰白色的渣。',use:'海水和石灰水裡有很多鈣、鎂離子，把肥皂變成不溶於水的鈣皂、鎂皂，就是浴室裡洗不掉的皂垢。含鈣、鎂多的水叫「硬水」。',note:'在海上用一般肥皂洗不乾淨，所以船上要用特製的「海水皂」。'},
+ {id:'soap_hard',name:'肥皂遇到硬水',kind:'chem',at:'table',ppt:1,inputs:[['soap','seawater'],['soap','limewater']],out:{},eqx:'肥皂（脂肪酸鈉）+ 鈣、鎂離子 → 皂垢（不溶於水）',phen:'怎麼搓都搓不出泡沫，水面浮起一層灰白色的皂垢。',use:'海水和石灰水裡有很多鈣、鎂離子，把肥皂變成不溶於水的鈣皂、鎂皂，就是浴室裡洗不掉的皂垢。含鈣、鎂多的水叫「硬水」。',note:'在海上用一般肥皂洗不乾淨，所以船上要用特製的「海水皂」。'},
  {id:'soap_acid',name:'肥皂遇到酸',kind:'chem',at:'table',inputs:[['soap','vinegar'],['soap','hcl']],out:{},eqx:'脂肪酸鈉 + 酸 → 脂肪酸（不溶於水）+ 鈉鹽',phen:'肥皂水變混濁，表面浮起一層油油的白色東西，再也搓不出泡沫。',use:'酸把肥皂變回不溶於水的脂肪酸，肥皂就失效了。肥皂水是鹼性的，碰到酸會被中和掉。',note:''},
  {id:'rust',name:'鐵泡在水裡',kind:'chem',at:'table',inputs:[['iron','water'],['sponge','water'],['iron','seawater'],['sponge','seawater'],['iron','brine']],out:{hematite:1},eq:'4Fe + 3O2 + 6H2O -> 4Fe(OH)3',phen:'放了一陣子，鐵的表面長出一層紅褐色、鬆鬆的鏽，一刮就掉。泡在鹽水裡的鏽得特別快。',use:'鐵同時碰到水和空氣裡的氧，就會生鏽。鐵鏽是含水的氧化鐵，脫了水就和赤鐵礦一樣——鐵又繞回了礦石。',note:'塗油、上漆、鍍鋅，都是為了把鐵和水、空氣隔開。現實中要放上好幾天。'},
- {id:'obs_insol',name:'放進水裡攪一攪',kind:'obs',at:'table',inputs:[['sand','water'],['quartz','water'],['caco3','water'],['sulfur','water'],['charcoal','water'],['oil','water'],['glass','water']],out:{},eqx:'（不溶於水）',phen:'攪了半天，東西還是原樣：沙和石頭沉在底下，硫磺粉和油浮在上面。',use:'不是每種東西都溶得進水。沙、石灰石、硫磺、木炭、油都不溶於水；食鹽、糖、天然鹼就溶得很快。能不能溶在水裡，是物質的特性之一。',note:'材料沒有壞，撈起來還能再用。'},
+ {id:'obs_insol',name:'放進水裡攪一攪',kind:'obs',at:'table',inputs:[['sand','water'],['quartz','water'],['caco3','water'],['sulfur','water'],['charcoal','water'],['oil','water'],['glass','water']],out:{},eqx:'（不溶於水）',phen:'攪了半天，東西還是原樣：沙和石頭沉在底下，硫磺粉和油浮在上面。',use:'不是每種東西都能溶在水裡。沙、石灰石、硫磺、木炭、油都不溶於水；食鹽、糖、天然鹼就溶得很快。能不能溶在水裡，是物質的特性之一。',note:'材料沒有壞，撈起來還能再用。'},
  {id:'obs_dissolve',name:'溶在水裡',kind:'obs',at:'table',inputs:[['natron','water'],['ethanol','water']],out:{},eqx:'（溶解，沒有產生新物質）',phen:'白色的天然鹼很快就溶得看不見了；酒精倒進水裡，一下就混在一起，分不出界線。',use:'溶解是物理變化：東西只是散進水裡，沒有變成新的物質。把水蒸發掉，就能拿回原來的東西。',note:'想用天然鹼溶液，就把天然鹼、淡水和其他材料一起放進陶缽。這次的材料沒有用掉。'},
  {id:'ind_neutral',name:'指示劑遇到中性的東西',kind:'chem',at:'table',col:'#8e44ad',inputs:[['indicator','water'],['indicator','brine'],['indicator','salt'],['indicator','ethanol'],['indicator','juice']],out:{},eqx:'紫色 → 紫色（中性）',phen:'紫色的指示劑一點也沒變。',use:'淡水、食鹽水、酒精、糖水都是中性的：不酸也不鹼。指示劑不變色，也是一種結果。',note:''},
  {id:'ind_carb',name:'指示劑檢驗天然鹼、草木灰',kind:'chem',at:'table',col:'#3f8f7a',inputs:[['indicator','natron'],['indicator','ash']],out:{},eqx:'紫色 → 藍綠色（鹼性）',phen:'粉末一溶進去，紫色就變成藍綠色。',use:'碳酸鈉和碳酸鉀是「鹽」，不是鹼；但它們溶在水裡會讓水變成鹼性。所以古人拿它們來洗衣服、做肥皂。',note:''},
@@ -346,7 +346,7 @@ const REACTIONS=[
  {id:'h2_cuo',lab:1,name:'氫氣還原氧化銅',kind:'chem',at:'heat',T:300,inputs:[['cuo','h2']],out:{copper:1,water:1},eq:'CuO + H2 -> Cu + H2O',phen:'黑色粉末從邊緣開始變紅，管壁上出現水珠。',use:'氫氣和碳一樣能把氧搶走，自己變成水。被搶走氧的氧化銅還原成銅，氫氣則被氧化——這是最經典的氧化還原實驗之一。',note:'要先通一陣子氫氣把空氣趕走再加熱，否則可能爆炸。'},
  {id:'h2_fe',name:'氫氣還原鐵礦',kind:'chem',at:'heat',T:800,inputs:[['hematite','h2'],['magnetite','h2']],out:{sponge:1},eq:'Fe2O3 + 3H2 -> 2Fe + 3H2O',phen:'紅褐色的礦石變成灰黑色的海綿鐵。冒出來的不是二氧化碳，而是水蒸氣。',use:'用碳煉鐵會放出大量二氧化碳；改用氫，排出來的只有水。這就是現在各國正在試的「綠色煉鋼」。',note:'前提是氫氣得用不排碳的電來電解。'},
  {id:'na_cl2',lab:1,name:'鈉在氯氣中燃燒',kind:'chem',at:'heat',T:150,inputs:[['sodium','cl2']],out:{salt:1},eq:'2Na + Cl2 -> 2NaCl',phen:'熔化的鈉在黃綠色的氯氣裡燒出耀眼的黃色火焰，冒著白煙，瓶底積了一層白色粉末。',use:'白色粉末是氯化鈉——食鹽。一種碰到水就爆炸的金屬，加上一種有毒的氣體，變成每天吃的鹽。化合物的性質，可以和組成它的元素完全不同。',note:'現實中非常危險，只能由專業人員示範。'},
- {id:'metal_cl2',lab:1,name:'金屬在氯氣中燃燒',kind:'chem',at:'heat',T:250,inputs:[['iron','cl2'],['sponge','cl2'],['copper','cl2']],out:{},eqx:'金屬 + 氯氣 → 金屬氯化物',phen:'燒熱的金屬伸進氯氣裡就燒了起來，冒出棕黃色的濃煙。',use:'氯氣非常活潑，連不太活潑的銅都能直接和它化合。鐵生成棕褐色的氯化鐵，銅生成棕黃色的氯化銅。',note:'現實中有毒，只能在通風櫥裡做。'},
+ {id:'metal_cl2',lab:1,name:'金屬在氯氣中燃燒',kind:'chem',at:'heat',T:250,inputs:[['iron','cl2'],['sponge','cl2'],['copper','cl2']],out:{},eqx:'金屬 + 氯氣 → 金屬氯化物',phen:'燒熱的金屬伸進氯氣裡就燒了起來，冒出棕黃色的濃煙。',use:'氯氣非常活潑，連不太活潑的銅都能直接和它化合。鐵生成棕褐色的氯化鐵，銅生成棕黃色的氯化銅。',note:'現實中有毒，只能在抽氣櫃裡做。'},
  {id:'zn_o2',lab:1,name:'鋅在氧氣中燃燒',kind:'chem',at:'heat',T:420,fresh:1,inputs:[['zinc','o2']],out:{zno:1},eq:'2Zn + O2 -> 2ZnO',phen:'鋅燒出藍綠色的火焰，飄起一團團像棉絮的白色粉末。',use:'白色的是氧化鋅，鍊金術士叫它「哲學家的羊毛」。鋅好不容易才從氧化鋅煉出來，一碰到氧又燒回去——所以煉鋅一定要隔絕空氣。',note:''},
  {id:'fe_s',lab:1,name:'鐵和硫一起加熱',kind:'chem',at:'heat',T:300,inputs:[['iron','sulfur'],['sponge','sulfur']],out:{},eq:'Fe + S -> FeS',phen:'混合物的一端燒紅以後，紅光自己往另一端蔓延，就算把火移開也不停。冷卻後是一塊黑色、磁鐵吸不起來的東西。',use:'鐵和硫化合成硫化亞鐵。原本鐵會被磁鐵吸、硫是黃色的；化合以後，兩種性質都不見了——這就是化合物和混合物的差別。',note:'這個反應會放熱，一點燃就能自己進行下去。'},
  {id:'cu_s',lab:1,name:'銅和硫一起加熱',kind:'chem',at:'heat',T:300,inputs:[['copper','sulfur']],out:{},eq:'2Cu + S -> Cu2S',phen:'紅色的銅在硫蒸氣裡發出紅光，變成黑色、一敲就碎的東西。',use:'銅和硫化合成硫化亞銅。很多銅礦本來就是銅和硫的化合物，要先在空氣裡燒掉硫，才煉得出銅。',note:''},
@@ -354,17 +354,17 @@ const REACTIONS=[
  {id:'boil_lye',name:'煮乾草木灰水',kind:'phys',at:'heat',T:100,pot:1,defer:['soap_ash','tartar_k'],inputs:[['lye']],out:{ash:1},eqx:'草木灰水 → 碳酸鉀（鉀鹼）+ 水蒸氣',phen:'水越煮越少，鍋底剩下一層灰白色的硬殼。',use:'灰水煮乾留下的，是比草木灰純得多的碳酸鉀。英文的 potash（鉀鹼）就是「鍋子（pot）裡的灰（ash）」；1807 年戴維從它裡面抓出一種新金屬，就取名叫 potassium——鉀。',note:'這份白色的粉末和草木灰的主要成分一樣，可以當草木灰用。'},
  {id:'ester',name:'酯化反應',kind:'chem',at:'heat',T:70,pot:1,inputs:[['ethanol','vinegar','h2so4']],out:{},eq:'CH3COOH + C2H5OH -> CH3COOC2H5 + H2O',phen:'燒瓶裡飄出一股甜甜的水果香，液面上浮著一層油狀的液體。',use:'酸和醇反應，生成「酯」和水。硫酸在這裡當催化劑，讓反應快一點。水果和花的香味，很多都是酯。',note:'乙酸乙酯也是去光水、膠水裡常見的溶劑。'},
  {id:'obs_soap_dry',name:'乾的鹼粉和油一起煮',kind:'obs',at:'heat',T:90,pot:1,not:['water','sodawater','lye','koh','naoh'],inputs:[['oil','natron'],['oil','ash']],out:{},eqx:'（少了水，反應起不來）',phen:'油在鍋裡滋滋作響，白色的粉末沉在鍋底，怎麼攪都只是油裡混著粉。',use:'天然鹼和草木灰要先溶在水裡，才會變成鹼性的溶液，去「咬」油脂。加一份淡水再試試。',note:''},
- {id:'tech_tepui',name:'平頂山與天使瀑布',kind:'tech',inputs:[],out:{},eqx:'整片砂岩高原 —(流水切割、侵蝕上億年)→ 四面懸崖的平頂山',phen:'雲頂島的山頂平得像一張桌子，四周是筆直的懸崖，雲就繞在半山腰。一道瀑布從平台邊緣一躍而下，還沒落到海面，就散成了一大片白霧。',use:'平頂山原本是一整片砂岩高原，被雨水和河流一點一點切開，最後只留下一座座四面都是懸崖的「桌山」。山頂和山下隔著幾百公尺的岩壁，動植物各自演化，彷彿另一個世界。瀑布落得太高，水在半空中被風吹散、蒸發，到了底下常常只剩水霧。',note:'南美洲圭亞那高原上的平頂山，當地人叫它 tepui，意思是「神的居所」。天使瀑布從奧揚特普伊山落下約 979 公尺，是世界上落差最大的瀑布。柯南．道爾的小說《失落的世界》，靈感就來自這一帶的平頂山。'},
- {id:'tech_airship',name:'氫氣飛艇',kind:'tech',inputs:[],out:{},eqx:'浮力（氫氣）＋ 推力（電動機）',phen:'電動機一轉，螺旋槳把飛艇推向前方。你轉動舵，它就乖乖轉向。',use:'氫氣是最輕的氣體，密度只有空氣的十四分之一，不用加熱就浮得起來。可是氣球只會隨風飄——想要往哪裡就去哪裡，得加上推力。電池推動電動機，電動機轉動螺旋槳，化學能變成電能，再變成動能。',note:'1783 年查理教授做出第一個氫氣球；1884 年法國的「法蘭西號」用電池和電動機推動，成了第一艘能飛回出發點的飛艇。氫氣遇火會爆炸：1785 年羅齊耶把熱氣球和氫氣球綁在一起，飛到半空起火喪命；1937 年興登堡號飛艇著火後，載人飛行就改用不會燒的氦氣。'},
+ {id:'tech_tepui',name:'平頂山與天使瀑布',kind:'tech',inputs:[],out:{},eqx:'整片砂岩高原 —(流水切割、侵蝕上億年)→ 四面懸崖的平頂山',phen:'雲頂島的山頂平得像一張桌子，四周是筆直的懸崖，雲就繞在半山腰。一道瀑布從平台邊緣一躍而下，還沒落到海面，就散成了一大片白霧。',use:'平頂山原本是一整片砂岩高原，被雨水和河流一點一點切開，最後只留下一座座四面都是懸崖的「桌山」。山頂和山下隔著幾百公尺的岩壁，動植物各自演化，彷彿另一個世界。瀑布落得太高，水在半空中被風吹散、蒸發，到了底下常常只剩水霧。',note:'南美洲蓋亞那高原上的平頂山，當地人叫它 tepui，意思是「神的居所」。天使瀑布從奧揚特普伊山落下約 979 公尺，是世界上落差最大的瀑布。柯南．道爾的小說《失落的世界》，靈感就來自這一帶的平頂山。'},
+ {id:'tech_airship',name:'氫氣飛船',kind:'tech',inputs:[],out:{},eqx:'浮力（氫氣）＋ 推力（電動機）',phen:'電動機一轉，螺旋槳把飛船推向前方。你轉動舵，它就乖乖轉向。',use:'氫氣是最輕的氣體，密度只有空氣的十四分之一，不用加熱就浮得起來。可是氣球只會隨風飄——想要往哪裡就去哪裡，得加上推力。電池推動電動機，電動機轉動螺旋槳，化學能變成電能，再變成動能。',note:'1783 年查理教授做出第一個氫氣球；1884 年法國的「法蘭西號」用電池和電動機推動，成了第一艘能飛回出發點的飛船。氫氣遇火會爆炸：1785 年羅齊耶把熱氣球和氫氣球綁在一起，飛到半空起火喪命；1937 年興登堡號飛船著火後，載人飛行就改用不會燒的氦氣。'},
  {id:'tech_bleach',name:'漂白水為什麼能殺菌',kind:'tech',inputs:[],out:{},eqx:'次氯酸根 → 破壞細菌的細胞',phen:'用稀釋的漂白水把發酵罐、木杓和桌面泡過一遍，再用清水沖乾淨。',use:'漂白水裡的次氯酸根是很強的氧化劑，會破壞細菌的細胞膜和酵素。肥皂是把細菌連同油汙一起帶走，漂白水是直接把細菌殺死，所以效果撐得更久。但它也會傷皮膚，所以拿來消毒器具，不拿來洗手。',note:'自來水廠和游泳池用的，也是含氯的消毒劑。'},
- {id:'distill_soda',name:'蒸餾鹼湖水',kind:'phys',at:'still',T:100,inputs:[['sodawater']],out:{water:1,natron:1},eqx:'鹼湖水 —(蒸餾)→ 淡水 ＋ 天然鹼（碳酸鈉）',phen:'燒瓶裡的湖水沸騰，冷凝管滴下清澈的淡水；燒瓶底留下一層白色的結晶。',use:'水會變成水蒸氣，碳酸鈉不會。蒸氣冷凝回來就是淡水，碳酸鈉留在燒瓶裡——和蒸餾海水得到淡水和食鹽是同一個道理。',note:'這座湖沒有出口，水只能蒸發，鹼就越積越濃。坦尚尼亞火山腳下的納特龍湖就是這樣，「natron」這個字就從那裡來。'},
+ {id:'distill_soda',name:'蒸餾鹼湖水',kind:'phys',at:'still',T:100,inputs:[['sodawater']],out:{water:1,natron:1},eqx:'鹼湖水 —(蒸餾)→ 淡水 ＋ 天然鹼（碳酸鈉）',phen:'燒瓶裡的湖水沸騰，冷凝管滴下清澈的淡水；燒瓶底留下一層白色的結晶。',use:'水會變成水蒸氣，碳酸鈉不會。蒸氣凝結回來就是淡水，碳酸鈉留在燒瓶裡——和蒸餾海水得到淡水和食鹽是同一個道理。',note:'這座湖沒有出口，水只能蒸發，鹼就越積越濃。坦尚尼亞火山腳下的納特龍湖就是這樣，「natron」這個字就從那裡來。'},
  {id:'boil_soda',name:'煮乾鹼湖水',kind:'phys',at:'heat',T:100,pot:1,defer:['distill_soda','rochelle'],inputs:[['sodawater']],out:{natron:1},eqx:'鹼湖水 → 天然鹼 ＋ 水蒸氣',phen:'水越煮越少，鍋底結出一層白色、摸起來滑滑的結晶。',use:'水蒸發掉了，溶在裡面的碳酸鈉留了下來。湖邊那一圈白色的結晶，也是太陽這樣曬出來的。',note:''},
  {id:'ind_soda',name:'指示劑檢驗鹼湖水',kind:'chem',at:'table',col:'#3f8f7a',inputs:[['indicator','sodawater']],out:{},eqx:'紫色 → 藍綠色（鹼性）',phen:'紫色的汁液變成了藍綠色。',use:'鹼湖水裡溶著碳酸鈉，是鹼性的。火山灰裡的鈉在水裡慢慢風化成碳酸鈉，湖又沒有出口，鹼就越積越多。',note:''},
- {id:'distill_acidlake',name:'蒸餾酸湖水',kind:'phys',at:'still',T:110,inputs:[['acidlake']],out:{hcl:1,h2so4:1},eqx:'酸湖水 —(蒸餾)→ 鹽酸（先揮發、被冷凝接住）＋ 稀硫酸（留在燒瓶裡）',phen:'加熱沒多久，冷凝管先滴下刺鼻的液體——是鹽酸。燒瓶裡剩下的，是不太會揮發的稀硫酸。',use:'氯化氫很容易揮發，一加熱就跟著水蒸氣跑出來；硫酸幾乎不揮發，留在原地。利用沸點不同，就能把混在一起的兩種酸分開。',note:'這和「食鹽加硫酸蒸餾出鹽酸」是同一個道理：不揮發的酸留下，揮發的酸跑出來。'},
+ {id:'distill_acidlake',name:'蒸餾酸湖水',kind:'phys',at:'still',T:110,inputs:[['acidlake']],out:{hcl:1,h2so4:1},eqx:'酸湖水 —(蒸餾)→ 鹽酸（先揮發、在冷凝管裡接住）＋ 稀硫酸（留在燒瓶裡）',phen:'加熱沒多久，冷凝管先滴下刺鼻的液體——是鹽酸。燒瓶裡剩下的，是不太會揮發的稀硫酸。',use:'氯化氫很容易揮發，一加熱就跟著水蒸氣跑出來；硫酸幾乎不揮發，留在原地。利用沸點不同，就能把混在一起的兩種酸分開。',note:'這和「食鹽加硫酸蒸餾出鹽酸」是同一個道理：不揮發的酸留下，揮發的酸跑出來。'},
  {id:'boil_acidlake',name:'沒接冷凝管就煮酸湖水',kind:'phys',at:'heat',T:110,pot:1,defer:['distill_acidlake'],inputs:[['acidlake']],out:{h2so4:1},eqx:'酸湖水 → 稀硫酸 ＋（鹽酸散到空氣裡）',phen:'鍋子冒出刺鼻的白霧，嗆得你直咳嗽。剩下的液體比原本更酸、更黏稠。',use:'鹽酸揮發掉了，沒有冷凝管接住；硫酸不揮發，留在鍋子裡。',note:'想要連鹽酸一起留下，得接上冷凝管。'},
  {id:'ind_acidlake',name:'指示劑檢驗酸湖水',kind:'chem',at:'table',col:'#d0305a',inputs:[['indicator','acidlake']],out:{},eqx:'紫色 → 鮮紅色（強酸性）',phen:'紫色的汁液一下子變成鮮紅色。',use:'酸湖水裡有硫酸和鹽酸，都是強酸。',note:'山腳下的湖會讓同一種汁液變成藍綠色。'},
  {id:'acid_soda',name:'酸湖水倒進鹼湖水',kind:'chem',at:'table',inputs:[['acidlake','sodawater']],out:{co2:1},eqx:'硫酸、鹽酸 ＋ 碳酸鈉 → 鈉鹽 ＋ 水 ＋ 二氧化碳',phen:'兩罐湖水一碰到，就嘶嘶地冒出大量氣泡，最後變成一罐溫和的鹹水。',use:'酸遇到碳酸鹽，會放出二氧化碳，酸和鹼也互相抵消了。山頂的酸和山腳的鹼，在你手上中和了。',note:''},
- {id:'burn_s',name:'硫在空氣中燃燒',kind:'chem',at:'still',open:1,T:250,defer:['burn_s_o2','fe_s','cu_s'],inputs:[['sulfur']],out:{so2:1},eq:'S + O2 -> SO2',phen:'黃色的硫磺熔成褐色的液體，冒出淡藍色、很小的火焰，還有一股刺鼻的臭味。',use:'硫和空氣裡的氧結合，變成二氧化硫。空氣裡的氧不多，火焰又小又淡。',note:'現實中要在通風櫥裡做，二氧化硫有毒。'},
+ {id:'burn_s',name:'硫在空氣中燃燒',kind:'chem',at:'still',open:1,T:250,defer:['burn_s_o2','fe_s','cu_s'],inputs:[['sulfur']],out:{so2:1},eq:'S + O2 -> SO2',phen:'黃色的硫磺熔成褐色的液體，冒出淡藍色、很小的火焰，還有一股刺鼻的臭味。',use:'硫和空氣裡的氧結合，變成二氧化硫。空氣裡的氧不多，火焰又小又淡。',note:'現實中要在抽氣櫃裡做，二氧化硫有毒。'},
  {id:'burn_s_o2',name:'硫在氧氣中燃燒',kind:'chem',at:'still',open:1,T:250,inputs:[['sulfur','o2']],out:{so2:1},eq:'S + O2 -> SO2',phen:'硫磺一伸進氧氣裡，立刻燒出明亮的藍紫色火焰！',use:'和在空氣中燒是同一個反應，產物也一樣。氧氣越濃，燒得越劇烈、越亮。',note:'比一比木炭、鐵在空氣和氧氣中燃燒的樣子。'},
  {id:'obs_s_open',name:'在露天的火上燒硫磺',kind:'obs',at:'heat',air:1,T:250,lose:['sulfur'],inputs:[['sulfur']],out:{},eqx:'S + O₂ → SO₂（散到空氣裡）',phen:'硫磺冒出藍色的小火焰，一股刺鼻的臭味嗆得你直咳嗽，但什麼也沒接住。',use:'燒出來的二氧化硫是氣體，直接散掉了。要收集它，得在實驗桌上用燒瓶來燒。',note:''},
  {id:'sulfurous',name:'二氧化硫溶進水裡',kind:'chem',at:'table',inputs:[['so2','water']],out:{h2so3:1},eq:'SO2 + H2O -> H2SO3',phen:'刺鼻的氣體溶進水裡，水看起來沒什麼變化，但聞起來是酸的。',use:'非金屬的氧化物溶在水裡，大多會變成酸：二氧化碳變成碳酸，二氧化硫變成亞硫酸。',note:'燒煤、燒石油會放出二氧化硫，溶進雨水裡，就是酸雨。'},
@@ -374,7 +374,7 @@ const REACTIONS=[
  {id:'obs_sodawater',name:'用鹼湖水代替淡水',kind:'obs',at:'none',inputs:[],out:{},eqx:'（反應被鹼打亂了）',phen:'東西是混在一起了，可是摸起來滑滑的，嚐起來又苦又澀，和預期的完全不一樣。',use:'鹼湖水裡溶著大量的碳酸鈉，不是淡水。很多反應遇到鹼就走樣了。要淡水，得把鹼湖水蒸餾，或從別的島帶過來。',note:''},
  /* ===== 電解槽 ===== */
  {id:'electro_water',name:'電解水',kind:'chem',at:'cell',V:2,back:1,inputs:[['water','h2so4'],['water','naoh'],['water','koh'],['water','natron'],['water','lye'],['water','limewater'],['h2so4'],['naoh'],['koh'],['lye'],['limewater'],['water','sodawater'],['sodawater']],out:{h2:2,o2:1},eq:'2H2O -> 2H2 + O2',phen:'兩極都冒出氣泡，負極的氣體體積是正極的 2 倍。',use:'水被電分解成氫氣和氧氣，體積比 2：1。',note:'加進去的酸、鹼（或碳酸鈉這類鹽）只是幫助導電，沒有被消耗，所以會還給你。但不是每種電解質都這樣——換成食鹽或鹽酸，正極出來的就不是氧氣了。1800 年，伏打電堆發明後幾個星期，就有人完成了這個實驗。'},
- {id:'electro_brine',name:'電解食鹽水',kind:'chem',at:'cell',V:3,inputs:[['brine'],['seawater'],['water','salt'],['water','brine']],out:{naoh:1,h2:1,cl2:1},eq:'2NaCl + 2H2O -> 2NaOH + H2 + Cl2',phen:'兩極都冒出氣泡，其中一邊的氣體是黃綠色、有刺鼻味。',use:'氯鹼工業：漂白水、鹽酸、做肥皂用的氫氧化鈉都從這裡來。',note:'氯氣有毒！現實中只能在通風櫥裡進行。'},
+ {id:'electro_brine',name:'電解食鹽水',kind:'chem',at:'cell',V:3,inputs:[['brine'],['seawater'],['water','salt'],['water','brine']],out:{naoh:1,h2:1,cl2:1},eq:'2NaCl + 2H2O -> 2NaOH + H2 + Cl2',phen:'兩極都冒出氣泡，其中一邊的氣體是黃綠色、有刺鼻味。',use:'氯鹼工業：漂白水、鹽酸、做肥皂用的氫氧化鈉都從這裡來。',note:'氯氣有毒！現實中只能在抽氣櫃裡進行。'},
  {id:'electro_cuso4',name:'電解硫酸銅溶液',kind:'chem',at:'cell',V:1,inputs:[['cuso4'],['water','cuso4']],out:{copper:1,o2:1,h2so4:1},eq:'2CuSO4 + 2H2O -> 2Cu + O2 + 2H2SO4',phen:'負極長出一層紅色的銅，正極冒出氣泡，藍色慢慢變淡。',use:'電可以把溶液裡的銅離子變回金屬銅。電鍍和精煉銅都用這個原理。',note:'這是使用碳棒電極的情況。'},
  {id:'electro_hcl',name:'電解鹽酸',kind:'chem',at:'cell',V:2,inputs:[['hcl'],['water','hcl']],out:{h2:1,cl2:1},eq:'2HCl -> H2 + Cl2',phen:'負極冒出無色的氣泡，正極冒出黃綠色、有刺鼻味的氣體。',use:'鹽酸被電拆成氫氣和氯氣，正好是「氯化氫」這個名字裡的兩種元素。',note:'和電解稀硫酸比一比：同樣是酸，硫酸根留在水裡不動，氯離子卻會在正極變成氯氣。氯氣有毒！'},
  {id:'electro_znso4',name:'電解硫酸鋅溶液',kind:'chem',at:'cell',V:3,inputs:[['znso4'],['water','znso4']],out:{zinc:1,o2:1,h2so4:1},eq:'2ZnSO4 + 2H2O -> 2Zn + O2 + 2H2SO4',phen:'負極慢慢長出一層銀灰色的鋅，也夾著一些小氣泡；正極冒出氣泡。',use:'現代的鋅大多就是這樣電解出來的，不必再把鋅燒成蒸氣。',note:'鋅比氫活潑，照理說負極應該先冒氫氣。但氫氣在鋅的表面很難生成，所以鋅還是鍍得出來，只是效率不到百分之百。'},
@@ -387,7 +387,7 @@ const REACTIONS=[
  {id:'dissolve_koh',name:'把苛性鉀溶進水裡',kind:'phys',at:'table',hot:1,inputs:[['koh_s','water']],out:{koh:1},eqx:'氫氧化鉀（固體）+ 水 → 氫氧化鉀溶液（放熱）',phen:'白色固體一溶進水裡，杯子馬上變得燙手。',use:'溶解是物理變化，卻可以放出大量的熱。所以稀釋強鹼要慢慢加，現實中還要戴手套和護目鏡。',note:''},
  /* ===== 霧裡小島的香氣 ===== */
  {id:'camphor_dist',name:'蒸餾樟木片',kind:'phys',at:'still',T:100,inputs:[['camphorwood','water']],out:{camphor:1},eqx:'樟木片 + 水蒸氣 → 樟腦（在冷凝管裡結晶）',phen:'水蒸氣帶著一股濃濃的樟腦味穿過樟木片。冷凝管的內壁和接收瓶口，慢慢結出一層雪白的晶體。',use:'這叫水蒸氣蒸餾：樟腦被水蒸氣一路帶出來，到了冷的地方，沒有先變成液體，就直接凝成固體——這是「凝華」，正好是昇華倒過來。',note:'十九世紀末，臺灣的樟腦產量曾經佔全世界的大半，被稱為「樟腦王國」。樟腦是早期塑膠「賽璐珞」的原料，也拿來防蟲。'},
- {id:'citro_dist',name:'蒸餾香茅',kind:'phys',at:'still',T:100,inputs:[['citronella','water']],out:{citroil:1},eqx:'香茅 + 水蒸氣 → 香茅油 + 水（冷凝後分成兩層）',phen:'接收瓶裡的液體分成兩層：底下是清水，上面浮著一層淡黃色、帶著檸檬香的油。',use:'水蒸氣蒸餾：香茅油的沸點比水高、也不溶於水，卻會被水蒸氣一起帶出來。冷凝以後油比水輕，浮在上面，把上層倒出來就分開了。',note:'1950 年代，臺灣的香茅油產量是世界第一，大多拿去做香皂和防蚊液。'},
+ {id:'citro_dist',name:'蒸餾香茅',kind:'phys',at:'still',T:100,inputs:[['citronella','water']],out:{citroil:1},eqx:'香茅 + 水蒸氣 → 香茅油 + 水（凝結後分成兩層）',phen:'接收瓶裡的液體分成兩層：底下是清水，上面浮著一層淡黃色、帶著檸檬香的油。',use:'水蒸氣蒸餾：香茅油的沸點比水高、也不溶於水，卻會被水蒸氣一起帶出來。凝結以後，油比水輕，浮在上面，把上層倒出來就分開了。',note:'1950 年代，臺灣的香茅油產量是世界第一，大多拿去做香皂和防蚊液。'},
  {id:'vanilla_ext',name:'用酒精萃取香草',kind:'phys',at:'table',inputs:[['vanilla','ethanol']],out:{vanillaext:1},eqx:'香草莢 + 酒精 → 香草精（萃取）',phen:'黑褐色的香草莢泡在酒精裡，透明的酒精慢慢染成琥珀色，香味越來越濃。',use:'這叫萃取：香草的香味分子（香草醛）在酒精裡溶得比在水裡好，就被「拉」進了酒精。泡茶、泡咖啡也是萃取，只是用的是熱水。',note:'香草是一種蘭花的果莢。1841 年，留尼旺島上一個 12 歲的奴隸少年愛德蒙，發明了用手替香草蘭授粉的方法，香草才能在原產地墨西哥以外大量種植。'},
  {id:'obs_vanilla_water',name:'香草莢泡水',kind:'obs',at:'table',inputs:[['vanilla','water']],out:{},eqx:'（香味分子不太溶於水）',phen:'泡了半天，水只沾上一點點淡淡的香味，顏色幾乎沒變。',use:'香草醛在水裡溶得不多。要把香味「拉」出來，得換一種更溶得了它的液體。',note:'材料沒有壞，撈起來還能再用。'},
  {id:'obs_camphor_sub',name:'加熱樟腦',kind:'obs',at:'heat',T:60,pot:1,fresh:1,lose:['camphor'],inputs:[['camphor']],out:{},eqx:'樟腦（固體）→ 樟腦（氣體）',phen:'白色的晶體沒有熔成液體，就一縷一縷變成氣體散掉了，整間屋子都是樟腦味。',use:'這叫昇華：固體直接變成氣體。衣櫃裡的樟腦丸越放越小，也是這個道理。',note:''},
@@ -397,7 +397,7 @@ const REACTIONS=[
  {id:'grind_green',name:'把孔雀石磨成粉',kind:'phys',at:'table',inputs:[['malachite']],out:{pig_green:1},eqx:'孔雀石 —(研磨)→ 石綠（顏料）',phen:'翠綠色的石頭磨成一堆柔和的綠色粉末。',use:'孔雀石不溶於水、顏色又穩定，磨細就成了綠色顏料「石綠」。磨得越細，顏色越淡。',note:'中國山水畫裡的「青綠山水」，綠色用的就是石綠。'},
  {id:'grind_black',name:'把木炭磨成粉',kind:'phys',at:'table',inputs:[['charcoal']],out:{pig_black:1},eqx:'木炭 —(研磨)→ 碳黑（顏料）',phen:'黑色的炭塊磨成極細的粉，輕輕一吹就飛起來。',use:'碳不溶於水、也不怕陽光，是最耐久的黑色。把碳黑和膠調在一起，就是墨。',note:'兩千年前的竹簡和帛書，字跡到今天還是黑的，靠的就是碳。'},
  {id:'egypt_blue',name:'燒製埃及藍',kind:'chem',at:'heat',T:850,inputs:[['sand','cuo','caco3'],['sand','cuo','quicklime'],['quartz','cuo','caco3'],['quartz','cuo','quicklime']],out:{pig_blue:1},eq:'CaCO3 + CuO + 4SiO2 -> CaCuSi4O10 + CO2',phen:'石英砂、黑色的氧化銅和石灰石一起燒了很久，冷卻後變成一團鮮豔的藍色。',use:'銅、鈣和二氧化矽在高溫下結合成矽酸銅鈣：一種很穩定、不溶於水的藍色晶體。這是人類第一種用化學反應「做」出來的顏料，古埃及人拿它畫壁畫和雕像。',note:'四千多年前就有了，後來配方失傳。1815 年，戴維分析了龐貝古城出土的藍色顏料，才知道它是銅、鈣和矽組成的。'},
- {id:'tech_paint',name:'顏料和染料',kind:'tech',inputs:[],out:{},eqx:'顏料（不溶的色粉）＋ 黏合劑 → 塗料　｜　染料（溶在水裡）→ 滲進纖維',phen:'顏料拌進灰泥刷上牆，乾了以後顏色牢牢黏在上面；衣服泡進染液，顏色滲進了每一根纖維。',use:'顏料是不溶於水的有色粉末，要靠灰泥、油或膠把它黏在東西表面；染料溶在水裡，能滲進布的纖維。人類最早的顏色，大多來自礦物：赤鐵礦的紅、孔雀石的綠、木炭的黑、石灰的白。植物裡也有顏色，像紫甘藍的花青素，但它會隨酸鹼變色，也比較容易褪。',note:'灰泥裡的熟石灰會吸收二氧化碳變回碳酸鈣，把顏料封在裡面——義大利的濕壁畫就是這樣畫的，幾百年都不褪色。'},
+ {id:'tech_paint',name:'顏料和染料',kind:'tech',inputs:[],out:{},eqx:'顏料（不溶的色粉）＋ 黏著劑 → 塗料　｜　染料（溶在水裡）→ 滲進纖維',phen:'顏料拌進灰泥、刷在牆上，乾了以後顏色牢牢黏在上面；衣服泡進染液，顏色滲進了每一根纖維。',use:'顏料是不溶於水的有色粉末，要靠灰泥、油或膠把它黏在東西表面；染料溶在水裡，能滲進布的纖維。人類最早的顏色，大多來自礦物：赤鐵礦的紅、孔雀石的綠、木炭的黑、石灰的白。植物裡也有顏色，像紫色高麗菜的花青素，但它會隨酸鹼變色，也比較容易褪。',note:'灰泥裡的熟石灰會吸收二氧化碳變回碳酸鈣，把顏料封在裡面——義大利的濕壁畫就是這樣畫的，幾百年都不褪色。'},
  /* ===== 葡萄：壓汁、發酵，罐壁才會結出酒石 ===== */
  {id:'grape_juice',name:'把葡萄壓成汁',kind:'phys',at:'table',inputs:[['grape']],out:{grapejuice:1},eqx:'葡萄 —(壓碎、擠汁)→ 葡萄汁',phen:'葡萄一壓就破，紫紅色的果汁流了出來。',use:'不必加水：葡萄本身就有很多水分和糖。和甘蔗不一樣的是，葡萄汁裡還有大量的酒石酸。',note:''},
  {id:'ferment_grape',name:'葡萄汁發酵',kind:'chem',at:'table',indoor:1,clean:1,inputs:[['grapejuice']],out:{grapewine:1,co2:1},eq:'C6H12O6 -> 2C2H5OH + 2CO2',phen:'放了幾天，紫紅色的汁液不斷冒出小氣泡，聞起來有酒香。',use:'酵母菌把糖分解成酒精和二氧化碳。葡萄皮上那層白粉裡本來就住著酵母菌，所以葡萄汁放著就會自己發酵。',note:'酒精越來越多，酒石酸氫鉀就越溶不下去，慢慢結晶在罐壁上，這就是酒石。甘蔗裡沒有酒石酸，所以甘蔗酒結不出酒石。'},
@@ -405,7 +405,7 @@ const REACTIONS=[
  {id:'k_water',name:'把鉀丟進水裡',kind:'chem',at:'table',hot:1,inputs:[['potassium','water']],out:{koh:1,h2:1},eq:'2K + 2H2O -> 2KOH + H2',phen:'鉀浮在水面上四處亂竄，嘶嘶作響，冒出紫色的火焰！',use:'鉀活潑到連水裡的氫都搶得出來，自己又變回氫氧化鉀。所以自然界找不到金屬鉀，只找得到它的化合物。',note:'現實中非常危險，只能用米粒大小，而且要有防護。'},
  {id:'na_water',name:'把鈉丟進水裡',kind:'chem',at:'table',hot:1,inputs:[['sodium','water']],out:{naoh:1,h2:1},eq:'2Na + 2H2O -> 2NaOH + H2',phen:'鈉熔成一顆銀色的小球，在水面上快速游動，嘶嘶冒氣，越來越小。',use:'鈉和水反應，放出氫氣，自己變成氫氧化鈉。反應比鉀溫和一些：同一族的金屬，越往下越活潑。',note:'現實中同樣危險。'},
  /* ===== 有意義的「失敗」 ===== */
- {id:'obs_clay',name:'火不夠旺的土坯',kind:'obs',at:'heat',T:150,failOf:'pottery',inputs:[['clay']],out:{},eqx:'只是乾了',phen:'土坯變乾、變硬了一點，但丟進水裡又化成一攤泥。',use:'只是水分蒸發（物理變化），黏土還是黏土。要讓它真的變成陶，溫度得再高——多放些木頭，讓火更旺。',note:''},
+ {id:'obs_clay',name:'火不夠旺的陶坯',kind:'obs',at:'heat',T:150,failOf:'pottery',inputs:[['clay']],out:{},eqx:'只是乾了',phen:'陶坯變乾、變硬了一點，但丟進水裡又化成一攤泥。',use:'只是水分蒸發（物理變化），黏土還是黏土。要讓它真的變成陶，溫度得再高——多放些木頭，讓火更旺。',note:''},
  {id:'obs_lime_fire',name:'溫度不夠的貝殼',kind:'obs',at:'heat',T:300,failOf:'calcine',inputs:[['caco3']],out:{},eqx:'沒有變化',phen:'被燻黑了，但敲開來還是原本的樣子。',use:'溫度不夠。營火的熱都散到空氣裡了——得用能把熱留住的窯，而且柴要夠多。',note:''},
  {id:'obs_cu_kiln',lose:['charcoal','coke','coal'],name:'溫度不夠的氧化銅與木炭',kind:'obs',at:'heat',T:500,failOf:'smelt_cu',inputs:[['cuo','charcoal'],['cuo','coke'],['cuo','coal']],out:{},eqx:'反應不完全',phen:'只有零星幾點紅色，大部分還是黑色粉末。',use:'溫度不夠高。需要送進更多空氣，讓火燒得更猛。',note:''},
  {id:'obs_fe_kiln',lose:['charcoal'],name:'溫度不夠的鐵礦與木炭',kind:'obs',at:'heat',T:700,failOf:'smelt_fe',inputs:[['hematite','charcoal'],['magnetite','charcoal']],out:{},eqx:'沒有變化',phen:'礦石燒得通紅，冷卻後還是原來的顏色。',use:'還原鐵的氧化物需要 1200 °C 以上，比煉銅更高。用木炭當燃料，而且鼓風不能停。',note:''},
@@ -417,12 +417,12 @@ const REACTIONS=[
  {id:'obs_pig_carbon',name:'和碳一起再燒的生鐵',kind:'obs',at:'heat',T:1400,fresh:1,inputs:[['pigiron','coke'],['pigiron','charcoal'],['pigiron','coal']],out:{},eqx:'沒有變化',phen:'生鐵熔了又凝固。敲一下，還是一樣脆。',use:'爐料裡還有碳，鐵水裡的碳就燒不掉，甚至吸得更多。要讓碳離開，爐料裡就不能再放碳——只留生鐵，然後用力鼓風。',note:''},
  {id:'obs_pig_low',lose:['coke'],name:'溫度不夠的高爐料',kind:'obs',at:'heat',T:900,failOf:'pig_iron',inputs:[['hematite','coke','caco3'],['hematite','coke','quicklime'],['magnetite','coke','caco3'],['magnetite','coke','quicklime']],out:{},eqx:'沒有鐵水流出來',phen:'爐料燒得通紅，卻沒有熔化。',use:'要讓鐵熔成鐵水得超過 1400 °C。舊的鼓風爐太矮、散熱太快；燃料也要用焦炭，而且風不能停。',note:''},
  {id:'obs_zn_open',lose:['zno','charcoal','coke','coal'],name:'沒有冷凝管的煉鋅',kind:'obs',at:'heat',T:950,failOf:'smelt_zn',failNeeds:1,inputs:[['zno','charcoal'],['zno','coke'],['zno','coal']],out:{},eqx:'沒有金屬留下',phen:'爐口冒出一陣藍白色的煙，爐底什麼也沒有。',use:'溫度是夠了，但鋅一生成就變成蒸氣飄走。要先學會把蒸氣冷卻、接住，再回窯裡煉。玻璃蒸餾器燒不到這麼熱。',note:'鋅在 907 °C 就會沸騰，比煉出它需要的溫度還低。'},
- {id:'obs_waterglass',name:'只加天然鹼的玻璃',kind:'obs',at:'heat',T:1000,not:['caco3','quicklime'],lose:['sand','quartz','natron'],inputs:[['sand','natron'],['quartz','natron']],out:{},eqx:'SiO₂ + Na₂CO₃ → Na₂SiO₃ + CO₂（水玻璃）',phen:'沙子真的熔了，冷卻後是一團透明的東西——可是滴上水，表面就慢慢變黏、化開。',use:'天然鹼讓二氧化矽在比較低的溫度熔化，但生成的矽酸鈉會溶於水，叫做「水玻璃」。要讓玻璃不怕水，還得加進含鈣的東西。',note:'鈉鈣玻璃的三種原料：矽砂（主體）、純鹼（助熔）、石灰石（安定）。窗戶和瓶子到今天還是這個配方。'},
- {id:'obs_potdry',name:'把鍋子放進冶煉爐',kind:'obs',at:'none',inputs:[],out:{},eqx:'太熱了：一下就滾乾、燒焦',phen:'窯和鼓風爐是用來把熱悶在裡面的。鍋子一放進去，裡面的東西劈啪亂濺，一下子就滾乾、燒焦，什麼也沒留下。',use:'加熱不是越熱越好。煮東西只需要讓水保持在沸騰附近；冶煉爐動輒上千度，適合石頭和金屬，不適合鍋子裡的東西。要煮，就用營火、爐灶，或實驗室的蒸餾器。',note:'選對加熱的工具，和選對材料一樣重要。'},
+ {id:'obs_waterglass',name:'只加天然鹼的玻璃',kind:'obs',at:'heat',T:1000,not:['caco3','quicklime'],lose:['sand','quartz','natron'],inputs:[['sand','natron'],['quartz','natron']],out:{},eqx:'SiO₂ + Na₂CO₃ → Na₂SiO₃ + CO₂（水玻璃）',phen:'沙子真的熔了，冷卻後是一團透明的東西——可是滴上水，表面就慢慢變黏、化開。',use:'天然鹼讓二氧化矽在比較低的溫度熔化，但生成的矽酸鈉會溶於水，叫做「水玻璃」。要讓玻璃不怕水，還得加進含鈣的東西。',note:'鈉鈣玻璃的三種原料：矽砂（主體）、蘇打（助熔）、石灰石（安定）。窗戶和瓶子到今天還是這個配方。'},
+ {id:'obs_potdry',name:'把鍋子放進冶煉爐',kind:'obs',at:'none',inputs:[],out:{},eqx:'太熱了：一下就煮乾、燒焦',phen:'窯和鼓風爐是用來把熱悶在裡面的。鍋子一放進去，裡面的東西劈啪亂濺，一下子就煮乾、燒焦，什麼也沒留下。',use:'加熱不是越熱越好。煮東西只需要讓水保持在沸騰附近；冶煉爐動輒上千度，適合石頭和金屬，不適合鍋子裡的東西。要煮，就用營火、爐灶，或實驗室的蒸餾器。',note:'選對加熱的工具，和選對材料一樣重要。'},
  {id:'obs_oil_cold',name:'油和鹼在常溫下混合',kind:'obs',at:'table',failOf:'soap_ash',inputs:[['oil','lye'],['oil','koh'],['oil','naoh'],['oil','natron','water'],['oil','natron'],['oil','limewater'],['oil','slaked','water'],['oil','ash','water'],['oil','sodawater'],['oil','ash']],out:{},eqx:'（反應太慢，幾乎看不出變化）',phen:'油浮在上面，清清楚楚分成兩層。用力攪一攪，變得有點混濁；放著不動，又慢慢分開了。',use:'油和鹼確實會反應，但在常溫下慢得幾乎看不出來。想讓一個反應變快，你已經知道最常用的辦法。',note:'材料沒有壞，撈起來還能再用。'},
- {id:'obs_dirty',name:'沒洗手就發酵',kind:'obs',at:'none',inputs:[],out:{},eqx:'被雜菌污染：長黴、發臭',phen:'過了幾天，表面浮起一層灰綠色的毛，聞起來不是酒香，是餿味。整份都不能用了。',use:'手上有油汙，油汙裡藏著各種細菌和黴菌。它們跟著手進了罐子，長得比酵母菌還快。發酵的訣竅是「只讓想要的微生物長」——動手之前，先用肥皂把手洗乾淨。',note:'1847 年，醫師塞麥爾維斯發現：只要醫生接生前洗手，產婦的死亡率就大幅下降。那時還沒有人知道細菌。'},
+ {id:'obs_dirty',name:'沒洗手就發酵',kind:'obs',at:'none',inputs:[],out:{},eqx:'被雜菌污染：發霉、發臭',phen:'過了幾天，表面浮起一層灰綠色的毛，聞起來不是酒香，是餿味。整份都不能用了。',use:'手上有油汙，油汙裡藏著各種細菌和黴菌。它們跟著手進了罐子，長得比酵母菌還快。發酵的訣竅是「只讓想要的微生物長」——動手之前，先用肥皂把手洗乾淨。',note:'1847 年，醫師塞麥爾維斯發現：只要醫生接生前洗手，產婦的死亡率就大幅下降。那時還沒有人知道細菌。'},
  {id:'tech_wash',name:'肥皂為什麼洗得掉油',kind:'tech',inputs:[],out:{},eqx:'肥皂分子：親油端 ＋ 親水端',phen:'搓出泡沫，手上的油汙跟著水流走了。',use:'油和水不互溶，光用水沖不掉油。肥皂分子一端親油、一端親水：親油端插進油汙，親水端留在水裡，把油汙包成小顆粒帶走——連同躲在裡面的細菌。',note:'所以洗手要搓夠久，讓肥皂有時間把油汙包起來。'},
- {id:'obs_outdoor',name:'在戶外發酵',kind:'obs',at:'none',inputs:[],out:{},eqx:'長黴、發臭',phen:'放在露天的東西被太陽曬、被雨淋，引來一堆果蠅，表面長出一層灰綠色的黴，聞起來又酸又臭。',use:'發酵是靠特定的微生物（酵母菌、醋酸菌）慢慢工作。戶外忽冷忽熱，別的黴菌和細菌也會跑進來搶著長。要在溫度穩定、乾淨、能蓋起來的地方做——到屋子裡的實驗桌再試一次。',note:''},
+ {id:'obs_outdoor',name:'在戶外發酵',kind:'obs',at:'none',inputs:[],out:{},eqx:'發霉、發臭',phen:'放在露天的東西被太陽曬、被雨淋，引來一堆果蠅，表面長出一層灰綠色的黴，聞起來又酸又臭。',use:'發酵是靠特定的微生物（酵母菌、醋酸菌）慢慢工作。戶外忽冷忽熱，別的黴菌和細菌也會跑進來搶著長。要在溫度穩定、乾淨、能蓋起來的地方做——到屋子裡的實驗桌再試一次。',note:''},
  {id:'obs_bread_out',lose:['risen'],name:'在露天的火上烤麵團',kind:'obs',at:'heat',T:180,outdoor:1,inputs:[['risen']],out:{},eqx:'外面焦了，裡面還是生的',phen:'朝火的那一面燒得焦黑，背面和中心卻還是黏黏的生麵團。',use:'露天的火只烤得到一面，熱一下子就散掉。烤麵包需要四面八方都熱的密閉空間——屋子裡的爐灶。',note:''},
  {id:'obs_flatbread',lose:['dough'],name:'沒發酵就拿去烤',kind:'obs',at:'heat',T:180,inputs:[['dough']],out:{},eqx:'又硬又扁',phen:'烤出來的東西硬得像石頭，裡面一個洞也沒有。',use:'少了發酵產生的二氧化碳，麵團撐不起來。先讓它放一放。',note:''},
  {id:'obs_cu_acid',name:'銅加稀硫酸',kind:'obs',at:'table',inputs:[['copper','h2so4'],['copper','hcl']],out:{},eqx:'沒有變化',phen:'銅片靜靜躺在酸裡，一顆氣泡也沒有。',use:'銅的活性比氫小，沒辦法把酸裡的氫趕出來，換成稀鹽酸也一樣。鐵和鋅可以。',note:'這是在常溫下。如果加熱呢？'},
@@ -430,7 +430,7 @@ const REACTIONS=[
  {id:'obs_salt_solid',name:'電解固體食鹽',kind:'obs',at:'cell',inputs:[['salt']],out:{},eqx:'沒有變化',phen:'電極插在鹽粒裡，什麼事也沒發生。',use:'食鹽是電解質，但固體裡的離子被固定住、不能移動，所以不導電。要先溶進水裡。',note:''},
  {id:'obs_weak_elec',name:'電解醋或碳酸水',kind:'obs',at:'cell',inputs:[['vinegar'],['carbonic'],['water','vinegar'],['water','carbonic']],out:{},eqx:'氣泡又少又慢',phen:'兩極只有稀稀落落的小氣泡，比加了硫酸的水慢得多。',use:'醋酸和碳酸是弱酸，溶在水裡只有一小部分變成離子，導電能力差。這種叫弱電解質。',note:''},
  {id:'obs_nonelec',name:'電解糖水或酒精',kind:'obs',at:'cell',inputs:[['juice'],['ethanol'],['water','juice'],['water','ethanol']],out:{},eqx:'沒有變化',phen:'電極上一顆氣泡也沒有。',use:'糖和酒精溶在水裡還是一個個完整的分子，不會變成離子，所以不導電。這種叫非電解質。',note:'能不能導電，要看溶進水裡的東西會不會變成離子，和它溶不溶得進水沒有關係。'},
- {id:'obs_lowvolt',name:'電壓不夠的電解',kind:'obs',at:'cell',inputs:[],out:{},eqx:'沒有變化',phen:'電極上沒有動靜，頂多冒出一兩顆氣泡就停了。',use:'每一種物質要被電拆開，都有一個最低的電壓。電壓不夠，離子就是不肯在電極上放手。把伏打堆再疊高一些。',note:'不同的東西需要的電壓不一樣：銅離子最好說話，水和酸其次，食鹽水更高，熔化的強鹼最難。'},
+ {id:'obs_lowvolt',name:'電壓不夠的電解',kind:'obs',at:'cell',inputs:[],out:{},eqx:'沒有變化',phen:'電極上沒有動靜，頂多冒出一兩顆氣泡就停了。',use:'每一種物質要被電拆開，都有一個最低的電壓。電壓不夠，離子就是不肯在電極上放手。把伏打電堆再疊高一些。',note:'不同的東西需要的電壓不一樣：銅離子最好說話，水和酸其次，食鹽水更高，熔化的強鹼最難。'},
  {id:'obs_no_cond',name:'沒接冷凝管就加熱',kind:'obs',at:'still',inputs:[],out:{},eqx:'蒸氣散到空氣裡',phen:'瓶口不斷冒出白煙，瓶裡的東西越來越少，卻什麼也沒接到。',use:'加熱會讓容易變成氣體的成分先跑出來。沒有冷凝管把蒸氣變回液體，它就全散到空氣裡了。',note:'蒸餾器上有「冷凝管」的開關，接上就能把蒸氣接住。'},
  {id:'obs_melt_only',name:'只加熱、不通電的強鹼',kind:'obs',at:'still',inputs:[],out:{},eqx:'熔化 → 冷卻後又凝固',phen:'白色的固體熔成透明的液體；火一熄，又凝回白色的固體。',use:'熔化只是物理變化。再怎麼加熱，它也不會自己分開。要拆開它，得靠別的力量。',note:''},
  {id:'obs_no_melt',name:'想把食鹽或草木灰燒熔',kind:'obs',at:'still',needElec:1,T:550,inputs:[['salt'],['ash'],['natron']],out:{},eqx:'沒有熔化',phen:'燒到發紅，還是一粒一粒的固體。電極插在裡面，什麼事也沒發生。',use:'食鹽要 801 °C、草木灰裡的碳酸鉀要 891 °C 才會熔化，實驗桌上的小爐子辦不到。有沒有含著同一種金屬、卻容易熔化得多的東西？',note:''},
@@ -440,9 +440,9 @@ const REACTIONS=[
  {id:'tech_kiln',name:'為什麼窯比營火熱',kind:'tech',inputs:[],out:{},eqx:'同樣的柴，把熱留住',phen:'窯壁摸起來燙手，但裡面比外面熱得多。',use:'營火的熱大部分散到空氣裡。黏土窯壁不容易傳熱，把熱關在裡面，同樣的木頭能燒到更高的溫度。',note:''},
  {id:'tech_raft',name:'出海需要什麼',kind:'tech',inputs:[],out:{},eqx:'浮力 ＋ 淡水 ＋ 不會壞的食物',phen:'木頭綁成的筏子穩穩浮在水面上。',use:'木頭的密度比水小所以會浮。鹽能讓食物裡的微生物脫水，食物就不容易腐敗。海水不能喝，所以要用陶罐裝淡水。',note:''},
  {id:'tech_furnace',name:'為什麼鼓風能讓火更熱',kind:'tech',inputs:[],out:{},eqx:'燃料 ＋ 更多氧氣 → 更劇烈的燃燒',phen:'每壓一下風箱，炭火就由紅轉成亮黃白色。',use:'燃燒的快慢和氧氣的量有關。鼓風送進大量氧氣，溫度可以超過 1200 °C——但燃料也燒得更快。燃料也有差：木頭含有水分和一加熱就跑掉的氣體，再怎麼鼓風也只到 1000 °C 左右；幾乎是純碳的木炭才燒得更熱。',note:''},
- {id:'tech_bronze',name:'合金',kind:'tech',inputs:[],out:{},eqx:'銅 ＋ 錫 → 青銅',phen:'青銅斧頭砍樹，刃口不會像純銅那樣捲起來。',use:'在金屬裡混入另一種金屬，原子排列被打亂，就不容易變形——所以合金通常比純金屬硬。',note:''},
+ {id:'tech_bronze',name:'合金',kind:'tech',inputs:[],out:{},eqx:'銅 ＋ 錫 → 青銅',phen:'青銅斧頭砍樹，斧刃不會像純銅那樣捲起來。',use:'在金屬裡混入另一種金屬，原子排列被打亂，就不容易變形——所以合金通常比純金屬硬。',note:''},
  {id:'tech_sail',name:'帆',kind:'tech',inputs:[],out:{},eqx:'風的力 → 船的運動',phen:'帆一張開，船就自己動了起來。',use:'帆把風施加的力傳給船身。人類第一次用上了人力和獸力以外的動力。',note:''},
- {id:'tech_iron',name:'鐵器時代',kind:'tech',inputs:[],out:{},eqx:'鐵礦遍地都是，只是很難煉',phen:'鐵鎬敲在岩壁上，火星四濺。',use:'熟鐵本身偏軟。鐵匠把刃口埋在燒紅的木炭裡，讓表面吸進一點碳，再放進水裡急速冷卻，刃口就變得又硬又利，工具的身體卻還保有韌性。碳的多寡決定了鐵的軟硬——這件事後面還會再遇到。',note:'最早的鐵其實不比青銅好用。鐵能取代青銅，靠的是鐵礦到處都有，不必像錫那樣千里迢迢運來。'},
+ {id:'tech_iron',name:'鐵器時代',kind:'tech',inputs:[],out:{},eqx:'鐵礦遍地都是，只是很難煉',phen:'十字鎬敲在岩壁上，火星四濺。',use:'熟鐵本身偏軟。鐵匠把刀刃埋在燒紅的木炭裡，讓表面吸進一點碳，再放進水裡急速冷卻，刀刃就變得又硬又利，工具的身體卻還保有韌性。碳的多寡決定了鐵的軟硬——這件事後面還會再遇到。',note:'最早的鐵其實不比青銅好用。鐵能取代青銅，靠的是鐵礦到處都有，不必像錫那樣千里迢迢運來。'},
  {id:'tech_blast',name:'高爐',kind:'tech',inputs:[],out:{},eqx:'更高的爐身 ＋ 焦炭 ＋ 持續鼓風',phen:'爐料從頂端一層層加進去，鐵水從底部流出來。',use:'爐身越高，熱氣往上走的時候能把上面的爐料預熱，熱量不浪費。木炭太脆，堆高了會被壓碎、把風堵住；焦炭夠硬，撐得住。',note:'高爐可以連續運轉好幾年不熄火。'},
  {id:'tech_distill',name:'蒸餾',kind:'tech',inputs:[],out:{},eqx:'加熱 → 汽化 → 冷卻 → 凝結',phen:'蒸氣通過繞成螺旋的銅管，在另一端滴成液體。',use:'沸點不同的物質會先後變成蒸氣，藉此可以把混合物分開。玻璃透明又不怕酸，從此可以安全地處理強酸。',note:''},
  {id:'tech_compass',name:'磁化',kind:'tech',inputs:[],out:{},eqx:'帶磁的磁鐵礦 ＋ 滲過碳的鐵針 → 磁針',phen:'用磁鐵礦順著同一個方向摩擦鐵針，把針懸起來，它總是指著同一個方向。',use:'熟鐵太軟，磁化了也留不住，所以先把針埋在炭火裡滲碳變硬，再拿去摩擦。地球本身就是一個大磁鐵，所以磁針會指向南北。',note:'大多數磁鐵礦只會被磁鐵吸引，自己並不帶磁。你手上這一塊卻能吸起鐵屑——它是怎麼變成磁鐵的？答案在很遠的地方。'},
@@ -454,15 +454,15 @@ const REACTIONS=[
  {id:'tech_gen',name:'發電機',kind:'tech',inputs:[],out:{},eqx:'動能 → 電能（磁鐵與線圈相對運動）',phen:'搖動把手，磁鐵在線圈旁邊轉，接在線圈兩端的碳絲微微亮了。',use:'電流能產生磁；反過來，變動的磁也能產生電。只要磁鐵和線圈之間有相對運動，線圈裡就有電流。這就是所有發電廠的原理——不管燒的是煤、是水力還是風。',note:'1831 年法拉第發現電磁感應。有人問他這有什麼用，他說：「剛出生的嬰兒有什麼用？」'},
  {id:'tech_motor',name:'電動機',kind:'tech',inputs:[],out:{},eqx:'電能 → 動能（通電的線圈在磁場裡受力）',phen:'線圈一通電，就在磁鐵旁邊轉了起來，越轉越快。',use:'發電機是「轉動 → 電」，電動機是「電 → 轉動」。兩者的構造幾乎一樣，只是倒過來用。水車的力氣只能用輪軸和連桿傳到旁邊；變成電以後，一條銅線就能送到遠處。',note:'水車推風箱是機械傳動，離不開河邊。電把「在哪裡產生力氣」和「在哪裡用力氣」分開了——這是電力改變世界的原因之一。'},
  {id:'tech_mask',name:'活性碳面具',kind:'tech',inputs:[],out:{},eqx:'有毒氣體 —(吸附)→ 留在活性碳表面',phen:'隔著面具吸氣，刺鼻的味道淡了很多。',use:'活性碳滿是小孔，氣體分子撞上去就被「黏」住了。空氣裡的氧和氮不太會被吸住，所以還是可以呼吸。',note:'活性碳吸滿了就沒有用了，要更換或重新加熱活化。'},
- {id:'tech_scope',name:'望遠鏡',kind:'tech',inputs:[],out:{},eqx:'物鏡聚光成像 → 目鏡放大',phen:'把筒子對準海平線。原本只是一抹灰影的地方，出現了樹和山壁。',use:'前面的大透鏡把遠方來的光聚成一個小小的像，後面的小透鏡再把這個像放大。',note:'1609 年伽利略把望遠鏡指向天空，看見了月球的坑洞和木星的衛星。'},
+ {id:'tech_scope',name:'望遠鏡',kind:'tech',inputs:[],out:{},eqx:'物鏡聚光成像 → 目鏡放大',phen:'把鏡筒對準海平線。原本只是一抹灰影的地方，出現了樹和山壁。',use:'前面的大透鏡把遠方來的光聚成一個小小的像，後面的小透鏡再把這個像放大。',note:'1609 年伽利略把望遠鏡指向天空，看見了月球的坑洞和木星的衛星。'},
  {id:'tech_balloon',name:'熱氣球',kind:'tech',inputs:[],out:{},eqx:'空氣受熱 → 膨脹 → 密度變小 → 浮起來',phen:'火盆一燒旺，軟趴趴的氣囊慢慢鼓了起來，吊籃輕輕離開地面。',use:'空氣受熱會膨脹，同樣大小的一袋熱空氣，比外面的冷空氣輕。和船浮在水上是同一個道理：排開的空氣比氣球自己重，就會往上浮。火一熄，空氣冷下來，氣球就往下沉。木炭燒出的熱比同樣重的木頭多，又不冒煙，所以更耐飛。',note:'1783 年，法國的孟格菲兄弟在吊籃的火盆裡燒稻草和羊毛，載著兩個人飛越了巴黎。'},
  {id:'tech_acidlake',name:'火山口的酸湖',kind:'tech',inputs:[],out:{},eqx:'火山氣體（SO₂、HCl）+ 水 → 硫酸和鹽酸的混合酸',phen:'一池乳白帶綠的藍綠色湖水，冒著白煙，岸邊結著一層黃色的硫磺。把陶罐伸進去，舀上來的是一罐溫熱、刺鼻的酸。',use:'火山噴出的二氧化硫溶進湖水，再被空氣氧化成硫酸；噴出的氯化氫溶進去就是鹽酸。所以湖水是好幾種酸混在一起，還溶著鐵、鋁和硫磺。拿回實驗桌蒸餾：鹽酸會先揮發，要接上冷凝管才接得住；硫酸不揮發，留在燒瓶裡。',note:'印尼的伊真火山口有一座這樣的湖，酸鹼值比電池裡的電解液還低。山腳下的湖卻是鹼的——同一座火山，一酸一鹼。'},
  {id:'tech_radio',name:'無線電',kind:'tech',inputs:[],out:{},eqx:'電火花 → 電磁波 → 遠方的線圈 → 電流 → 聲音',phen:'你按下電鍵。火花劈啪一響——然後，耳機裡的晶體輕輕地答、答、答。',use:'快速變動的電流會把能量以波的形式送向四面八方，不需要導線。遠方的天線接住它，方鉛礦讓電流只能單向通過，酒石晶體把它變成振動——你就「聽見」了。',note:'1901 年馬可尼把三個點的訊號送過了大西洋。從那一天起，世界上沒有真正的孤島。'},
- {id:'tech_elec',name:'伏打堆的原理',kind:'tech',inputs:[],out:{},eqx:'負極 Zn → Zn²⁺ + 2e⁻　　電子經導線流向銅片',phen:'一片鋅、一片銅，中間夾一塊浸了鹽水的布。這樣一組一組往上疊，兩端接上導線，就有電流。',use:'鋅比銅活潑，容易失去電子；電子經過導線流向銅片，形成電流，化學能就變成了電能。每一層大約 1 伏特，疊幾層電壓就是幾倍。鋅片會一點一點被吃掉，用久了要換；銅片不會。',note:'1800 年，伏打把鋅片、銀片和浸了鹽水的紙板疊成一堆，做出史上第一個能持續供電的電池。消息傳開後才幾個星期，就有人用它把水拆開了。'},
- {id:'tech_daniell',name:'丹尼爾電池',kind:'tech',inputs:[],out:{},eqx:'負極 Zn → Zn²⁺ + 2e⁻　　正極 Cu²⁺ + 2e⁻ → Cu',phen:'鋅片泡在硫酸鋅溶液裡，銅片泡在硫酸銅溶液裡，中間隔著一只沒上釉的陶罐。接上導線，電流又穩又久，銅片上還慢慢長出一層新的銅。',use:'伏打堆通電沒多久，銅片表面就積滿氫氣泡，電壓跟著掉下去。丹尼爾電池讓銅片泡在含銅的溶液裡：到銅片上的不再是氫氣，而是銅，所以電壓不會掉。陶罐把兩種溶液隔開，卻讓離子通得過。',note:'你之前把鋅直接丟進硫酸銅溶液，電子直接從鋅跳到銅離子上，能量全變成了熱。把兩邊隔開、逼電子繞過導線，同一個反應就變成了電。1836 年丹尼爾發明這種電池，後來的電報線路靠的就是它。'},
+ {id:'tech_elec',name:'伏打電堆的原理',kind:'tech',inputs:[],out:{},eqx:'負極 Zn → Zn²⁺ + 2e⁻　　電子經導線流向銅片',phen:'一片鋅、一片銅，中間夾一塊浸了鹽水的布。這樣一組一組往上疊，兩端接上導線，就有電流。',use:'鋅比銅活潑，容易失去電子；電子經過導線流向銅片，形成電流，化學能就變成了電能。每一層大約 1 伏特，疊幾層電壓就是幾倍。鋅片會一點一點被吃掉，用久了要換；銅片不會。',note:'1800 年，伏打把鋅片、銀片和浸了鹽水的紙板疊成一堆，做出史上第一個能持續供電的電池。消息傳開後才幾個星期，就有人用它把水拆開了。'},
+ {id:'tech_daniell',name:'丹尼爾電池',kind:'tech',inputs:[],out:{},eqx:'負極 Zn → Zn²⁺ + 2e⁻　　正極 Cu²⁺ + 2e⁻ → Cu',phen:'鋅片泡在硫酸鋅溶液裡，銅片泡在硫酸銅溶液裡，中間隔著一只沒上釉的陶罐。接上導線，電流又穩又久，銅片上還慢慢長出一層新的銅。',use:'伏打電堆通電沒多久，銅片表面就積滿氫氣泡，電壓跟著掉下去。丹尼爾電池讓銅片泡在含銅的溶液裡：到銅片上的不再是氫氣，而是銅，所以電壓不會掉。陶罐把兩種溶液隔開，卻讓離子通得過。',note:'你之前把鋅直接丟進硫酸銅溶液，電子直接從鋅跳到銅離子上，能量全變成了熱。把兩邊隔開、逼電子繞過導線，同一個反應就變成了電。1836 年丹尼爾發明這種電池，後來的電報線路靠的就是它。'},
  {id:'tech_field',name:'農業的開始',kind:'tech',inputs:[],out:{},eqx:'採集 → 種植',phen:'把吃剩的穀粒埋進土裡，過一陣子長出了一樣的植物。',use:'大約一萬年前，人類開始自己種糧食。有了穩定的食物，才有人能專心去燒陶、煉銅。',note:''},
  {id:'farm_min',name:'最小因子定律',kind:'tech',inputs:[],out:{},eqx:'收成取決於最缺的那一樣',phen:'木桶能裝多少水，由最短的那塊木板決定。',use:'植物需要氮、磷、鉀、水和合適的酸鹼。其中一樣不夠，其他的再多也沒用。施肥前要先知道缺的是什麼。',note:'1840 年德國化學家李比希提出，現代肥料工業從這裡開始。'},
- {id:'farm_ph',name:'測量土壤的酸鹼',kind:'tech',inputs:[],out:{},eqx:'土 + 水 + 指示劑 → 顏色',phen:'把一點土泡在水裡，滴進紫甘藍指示劑，看顏色就知道土是酸還是鹼。',use:'大多數作物喜歡接近中性、略偏酸的土。太酸或太鹼，養分就算在土裡，根也吸收不到。',note:''},
+ {id:'farm_ph',name:'測量土壤的酸鹼',kind:'tech',inputs:[],out:{},eqx:'土 + 水 + 指示劑 → 顏色',phen:'把一點土泡在水裡，滴進紫色高麗菜指示劑，看顏色就知道土是酸還是鹼。',use:'大多數作物喜歡接近中性、略偏酸的土。太酸或太鹼，養分就算在土裡，根也吸收不到。',note:''},
  {id:'farm_lime',name:'用石灰改良酸性土',kind:'tech',inputs:[],out:{},eqx:'酸 + Ca(OH)₂ → 鹽 + 水',phen:'撒過熟石灰的田，再測一次，顏色往紫色那邊回來了。',use:'酸鹼中和用在田裡。熟石灰是鹼，能把土裡過多的酸中和掉。但撒太多會變成鹼性，一樣長不好——所以要邊撒邊測。',note:'現在農民用的是比較溫和的石灰石粉或白雲石粉。'},
  {id:'farm_npk',name:'肥料三要素',kind:'tech',inputs:[],out:{},eqx:'氮 N　磷 P　鉀 K',phen:'施了肥的那一區，葉子明顯比較綠、長得比較快。',use:'氮長葉子、磷長根和果實、鉀讓莖強壯。草木灰主要補鉀，堆肥主要補氮，鳥糞石主要補磷。作物收走以後，這些養分也跟著被帶走，所以田要一直補。',note:''},
  {id:'tech_hut',name:'為什麼茅草屋冬暖夏涼',kind:'tech',inputs:[],out:{},eqx:'一層層的草 ＝ 很多不會流動的空氣',phen:'外面颳著風，棚子裡卻暖和多了。',use:'空氣是熱的不良導體。草和葉子之間夾著許多小空隙，空氣被困在裡面動不了，熱就不容易傳出去。羽絨衣、保麗龍也是同一個道理。',note:''},
@@ -481,8 +481,8 @@ const QUESTS=[
  {id:'q_campfire',ch:'第一章　火與渡海　｜　貝殼島',goal:'打開「建造」，在空地上堆一座營火',hint:'「面向一塊空地，選營火。木頭不夠的話，之後走過去按 E 再補。」',done:HAS('campfire')},
  {id:'q_fire',ch:'第一章　火與渡海　｜　貝殼島',goal:'走到營火旁，添柴、點火',hint:'「柴越多，火越旺、燒得越久。看著溫度計，試試放 2 根和放 6 根差多少。」',done:A('fire'),
   after:'火光亮起來的那一刻，你鬆了一口氣。\n\n筆記上寫著：「人類學會用火，是四十萬年前的事。從火到電，我們走了四十萬年。你不用那麼久——但每一步都省不掉。」'},
- {id:'q_pottery',ch:'第一章　火與渡海　｜　貝殼島',goal:'到湖邊挖黏土，放進營火裡燒成陶',hint:'「火不夠旺，土坯只會變乾，不會變硬。要燒到 600 °C 以上，而且要撐得夠久——柴一次放 8 根以上試試。」',rx:['pottery'],done:F('pottery'),
-  after:'土坯變成了磚紅色，敲起來鏗鏘作響。\n\n你有了第一個鍋子。從現在起，你可以在火上煮液體、用罐子裝氣體，也可以蓋陶窯和實驗桌了。'},
+ {id:'q_pottery',ch:'第一章　火與渡海　｜　貝殼島',goal:'到湖邊挖黏土，放進營火裡燒成陶',hint:'「火不夠旺，陶坯只會變乾，不會變硬。要燒到 600 °C 以上，而且要撐得夠久——柴一次放 8 根以上試試。」',rx:['pottery'],done:F('pottery'),
+  after:'陶坯變成了磚紅色，敲起來鏗鏘作響。\n\n你有了第一個鍋子。從現在起，你可以在火上煮液體、用罐子裝氣體，也可以蓋陶窯和實驗桌了。'},
  {id:'q_evap',ch:'第一章　火與渡海　｜　貝殼島',goal:'用陶鍋在營火上煮海水，取得食鹽',hint:'「走到海邊按 E 裝海水。煮沸只需要 100 °C，一兩根柴就夠。」',rx:['evap'],done:F('evap'),
   after:'水煮乾了，鍋底留下一層白色的結晶。\n\n筆記翻到下一頁：「火、陶、鹽——活下去需要的，這座島都給你了。但它只有這些。\n\n東北方有一座更大的島，那裡的石頭裡藏著別的東西。造一艘木筏吧。」'},
  {id:'q_raft',ch:'第一章　火與渡海　｜　貝殼島',goal:'在沙灘上造一艘木筏',hint:'「站在沙灘上，建造選木筏。木頭 8、藤蔓纖維 4、食鹽 2。出發前多帶些黏土——那邊的湖邊只有一點點。黏土和石頭挖完就沒了，省著用；樹砍了會慢慢長回來。」',done:A('raft')},
@@ -506,7 +506,7 @@ const QUESTS=[
   after:'火山島。黑色的沙灘，空氣裡有一點硫磺味。\n\n筆記的第三章被壓在一塊紅色的石頭下面：\n\n「鐵。玻璃。然後是酸。有了酸，化學才真正開始。」'},
  {id:'q_iron',ch:'第三章　鐵與玻璃　｜　火山島',goal:'從紅褐色或黑色礦脈的石頭裡煉出鐵',hint:'「這裡的石頭很硬，要青銅工具才敲得開。道理和煉銅一樣，但鐵抓氧抓得更緊——要更熱。」',rx:['smelt_fe','smelt_fe2'],done:s=>!!(s.found.smelt_fe||s.found.smelt_fe2)},
  {id:'q_forge',ch:'第三章　鐵與玻璃　｜　火山島',goal:'把海綿鐵打成能用的熟鐵',hint:'「爐子裡拿出來的那一團，全是孔，一敲就碎——渣還混在裡面。趁它燒紅，拿到實驗桌的石砧上用力打。兩塊才打得出一塊。」',rx:['forge'],done:F('forge')},
- {id:'q_iron_tools',ch:'第三章　鐵與玻璃　｜　火山島',goal:'打造鐵製工具',hint:'「熟鐵 3、木頭 2、木炭 1。熟鐵太軟，刃口要埋在炭火裡燒過，再放進水裡。」',done:A('iron_tools')},
+ {id:'q_iron_tools',ch:'第三章　鐵與玻璃　｜　火山島',goal:'打造鐵製工具',hint:'「熟鐵 3、木頭 2、木炭 1。熟鐵太軟，刀刃要埋在炭火裡燒過，再放進水裡。」',done:A('iron_tools')},
  {id:'q_glass',ch:'第三章　鐵與玻璃　｜　火山島',goal:'做出透明的玻璃',hint:'「沙子的主要成分是二氧化矽，但它自己很難熔。古埃及的工匠發現，湖邊某種白色的東西能讓沙子在比較低的溫度熔化；可是那樣做出來的玻璃泡水會壞，還得再加一樣東西。」',rx:['glass'],done:F('glass')},
  {id:'q_distill',ch:'第三章　鐵與玻璃　｜　火山島',goal:'在屋裡的實驗室裝一套玻璃蒸餾器',hint:'「玻璃 3、銅 1，銅是用來繞冷凝管的。精細的玻璃器材要放在屋子裡——先蓋一間木屋，進屋安裝。」',done:A('distill'),
   after:'透明的器皿在火光下閃閃發亮。你第一次能「看見」反應在容器裡發生。\n\n筆記：「一千兩百年前，鍊金術士把一種藍綠色的晶體放進蒸餾器，得到了能溶解金屬的液體。」'},
@@ -526,10 +526,10 @@ const QUESTS=[
  {id:'q_steel',ch:'第四章　煤與電　｜　雷鳴島',goal:'把又硬又脆的生鐵變成鋼',hint:'「生鐵脆，是因為裡面的碳太多。把生鐵取出來，單獨放回高爐再燒一次——這次爐料裡別放焦炭，只管用力鼓風。空氣裡有什麼東西，能把碳帶走？」',rx:['steel','steel_o2'],done:s=>!!(s.found.steel||s.found.steel_o2)},
  {id:'q_smelt_zn',ch:'第四章　煤與電　｜　雷鳴島',goal:'從淺藍色礦脈的石頭裡煉出鋅',hint:'「要鐵製工具才敲得開。前半和煉銅很像。但鋅很怪：還沒熔成一灘，就先變成蒸氣飄走了——得想辦法把蒸氣留下來。蒸氣還怕空氣，一碰到就燒回去，所以鼓風的爐子不行。」',rx:['smelt_zn'],done:F('smelt_zn')},
  {id:'q_zn_acid',ch:'第四章　煤與電　｜　雷鳴島',goal:'在實驗桌把鋅放進稀硫酸',hint:'「和鐵比比看，誰冒泡比較快？留下來的溶液也有用。」',rx:['zn_acid'],done:F('zn_acid')},
- {id:'q_elec',ch:'第四章　煤與電　｜　雷鳴島',goal:'在屋裡的實驗室疊一座伏打堆',hint:'「一片鋅、一片銅、一塊浸了鹽水的布，一層一層往上疊：鋅 2、銅 2、食鹽 1、藤蔓纖維 1。這麼嬌貴的東西，木屋的桌子放不了——要磚瓦屋以上：磚瓦 8、灰泥 3、木頭 4。」',done:A('elec'),
+ {id:'q_elec',ch:'第四章　煤與電　｜　雷鳴島',goal:'在屋裡的實驗室疊一座伏打電堆',hint:'「一片鋅、一片銅、一塊浸了鹽水的布，一層一層往上疊：鋅 2、銅 2、食鹽 1、藤蔓纖維 1。這麼嬌貴的東西，木屋的桌子放不了——要磚瓦屋以上：磚瓦 8、灰泥 3、木頭 4。」',done:A('elec'),
   after:'導線兩端碰在一起時，跳出了一點小小的火花。\n\n四十萬年前的那堆營火，走到了這裡。\n\n筆記：「有了電，連水都可以拆開。」'},
  {id:'q_electro_water',ch:'第四章　煤與電　｜　雷鳴島',goal:'用電解槽把水拆成氫氣和氧氣',hint:'「先直接電解淡水試試。不行的話，想想什麼東西能幫水導電。」',rx:['electro_water'],done:F('electro_water')},
- {id:'q_daniell',ch:'第四章　煤與電　｜　雷鳴島',goal:'讓電穩定下來，撐得住一整夜的燈',hint:'「伏打堆通電沒多久，銅片上就積滿氣泡，電也跟著弱下去——拿來拆水還行，要點一整夜的燈可不夠。如果銅片泡的不是鹽水，而是本來就含銅的藍色溶液呢？鋅那一邊，也給它自己的溶液。回屋裡在伏打堆旁邊改裝：硫酸銅溶液 1、硫酸鋅溶液 1、陶器 1（把兩種溶液隔開）。」',done:A('daniell')},
+ {id:'q_daniell',ch:'第四章　煤與電　｜　雷鳴島',goal:'讓電穩定下來，撐得住一整夜的燈',hint:'「伏打電堆通電沒多久，銅片上就積滿氣泡，電也跟著弱下去——拿來拆水還行，要點一整夜的燈可不夠。如果銅片泡的不是鹽水，而是本來就含銅的藍色溶液呢？鋅那一邊，也給它自己的溶液。回屋裡在伏打電堆旁邊改裝：硫酸銅溶液 1、硫酸鋅溶液 1、陶器 1（把兩種溶液隔開）。」',done:A('daniell')},
  {id:'q_beacon',ch:'第四章　煤與電　｜　雷鳴島',goal:'把材料帶到山頂，點亮電燈信號塔',hint:'「走到塔旁邊按 E。銅 3（導線）、玻璃 1（燈罩）、碳絲 1（燈絲）、鋼 2（燈架）。碳絲？把細細的植物纖維封進陶罐，像悶木炭那樣悶——但要燒得比悶木炭熱得多。」',done:A('beacon'),
   after:'塔亮了。\n\n筆記的最後一頁只有一行字：\n「我沒能做完。希望撿到這本筆記的人，可以。」\n\n你等了一整夜。海面上沒有任何回應。\n\n光只能照到看得見的地方。要讓更遠的人知道你在這裡，需要一種走得比光更遠、連山和海平線都擋不住的東西。\n\n——筆記到這裡就沒有了。從現在起，每一頁都要你自己寫。'},
  {id:'q_rod',ch:'第五章　遠方',goal:'在雷鳴島立一根避雷針',hint:'「這座島的雷打個不停。閃電是電——如果能讓它乖乖打在你指定的地方呢？熟鐵 3、銅 2、木頭 2。」',done:HAS('rod')},
@@ -556,8 +556,8 @@ const QUESTS=[
  {id:'s_co2',side:1,ch:'支線　石灰的循環',goal:'把石灰水變回石頭',hint:'「石灰石燒的時候，有東西從爐口跑掉了，抓不住。但同一種氣體，你身上就有。」',rx:['breath','limewater_co2'],done:s=>!!(s.found.breath||s.found.limewater_co2),
   after:'澄清的液體變成一片白色混濁。\n\n瓶底的白色沉澱，和貝殼、石灰石是同一種東西。\n\n石頭變成氣體和粉末，粉末變成溶液，溶液又變回石頭。物質沒有消失，只是換了組合。'},
  {id:'s_koh',side:1,ch:'支線　更強的鹼',goal:'做出比草木灰水更強的鹼',hint:'「草木灰泡水是弱鹼，石灰水也是鹼。兩種倒在一起，沉下去的是什麼？留在水裡的又是什麼？」',rx:['causticize'],done:F('causticize')},
- {id:'s_airship',side:1,ch:'支線　天空',goal:'造一艘不用燒柴、想去哪就去哪的氫氣飛艇',hint:'「熱氣球得一直燒柴，風往哪吹也很難違抗。如果氣囊裡裝的是最輕的那種氣體呢？再加上一台會轉的電動機和一顆穩定的電池。」',done:HAS('airship')},
- {id:'s_davy',side:1,ch:'支線　更強的鹼',goal:'把藏在強鹼裡的金屬抓出來',hint:'「那種更強的鹼，在水裡通電只會冒出氫氣和氧氣。先把水煮乾，留下白色的固體；再讓固體自己熔化，接上電極試試。電壓要很高，伏打堆得疊得比平常高得多。」',rx:['molten_koh','molten_naoh'],done:s=>!!(s.found.molten_koh||s.found.molten_naoh)},
+ {id:'s_airship',side:1,ch:'支線　天空',goal:'造一艘不用燒柴、想去哪就去哪的氫氣飛船',hint:'「熱氣球得一直燒柴，風往哪吹也很難違抗。如果氣囊裡裝的是最輕的那種氣體呢？再加上一台會轉的電動機和一顆穩定的電池。」',done:HAS('airship')},
+ {id:'s_davy',side:1,ch:'支線　更強的鹼',goal:'把藏在強鹼裡的金屬抓出來',hint:'「那種更強的鹼，在水裡通電只會冒出氫氣和氧氣。先把水煮乾，留下白色的固體；再讓固體自己熔化，接上電極試試。電壓要很高，伏打電堆得疊得比平常高得多。」',rx:['molten_koh','molten_naoh'],done:s=>!!(s.found.molten_koh||s.found.molten_naoh)},
  {id:'s_aroma',side:1,ch:'支線　霧裡的香氣',goal:'從小島的植物取得樟腦、香茅油和香草精',hint:'「霧裡還藏著幾座小島。有的樹聞起來像衣櫃，有的草聞起來像檸檬，有的藤上掛著黑色的豆莢。香氣會跟著水蒸氣跑，也溶得進酒精。」',rx:['camphor_dist','citro_dist','vanilla_ext'],done:s=>!!(s.found.camphor_dist&&s.found.citro_dist&&s.found.vanilla_ext)},
  {id:'s_sulfur',side:1,ch:'支線　火山的禮物',goal:'在火山口採到硫磺，帶回實驗室燒燒看',hint:'「火山口邊上結著一塊塊黃色的結晶。在露天的火上燒，煙一下就散了；在實驗桌上架起爐火來燒，才接得住。有氧氣的話，火焰會更漂亮。」',rx:['burn_s','burn_s_o2'],done:s=>!!(s.found.burn_s||s.found.burn_s_o2)},
  {id:'s_h2so3',side:1,ch:'支線　火山的禮物',goal:'讓燒硫磺冒出來的氣體溶進水裡',hint:'「二氧化碳溶進水裡是碳酸。那這種刺鼻的氣體呢？做出來以後，用紫色的汁液測測看。」',rx:['sulfurous'],done:F('sulfurous')},
@@ -604,7 +604,7 @@ function questView(s){const qd=s.qd||{};let hi=-1;MAINQ.forEach((q,i)=>{if(qd[q.
 /* 讀檔：舊存檔沒有打勾紀錄，把已經達成的靜靜勾起來（不重播劇情） */
 function loadState(j){const st=Object.assign(newState(),j);st.clean=0;   /* 讀檔時人在屋外，手要重洗 */(st.st||[]).forEach(b=>{if(b.type==='balloon'){delete b.home;delete b.away;if(b.burn==null){b.burn=50;delete b.gas;}if(b.done)st.abil.balloon=true;}});   /* 舊版的氫氣球改成熱氣球，火盆裡先放 5 份木炭 */
  st.w312=j.w312?1:0;if(st.found&&st.found.steel&&!st.found.steel_o2&&!st.v118){st.found.steel_o2=true;}if(st.abil&&st.abil.iron_tools)st.found.forge=true;st.v118=1;   /* 舊存檔：以前的鋼是吹氧煉的；已經有鐵製工具的人當作會鍛打了 */
- if(st.abil&&st.abil.elec&&!st.pile)st.pile={n:3,life:3*PLIFE};   /* 舊存檔：原本的電池換成三層的伏打堆 */
+ if(st.abil&&st.abil.elec&&!st.pile)st.pile={n:3,life:3*PLIFE};   /* 舊存檔：原本的電池換成三層的伏打電堆 */
  if(st.abil&&st.abil.beacon&&!st.abil.daniell){st.abil.daniell=true;st.found.tech_daniell=true;if(st.pile&&!st.pile.dan){st.pile.dan=true;st.pile.life=st.pile.n*PLIFE*4;}}   /* 舊存檔：信號塔已經亮了，電池直接算成丹尼爾電池 */
  if(st.abil&&st.abil.gen&&!(st.st||[]).some(w=>w.type==='wheel'&&w.done))st.legacyGen=true;   /* 舊存檔的手搖發電機：照舊到處都能用 */
  delete st.hydro;
@@ -629,7 +629,7 @@ function safetyNet(s,nodes,dt,isl){const back=[];s.rs=s.rs||{};s.thin=s.thin||{}
  return back;}
 /* 蒸餾器裝在屋裡的實驗室 */
 const LABNEED={1:'木屋',2:'磚瓦屋'};
-/* 伏打堆：一層（鋅＋銅＋鹽水布）約 1 伏特；每電解一次吃掉一點鋅。有發電機就不必再靠它 */
+/* 伏打電堆：一層（鋅＋銅＋鹽水布）約 1 伏特；每電解一次吃掉一點鋅。有發電機就不必再靠它 */
 const PMAX=8,PLIFE=5,GENV=12;
 const pileOf=s=>{if(s.abil.elec&&!s.pile)s.pile={n:2,life:2*PLIFE};return s.pile;};
 const pcap=p=>PLIFE*(p.dan?4:1);   /* 丹尼爾電池：鋅片耐用四倍，而且電壓穩定 */
@@ -637,11 +637,11 @@ const freePower=s=>!!(s.hydro||s.legacyGen);   /* 接上水力發電機（或舊
 const steady=s=>freePower(s)||!!(s.pile&&s.pile.dan&&s.pile.life>0);
 const wireCostOf=d=>Math.max(1,Math.ceil(d/6.5));
 function voltOf(s){if(freePower(s))return GENV;const p=pileOf(s);return p&&p.life>0?p.n:0;}
-function pileDan(s){const p=pileOf(s);if(!p)return{err:'還沒有伏打堆。'};if(p.dan)return{err:'已經是丹尼爾電池了。'};const need={cuso4:1,znso4:1,ceramic:1},miss=Object.keys(need).filter(k=>(s.inv[k]||0)<need[k]);
+function pileDan(s){const p=pileOf(s);if(!p)return{err:'還沒有伏打電堆。'};if(p.dan)return{err:'已經是丹尼爾電池了。'};const need={cuso4:1,znso4:1,ceramic:1},miss=Object.keys(need).filter(k=>(s.inv[k]||0)<need[k]);
  if(miss.length)return{err:'改裝要硫酸銅溶液 1、硫酸鋅溶液 1、陶器 1。還缺 '+miss.map(k=>ITEMS[k].n).join('、')};for(const k in need)s.inv[k]-=need[k];p.dan=true;p.life=p.n*pcap(p);s.abil.daniell=true;const isNew=!s.found.tech_daniell;s.found.tech_daniell=true;return{ok:true,isNew};}
 function pileUse(s){const p=pileOf(s);if(!freePower(s)&&p&&p.life>0)p.life--;}
-function pileAdd(s){const p=pileOf(s);if(!p)return{err:'還沒有伏打堆。'};if(p.n>=PMAX)return{err:'最多疊 '+PMAX+' 層，再高就要倒了。'};if(!(s.inv.zinc>=1&&s.inv.copper>=1))return{err:'加一層要鋅 1、銅 1。'};s.inv.zinc--;s.inv.copper--;p.n++;p.life+=pcap(p);return{ok:true};}
-function pileFix(s){const p=pileOf(s);if(!p)return{err:'還沒有伏打堆。'};const z=Math.ceil((p.n*pcap(p)-p.life)/pcap(p));if(z<=0)return{err:'鋅片都還好好的，不用換。'};
+function pileAdd(s){const p=pileOf(s);if(!p)return{err:'還沒有伏打電堆。'};if(p.n>=PMAX)return{err:'最多疊 '+PMAX+' 層，再高就要倒了。'};if(!(s.inv.zinc>=1&&s.inv.copper>=1))return{err:'加一層要鋅 1、銅 1。'};s.inv.zinc--;s.inv.copper--;p.n++;p.life+=pcap(p);return{ok:true};}
+function pileFix(s){const p=pileOf(s);if(!p)return{err:'還沒有伏打電堆。'};const z=Math.ceil((p.n*pcap(p)-p.life)/pcap(p));if(z<=0)return{err:'鋅片都還好好的，不用換。'};
  const need={zinc:z,salt:1,water:1},miss=Object.keys(need).filter(k=>(s.inv[k]||0)<need[k]);if(miss.length)return{err:'換鋅片要鋅 '+z+'、食鹽 1、淡水 1。還缺 '+miss.map(k=>ITEMS[k].n+' ×'+(need[k]-(s.inv[k]||0))).join('、')};
  for(const k in need)s.inv[k]-=need[k];p.life=p.n*pcap(p);return{ok:true,z};}
 function installLab(s,st,id){const d=BMAP[id],h=BMAP[st.type];if(st[id])return{err:'這間屋子已經有'+d.n+'了。'};if(!h||!h.house||!(h.lab>=d.inLab))return{err:'這間屋子的實驗室不夠好，放不了'+d.n+'。要'+LABNEED[d.inLab]+'以上。'};
@@ -664,11 +664,11 @@ const SKILLS=[
  {id:'glass',n:'玻璃',i:'🔮',req:['furn','sail'],d:s=>fnd(s,'glass')},{id:'still',n:'蒸餾',i:'⚗️',req:['glass','house'],d:s=>s.abil.distill},{id:'acid',n:'硫酸',i:'🧪',req:['still'],d:s=>fnd(s,'h2so4')},
  {id:'cuso4',n:'硫酸銅',i:'🔵',req:['acid','cu'],d:s=>fnd(s,'cuo_acid','cu_hot_acid','mal_acid')},
  {id:'coke',n:'焦炭',i:'🪨',req:['ship','char'],d:s=>fnd(s,'coke')},{id:'blast',n:'高爐',i:'🏭',req:['coke','itool'],d:s=>hasSt(s,'blast')},{id:'pig',n:'生鐵',i:'🫕',req:['blast'],d:s=>fnd(s,'pig_iron')},
- {id:'zn',n:'煉鋅',i:'🔩',req:['still','itool','ship'],d:s=>fnd(s,'smelt_zn')},{id:'elec',n:'伏打堆',i:'🔋',req:['zn'],d:s=>s.abil.elec},{id:'ely',n:'電解',i:'⚡',req:['elec'],d:s=>fnd(s,'electro_water')},
+ {id:'zn',n:'煉鋅',i:'🔩',req:['still','itool','ship'],d:s=>fnd(s,'smelt_zn')},{id:'elec',n:'伏打電堆',i:'🔋',req:['zn'],d:s=>s.abil.elec},{id:'ely',n:'電解',i:'⚡',req:['elec'],d:s=>fnd(s,'electro_water')},
  {id:'steel',n:'煉鋼',i:'🗡️',req:['pig'],d:s=>fnd(s,'steel')},{id:'fil',n:'碳絲',i:'〰️',req:['kiln'],d:s=>fnd(s,'filament')},{id:'dan',n:'丹尼爾電池',i:'🔋',req:['elec','cuso4'],d:s=>s.abil.daniell},{id:'lamp',n:'電燈',i:'💡',req:['steel','fil','glass','dan'],d:s=>s.abil.beacon},
  {id:'wheel',n:'水車',i:'🎡',req:['itool'],d:s=>hasSt(s,'wheel')},{id:'mag',n:'雷擊磁化',i:'🧲',req:['itool','ship'],d:s=>!!s.known._magnet},{id:'gen',n:'水力發電機',i:'🌀',req:['mag','elec','wheel'],d:s=>s.abil.gen},
  {id:'actc',n:'活性碳',i:'⚫',req:['char'],d:s=>fnd(s,'actcarbon')},{id:'mask',n:'防毒面具',i:'😷',req:['actc','glass'],d:s=>s.abil.mask},{id:'lake',n:'火山口酸湖',i:'🌋',req:['mask'],d:s=>!!s.known._acid},
- {id:'lens',n:'透鏡',i:'🔍',req:['glass'],d:s=>fnd(s,'lens')},{id:'scope',n:'望遠鏡',i:'🔭',req:['lens'],d:s=>s.abil.scope},{id:'ball',n:'熱氣球',i:'🎈',req:['scope'],d:s=>hasSt(s,'balloon')},{id:'zep',n:'氫氣飛艇',i:'🛩️',req:['ball','gen','dan','ely'],d:s=>hasSt(s,'airship')},
+ {id:'lens',n:'透鏡',i:'🔍',req:['glass'],d:s=>fnd(s,'lens')},{id:'scope',n:'望遠鏡',i:'🔭',req:['lens'],d:s=>s.abil.scope},{id:'ball',n:'熱氣球',i:'🎈',req:['scope'],d:s=>hasSt(s,'balloon')},{id:'zep',n:'氫氣飛船',i:'🛩️',req:['ball','gen','dan','ely'],d:s=>hasSt(s,'airship')},
  {id:'cloud',n:'雲頂島',i:'☁️',req:['ball'],d:s=>!!s.seen[4]},{id:'tart',n:'酒石晶體',i:'💎',req:['wine'],d:s=>fnd(s,'rochelle')},{id:'radio',n:'無線電',i:'📡',req:['gen','cloud','tart','lamp'],d:s=>s.abil.radio}];
 const SKMAP={};SKILLS.forEach(k=>SKMAP[k.id]=k);
 (function(){const dep=k=>k.t!=null?k.t:(k.t=k.req.length?1+Math.max(...k.req.map(r=>dep(SKMAP[r]))):0);SKILLS.forEach(dep);})();   /* 第幾層＝最長的前置鏈 */
@@ -678,9 +678,9 @@ const nFound=(s,kind)=>REACTIONS.filter(r=>r.kind===kind&&s.found[r.id]).length;
 const BADGES=[
  ['fire','🔥','第一把火','學會生火',s=>s.abil.fire],['pot','🏺','陶匠','燒出第一件陶器',s=>s.abil.pottery],['sea','🛶','出海','造出木筏',s=>s.abil.raft],
  ['bronze','🟤','青銅時代','鑄出青銅',s=>s.found.bronze],['iron','⚙️','鐵器時代','煉出鐵',s=>fnd(s,'smelt_fe','smelt_fe2')],['glass','🔮','玻璃匠','熔出玻璃',s=>s.found.glass],
- ['alch','⚗️','鍊金術士','蒸餾出硫酸',s=>s.found.h2so4],['elec','🔋','馴服電的人','疊出伏打堆',s=>s.abil.elec],['davy','🧨','戴維的學生','用電抓出鉀或鈉',s=>!!(s.found.molten_koh||s.found.molten_naoh)],['sulfur','🌋','硫磺礦工','在實驗室燒出二氧化硫',s=>fnd(s,'burn_s','burn_s_o2')],['bleach','🧴','消毒專家','做出漂白水',s=>s.found.bleach],['steel','🗡️','鋼鐵意志','煉出鋼',s=>s.found.steel],
+ ['alch','⚗️','鍊金術士','蒸餾出硫酸',s=>s.found.h2so4],['elec','🔋','馴服電的人','疊出伏打電堆',s=>s.abil.elec],['davy','🧨','戴維的學生','用電抓出鉀或鈉',s=>!!(s.found.molten_koh||s.found.molten_naoh)],['sulfur','🌋','硫磺礦工','在實驗室燒出二氧化硫',s=>fnd(s,'burn_s','burn_s_o2')],['bleach','🧴','消毒專家','做出漂白水',s=>s.found.bleach],['steel','🗡️','鋼鐵意志','煉出鋼',s=>s.found.steel],
  ['lamp','💡','黑夜裡的光','點亮信號塔',s=>s.abil.beacon],['thor','🌩️','借雷的人','用雷電做出磁鐵',s=>!!s.known._magnet],['gen','🌀','法拉第的學生','做出發電機',s=>s.abil.gen],
- ['mask','🌋','火山口的訪客','從酸湖舀到硫酸',s=>!!s.known._acid],['sky','🎈','離開地面','乘氣球抵達雲頂島',s=>!!s.seen[4]],['zep','🛩️','天空的主人','造出氫氣飛艇',s=>hasSt(s,'airship')],['radio','📡','回音','用無線電得到回應',s=>!!s.known._echo],['home','🏠','回家','登上回家的船',s=>!!s.known._home],['meal','🍳','營養滿分的早餐','一頓早餐吃齊主食、蛋白質、乳品和水果',s=>!!s.known._meal4],
+ ['mask','🌋','火山口的訪客','從酸湖舀到硫酸',s=>!!s.known._acid],['sky','🎈','離開地面','乘氣球抵達雲頂島',s=>!!s.seen[4]],['zep','🛩️','天空的主人','造出氫氣飛船',s=>hasSt(s,'airship')],['radio','📡','回音','用無線電得到回應',s=>!!s.known._echo],['home','🏠','回家','登上回家的船',s=>!!s.known._home],['meal','🍳','營養滿分的早餐','一頓早餐吃齊主食、蛋白質、乳品和水果',s=>!!s.known._meal4],
  ['isl','🧭','探險家','踏上五座大島',s=>[0,1,2,3,4].every(i=>s.seen[i])],['islet','🏝️','霧裡的小島','找到藏在霧裡的三座小島',s=>[5,6,7].every(i=>s.seen[i])],['aroma','🌿','香氣獵人','取得樟腦、香茅油和香草精',s=>!!(s.found.camphor_dist&&s.found.citro_dist&&s.found.vanilla_ext)],['boats','⚓','船長','木筏、帆船、遠洋帆船都造過',s=>s.abil.raft&&s.abil.sail&&s.abil.ship],
  ['fail1','📝','失敗也是發現','累積 5 筆觀察紀錄',s=>nFound(s,'obs')>=5],['fail2','🧐','實驗狂','累積 15 筆觀察紀錄',s=>nFound(s,'obs')>=15],['fail3','🤯','什麼都要試一下','累積 25 筆觀察紀錄',s=>nFound(s,'obs')>=25],
  ['chem1','📗','初級化學家','發現 15 種化學反應',s=>nFound(s,'chem')>=15],['chem2','📘','資深化學家','發現 35 種化學反應',s=>nFound(s,'chem')>=35],['chem3','📕','反應大師','發現 55 種化學反應',s=>nFound(s,'chem')>=55],
@@ -701,7 +701,7 @@ function rodStrike(s){let hit=0;for(const st of s.st)if(st.type==='rod'&&st.done
 /* 水車：同一條河邊 11 格內的鼓風爐、高爐會自動鼓風 */
 function wheelNear(s,st){return !!st&&s.st.some(w=>w.type==='wheel'&&w.done&&Math.hypot(w.x-st.x,w.y-st.y)<11);}
 /* 氫氣球：在雲頂島和出發地之間來回 */
-/* 熱氣球：火盆裡的燃料以「可以燒幾秒」計算，最多 60 秒；木頭一份 4 秒，木炭一份 10 秒。氫氣飛艇不用燃料 */
+/* 熱氣球：火盆裡的燃料以「可以燒幾秒」計算，最多 60 秒；木頭一份 4 秒，木炭一份 10 秒。氫氣飛船不用燃料 */
 const BURN={wood:4,charcoal:10},FUELMAX=60;
 const fuelOf=st=>st.type==='airship'?Infinity:(st.burn||0);
 function balloonLoad(s,st,k){const ks=k?[k]:['charcoal','wood'];let n=0,used={};
@@ -793,7 +793,7 @@ function mixReact(s,ids,at,indoor){
   if(REACTIONS.some(x=>x.at==='table'&&x.kind!=='obs'&&x.id!=='brine'&&x.inputs.some(a=>rkey(a)===k2))){r=RMAP.obs_seawater;ids.forEach(id=>s.inv[id]--);const isNew=!s.found[r.id];s.found[r.id]=true;return{r,isNew,lost:ids.slice()};}}
  if(!r){const lq=at==='table'?ids.filter(i=>LIQ.has(i)&&i!=='water'):[];if(lq.length>=2){lq.forEach(i=>s.inv[i]--);return{none:true,lost:lq};}return{none:true};}   /* 兩種溶液混在一起就分不開了 */
  if(r.n)for(const id in r.n)if((s.inv[id]||0)<r.n[id])return{err:r.name+'一次要 '+r.n[id]+' 份'+ITEMS[id].n+'，你只有 '+(s.inv[id]||0)+' 份。'};
- if(at==='cell'&&r.kind!=='obs'){const v=voltOf(s);if(v<=0)return{err:pileOf(s)?'伏打堆的鋅片已經被吃光了。回屋裡換上新的鋅片再來。':'還沒有電源。'};
+ if(at==='cell'&&r.kind!=='obs'){const v=voltOf(s);if(v<=0)return{err:pileOf(s)?'伏打電堆的鋅片已經被吃光了。回屋裡換上新的鋅片再來。':'還沒有電源。'};
   if(v<(r.V||1)){const R=RMAP.obs_lowvolt,isNew=!s.found[R.id];s.found[R.id]=true;return{r:R,isNew,volt:v};}pileUse(s);}
  if(r.indoor&&!indoor){r=RMAP.obs_outdoor;ids.forEach(id=>s.inv[id]--);const isNew=!s.found[r.id];s.found[r.id]=true;return{r,isNew,lost:ids.slice()};}   /* 該在室內做的事拿到戶外做：整份壞掉 */
  if(r.clean&&!(s.clean>0)){r=RMAP.obs_dirty;ids.forEach(id=>s.inv[id]--);const isNew=!s.found[r.id];s.found[r.id]=true;return{r,isNew,lost:ids.slice()};}   /* 沒洗手就發酵：被雜菌污染 */

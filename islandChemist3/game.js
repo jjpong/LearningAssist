@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='0.20 測試版（劇情插圖、手寫筆記本）',SOLO='island3_solo_v1',BAGCAP=99;
+const VERSION='0.21 測試版（全面檢查用語、介紹影片）',SOLO='island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -26,8 +26,8 @@ function home(msg){look=parseLook('');showPreview(false);const sv=soloSave();
  card(`<h1>荒島化學家3<small>船沉了，化學還在</small></h1><p>你被沖到一座荒島上，手邊什麼都沒有。想活下去，就靠你腦袋裡的化學知識。</p>
  <p class="err">${esc(msg||'')}</p>
  <div class="stack"><button class="btn" data-act="online" ${Net.available()?'':'disabled'}>和朋友一起玩</button>${Net.available()?'':'<span class="muted">多人連線還沒開通。</span>'}
- ${sv?`<button class="btn alt" data-act="solo-go">繼續單機進度${sv.name?'（'+esc(sv.name)+'）':''}</button>`:''}<button class="btn alt" data-act="solo-new">${sv?'單機重新開始':'自己玩（單機，不用登入）'}</button><label class="link" style="text-align:center;cursor:pointer">讀取單機存檔<input type="file" id="soloFile" accept=".json,application/json" hidden></label></div>${foot}`);
- $('soloFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.game!=='island-chemist-3-solo'||!j.state||j.state.v!==1)throw 0;localStorage.setItem(SOLO,JSON.stringify(j.state));startSolo(j.state);}catch(x){home('這個檔案不是荒島化學家3 的單機存檔。第二版的存檔不能用在這裡。');}};}
+ ${sv?`<button class="btn alt" data-act="solo-go">繼續單機進度${sv.name?'（'+esc(sv.name)+'）':''}</button>`:''}<button class="btn alt" data-act="solo-new">${sv?'單機重新開始':'自己玩（單機，不用登入）'}</button><label class="link" style="text-align:center;cursor:pointer">讀取單機存檔<input type="file" id="soloFile" accept=".json,application/json" hidden></label><button class="link" id="trailer">▶ 看介紹影片（1 分鐘）</button></div>${foot}`);
+ $('trailer').onclick=trailer;$('soloFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.game!=='island-chemist-3-solo'||!j.state||j.state.v!==1)throw 0;localStorage.setItem(SOLO,JSON.stringify(j.state));startSolo(j.state);}catch(x){home('這個檔案不是荒島化學家3 的單機存檔。第二版的存檔不能用在這裡。');}};}
 function authCard(reg,msg,nick){card(`<h2>${reg?'建立帳號':'登入'}</h2><form id="af"><label class="field">暱稱<input id="nick" maxlength="10" autocomplete="username" value="${esc(nick||'')}" placeholder="最多 10 個字"></label>
  <label class="field">密碼<input id="pw" type="password" maxlength="40" autocomplete="${reg?'new-password':'current-password'}" placeholder="${reg?'至少 6 個字':''}"></label>${reg?'<label class="field">再輸入一次密碼<input id="pw2" type="password" maxlength="40" autocomplete="new-password"></label><p class="note">請用暱稱，不要用真實姓名。<br><b>忘記密碼救不回來</b>，請自己記在安全的地方。</p>':''}
  <p class="err" id="err">${esc(msg||'')}</p><div class="row"><button class="btn" id="go">${reg?'建立帳號':'登入'}</button><button type="button" class="link" data-act="${reg?'to-login':'to-reg'}">${reg?'我已經有帳號了':'第一次玩，建立帳號'}</button></div></form><button class="link" data-act="home">回上一頁</button>`);
@@ -79,7 +79,7 @@ function intro(){const nm=esc(Net.mode==='online'?Net.nick:S.name||'小化學家
 
 你穿越到了一座荒島上。載你來的那艘船在風暴裡解體，碎片漂得到處都是。${Net.mode==='online'?'同船的朋友也被沖散了，也許就在遠方那幾座看不清楚的島上。':'四周只有海，和遠方幾座看不清楚的島。'}
 
-原來那個世界的東西，一樣也沒跟過來。但你腦子裡的科學知識還在：火是怎麼燒起來的、石頭裡藏著什麼、一種物質怎樣變成另一種物質。想在這裡活下去，就得靠它。
+原來那個世界的東西，一樣也沒跟過來。但你腦袋裡的科學知識還在：火是怎麼燒起來的、石頭裡藏著什麼、一種物質怎樣變成另一種物質。想在這裡活下去，就要靠它。
 
 只是——知道，和親手做出來，是兩回事。</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">站起來</button></div>`,notebook);}
 /* 前人的筆記：前面是線索，後面的空白頁留給玩家記自己的實驗 */
