@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='0.19 測試版（修正第六小時回報）',SOLO='island3_solo_v1',BAGCAP=99;
+const VERSION='0.20 測試版（劇情插圖、手寫筆記本）',SOLO='island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -12,7 +12,7 @@ const mates=new Map();                        /* 位置編號 → 同伴的 3D �
 let lastToast='',lastToastT=0;
 function toast(t){const n=performance.now();if(t===lastToast&&n-lastToastT<1800)return;lastToast=t;lastToastT=n;const d=document.createElement('div');d.className='toast';d.textContent=t;const b=$('toasts');b.appendChild(d);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>d.remove(),2200+t.length*85);}
 let onClose=null;
-function openModal(h,closeCb){$('modal').innerHTML=h;$('mask').classList.add('show');modalOpen=true;onClose=closeCb||null;goTo=null;todo=null;const f=$('modal').querySelector('.btn,.x');if(f)f.focus({preventScroll:true});}
+function openModal(h,closeCb){if(!modalOpen)$('modal').scrollTop=0;$('modal').innerHTML=h;$('modal').classList.toggle('nb',h.includes('class="nbk"'));$('mask').classList.add('show');modalOpen=true;onClose=closeCb||null;goTo=null;todo=null;const f=$('modal').querySelector('.btn,.x');if(f)f.focus({preventScroll:true});}
 function closeModal(){$('mask').classList.remove('show');modalOpen=false;const c=onClose;onClose=null;if(c)c();}
 const head=t=>`<h2><span>${t}</span><button class="x" data-act="close">關閉</button></h2>`;
 
@@ -63,7 +63,7 @@ const newState=()=>({v:1,isl:Math.floor(Math.random()*SPAWN),inv:{},fog:'',ready
 let lastWid=null;
 function begin(st,lk){S=st||newState();S=Object.assign(C.newState(),{seen:{}},S);S.v=1;S.inv=S.inv||{};S.ready=S.ready||{};S.born=S.born||Date.now();S.known=S.known||{};S.tool=S.tool||{};S.log=S.log||[];S.seen=S.seen||{};for(const k in S.known)if(C.RMAP[k]){S.found[k]=true;delete S.known[k];}if(S.tool.axe)S.abil.axe=true;gotAbil();S.log.forEach(l=>{if(l.w==='互敲')l.T=null;});if(S.rad==null)S.rad=RADIO;if(S.pan){let n=0;for(const k in S.pan)if(S.pan[k]>=1){give(k,Math.floor(S.pan[k]));n++;}delete S.pan;if(n)setTimeout(()=>{if(playing)toast('上次還在爐子裡的東西，幫你收回背包了。');},1500);}S.seen[S.isl]=1;goalNo=-1;clearWorld();const I=ISLANDS[S.isl]||ISLANDS[0],ok=S.x!=null&&(walkable(S.x,S.y)||tileAt(S.x,S.y)===SEA);P.x=ok?S.x:I.start.x;P.y=ok?S.y:I.start.y;P.ang=0;P.mov=false;P.act=0;goTo=null;todo=null;
  setHero(lk);cam.yaw=0;cam.pitch=.44;fogLoad(S.fog);nodes.forEach(n=>{n.ready=n.dead?Infinity:0;n.srv=0;n.busy=false;drawNode(n,0);});growing.clear();
- T.innerHTML='';showPreview(false);document.body.classList.remove('intitle','looking');playing=true;curIsl=-1;lastInput=performance.now();$('testbtn').style.display=CONFIG.testMode?'':'none';progress();who();fogReveal(true);setTimeout(resumeSea,2500);}
+ goalNo=-1;chapQ=0;artPre('storm','book');T.innerHTML='';showPreview(false);document.body.classList.remove('intitle','looking');playing=true;curIsl=-1;lastInput=performance.now();$('testbtn').style.display=CONFIG.testMode?'':'none';progress();who();fogReveal(true);setTimeout(resumeSea,2500);}
 function setHero(lk){const r=hero&&hero.rotation.y||0;if(hero)scene.remove(hero);heroLk=lk;hero=avatar(lk,S&&S.tool&&S.tool.axe);hero.rotation.y=r;scene.add(hero);}
 function startSolo(st){Net.mode='solo';const fresh=!st;st=st||{...newState(),look:lookStr(look),name:soloName||'小化學家'};begin(st,parseLook(st.look));const t=Date.now();for(const id in S.ready){const n=nodeById.get(+id);if(n&&S.ready[id]>t)setReady(n,S.ready[id]);else delete S.ready[id];}loadSoloWorld();if(fresh)intro();store(true);}
 function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));syn.x=P.x;syn.y=P.y;trail.length=0;Net.pos=syn;Net.on.node=(id,v)=>{const n=nodeById.get(id);if(!n)return;if(v&&v<=Net.now()-60000){Net.prune(id);v=0;}n.srv=v;if(!n.busy)setReady(n,v);};   /* 正在撿的時候先記著，等結果出來再套用 */
@@ -75,7 +75,7 @@ function stopPlay(){tut=null;tutArrow.visible=false;drawTut();if(scopeOn)scopeTo
 async function leaveGame(){store(true);const on=Net.mode==='online';if(on)Net.leave();stopPlay();if(on)await worldsCard();else{Net.mode='none';home();}}
 async function rejoin(){card('<h2>正在回到世界……</h2>');try{if(!(await Net.resume()))return authCard(false,'請重新登入。');if(lastWid)await enter(lastWid);else await worldsCard();}catch(x){home(x.message);}}
 function store(force){if(!S||!playing)return;panSave();S.x=+P.x.toFixed(2);S.y=+P.y.toFixed(2);S.fog=fogSave();if(Net.mode==='online'){const {ready,...o}=S;Net.save(o,force);}else if(Net.mode==='solo')try{localStorage.setItem(SOLO,JSON.stringify(S));}catch(e){}}
-function intro(){const nm=esc(Net.mode==='online'?Net.nick:S.name||'小化學家');openModal(`<div class="story"><b>${nm}</b>。對，你叫${nm}。
+function intro(){const nm=esc(Net.mode==='online'?Net.nick:S.name||'小化學家');openModal(artImg("storm","暴風雨中斷成兩半的船")+`<div class="story"><b>${nm}</b>。對，你叫${nm}。
 
 你穿越到了一座荒島上。載你來的那艘船在風暴裡解體，碎片漂得到處都是。${Net.mode==='online'?'同船的朋友也被沖散了，也許就在遠方那幾座看不清楚的島上。':'四周只有海，和遠方幾座看不清楚的島。'}
 
@@ -83,7 +83,7 @@ function intro(){const nm=esc(Net.mode==='online'?Net.nick:S.name||'小化學家
 
 只是——知道，和親手做出來，是兩回事。</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">站起來</button></div>`,notebook);}
 /* 前人的筆記：前面是線索，後面的空白頁留給玩家記自己的實驗 */
-function notebook(){SFX.page();openModal(`<div class="story">腳邊的沙裡，半埋著一本被海水泡皺的筆記本，不是你的。封面寫著：
+function notebook(){SFX.page();openModal(artImg("book","沙灘上攤開的筆記本")+`<div class="story">腳邊的沙裡，半埋著一本被海水泡皺的筆記本，不是你的。封面寫著：
 「一個化學家的漂流筆記」
 
 看來在你之前，也有人到過這裡。
