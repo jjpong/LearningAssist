@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='0.22 測試版（依國教院名詞校訂用語）',SOLO='island3_solo_v1',BAGCAP=99;
+const VERSION='1.0'+(CONFIG.testMode?' 測試版':''),SOLO=CONFIG.testMode?'island3_solo_test':'island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -197,7 +197,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button,#mi
  if(d.au)return audioToggle(d.au);if(d.world){busy(true);try{await enter(d.world);}catch(x){worldsCard(x.message);}return;}
  if(d.look){const [k,v]=d.look.split(':');look[k]=+v;b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));SFX.ui();return showPreview(true);}
  if(d.make||d.nb||d.pan||d.fire||d.mix||d.box||d.home||d.lib||d.tower||d.c5)return chapterClick(b,d);
- if(d.tele){if(B){Net.unride();B=null;delete S.bt;}const i=+d.tele,I=ISLANDS[i];P.x=I.start.x;P.y=I.start.y;closeModal();store();return;}
+ if(d.tele){if(!CONFIG.testMode)return;if(B){Net.unride();B=null;delete S.bt;}const i=+d.tele,I=ISLANDS[i];P.x=I.start.x;P.y=I.start.y;closeModal();store();return;}
+ if(!CONFIG.testMode&&/^(test|clock|kit\d?)$/.test(a||''))return;
  switch(a){case 'close':return closeModal();case 'home':if(Net.mode==='online')Net.quit();return home();case 'online':if(Net.mode==='online')return worldsCard();busy(true);try{if(await Net.resume())return worldsCard();}catch(x){return home(x.message);}return authCard(false);
   case 'to-reg':return authCard(true,'',$('nick').value);case 'to-login':return authCard(false,'',$('nick').value);case 'logout':await Net.logout();return home();case 'reload':return worldsCard();case 'new-world':return newWorldCard();
   case 'solo-go':return startSolo(soloSave());case 'solo-new':if(soloSave()&&!d.sure){d.sure=1;b.textContent='會蓋掉原本的單機進度，再按一次確定';return;}return lookCard(()=>startSolo(null));

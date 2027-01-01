@@ -1,5 +1,5 @@
 /* ================= 連線：帳號、世界、同步。遊戲程式只透過 Net 這個物件和資料庫說話 ================= */
-/* 資料庫的樣子：
+/* 資料庫的樣子（正式版全部放在 v1/ 底下，測試版直接放在最上層）：
    online/{連線}=uid        誰在線上（數人數用）
    usage/{年-月}=位元組      這個月估計下載了多少
    users/{uid}={n 暱稱,k 造型,w:{世界:true}}
@@ -33,13 +33,13 @@ const Net={
 };
 (()=>{
  let stale=[],app,auth,db,sid=null,subs=[],bytes=0,sentBytes=0,fastSub=new Map(),lastSlow=null,slowT=0,fastT=0,pred=null,fastOn=false,saveTimer=null,saveStr=null,lastSave='',beatT=0,quiet=false;
- const F=()=>window.FB,R=p=>F().ref(db,p);
+ const F=()=>window.FB,PRE=CONFIG.space?CONFIG.space+'/':'',R=p=>F().ref(db,p[0]==='.'?p:PRE+p);   /* PRE：正式版和測試版共用一個資料庫，各用各的區 */
  const count=(p,v)=>{bytes+=p.length+(v===null||v===undefined?4:JSON.stringify(v).length)+90;};   /* 估計這則訊息的下載量（含外層與加密） */
  const month=()=>new Date(Net.now()).toISOString().slice(0,7);
  const clip=s=>String(s||'').replace(/[<>&"'`\\\u0000-\u001f]/g,'').trim();
  const cleanName=(s,n)=>[...clip(s).replace(/\s+/g,' ')].slice(0,n).join('');
  Net.cleanName=cleanName;
- const mailOf=n=>'p'+sha256('island:'+n.toLowerCase()).slice(0,40)+'@'+(CONFIG.firebase.authDomain||'demo-island.firebaseapp.com');   /* 不收真的電子郵件：用暱稱算出一個只給系統用的地址 */
+ const mailOf=n=>'p'+sha256('island:'+PRE+n.toLowerCase()).slice(0,40)+'@'+(CONFIG.firebase.authDomain||'demo-island.firebaseapp.com');   /* 不收真的電子郵件：用暱稱算出一個只給系統用的地址 */
  const widOf=n=>sha256('world:'+n.toLowerCase()).slice(0,14);
  const pwOf=(wid,pw)=>sha256(wid+'|'+pw);
  function boot(){if(app)return;const f=F();
@@ -47,7 +47,7 @@ const Net={
   auth=f.initializeAuth(app,{persistence:[f.browserSessionPersistence,f.inMemoryPersistence]});   /* 關掉分頁就登出：學校電腦是大家共用的 */
   if(CONFIG.emulator)f.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});}
  async function rest(path,q){const t=await auth.currentUser.getIdToken(),base=CONFIG.emulator?'http://127.0.0.1:9000':CONFIG.firebase.databaseURL.replace(/\/$/,'');
-  const r=await fetch(base+'/'+path+'.json?auth='+encodeURIComponent(t)+(q||'')+(CONFIG.emulator?'&ns=demo-island':''));if(!r.ok)throw new NetError('quota','資料庫目前不能用，可能是這個月的免費額度用完了。單機模式還是可以玩。');return r.json();}
+  const r=await fetch(base+'/'+PRE+path+'.json?auth='+encodeURIComponent(t)+(q||'')+(CONFIG.emulator?'&ns=demo-island':''));if(!r.ok)throw new NetError('quota','資料庫目前不能用，可能是這個月的免費額度用完了。單機模式還是可以玩。');return r.json();}
  /* 先用一般網頁請求問人數和用量（不佔即時連線），確定還有空位才真的連上去 */
  async function gate(){const [on,used]=await Promise.all([rest('online'),rest('usage/'+month())]);
   stale=Object.keys(on||{}).filter(k=>on[k]===Net.uid);   /* 自己以前沒清乾淨的連線紀錄，不算人數，連上後刪掉 */
