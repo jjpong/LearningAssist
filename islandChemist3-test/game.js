@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='1.3.1'+(CONFIG.testMode?' 測試版':''),SOLO=CONFIG.testMode?'island3_solo_test':'island3_solo_v1',BAGCAP=99;
+const VERSION='1.3.2'+(CONFIG.testMode?' 測試版':''),SOLO=CONFIG.testMode?'island3_solo_test':'island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -67,11 +67,11 @@ function showPreview(on){previewOn=on;if(preview){scene.remove(preview);preview=
 const newState=()=>({v:1,isl:Math.floor(Math.random()*SPAWN),inv:{},fog:'',ready:{},born:Date.now()});
 let lastWid=null;
 function begin(st,lk){S=st||newState();S=Object.assign(C.newState(),{seen:{}},S);S.v=1;S.inv=S.inv||{};S.ready=S.ready||{};S.born=S.born||Date.now();S.known=S.known||{};S.tool=S.tool||{};S.log=S.log||[];S.seen=S.seen||{};for(const k in S.known)if(C.RMAP[k]){S.found[k]=true;delete S.known[k];}if(S.tool.axe)S.abil.axe=true;gotAbil();S.log.forEach(l=>{if(l.w==='互敲')l.T=null;});if(S.rad==null)S.rad=RADIO;if(S.pan){let n=0;for(const k in S.pan)if(S.pan[k]>=1){give(k,Math.floor(S.pan[k]));n++;}delete S.pan;if(n)setTimeout(()=>{if(playing)toast('上次還在爐子裡的東西，幫你收回背包了。');},1500);}S.seen[S.isl]=1;goalNo=-1;clearWorld();const I=ISLANDS[S.isl]||ISLANDS[0],ok=S.x!=null&&(walkable(S.x,S.y)||tileAt(S.x,S.y)===SEA);P.x=ok?S.x:I.start.x;P.y=ok?S.y:I.start.y;P.ang=0;P.mov=false;P.act=0;goTo=null;todo=null;
- setHero(lk);cam.yaw=0;cam.pitch=.44;fogLoad(S.fog);nodes.forEach(n=>{n.ready=n.dead?Infinity:0;n.srv=0;n.busy=false;drawNode(n,0);});growing.clear();
+ setHero(lk);cam.yaw=0;cam.pitch=.44;fogLoad(S.fog);nodes.forEach(n=>{n.ready=n.dead?Infinity:0;n.srv=0;n.raw=0;n.busy=false;drawNode(n,0);});growing.clear();covered.clear();covDirty=true;covSweep=performance.now()+20000;
  goalNo=-1;chapQ=0;artPre('storm','book');T.innerHTML='';showPreview(false);document.body.classList.remove('intitle','looking');playing=true;curIsl=-1;lastInput=performance.now();$('testbtn').style.display=CONFIG.testMode?'':'none';progress();who();fogReveal(true);setTimeout(resumeSea,2500);}
 function setHero(lk){const r=hero&&hero.rotation.y||0;if(hero)scene.remove(hero);heroLk=lk;hero=avatar(lk,S&&S.tool&&S.tool.axe);hero.rotation.y=r;scene.add(hero);}
-function startSolo(st){Net.mode='solo';const fresh=!st;st=st||{...newState(),look:lookStr(look),name:soloName||'小化學家'};begin(st,parseLook(st.look));const t=Date.now();for(const id in S.ready){const n=nodeById.get(+id);if(n&&S.ready[id]>t)setReady(n,S.ready[id]);else delete S.ready[id];}loadSoloWorld();if(fresh){intro();lbStart(Net.mode);}store(true);}
-function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));syn.x=P.x;syn.y=P.y;trail.length=0;Net.pos=syn;Net.on.node=(id,v)=>{const n=nodeById.get(id);if(!n)return;if(v&&v<=Net.now()-60000){Net.prune(id);v=0;}n.srv=v;if(!n.busy)setReady(n,v);};   /* 正在撿的時候先記著，等結果出來再套用 */
+function startSolo(st){Net.mode='solo';const fresh=!st;st=st||{...newState(),look:lookStr(look),name:soloName||'小化學家'};begin(st,parseLook(st.look));const t=Date.now();for(const id in S.ready){const n=nodeById.get(+id);if(n&&(S.ready[id]>t||TREES[n.type]))setReady(n,S.ready[id]);else delete S.ready[id];}loadSoloWorld();if(fresh){intro();lbStart(Net.mode);}store(true);}
+function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));syn.x=P.x;syn.y=P.y;trail.length=0;Net.pos=syn;Net.on.node=(id,v)=>{const n=nodeById.get(id);if(!n)return;if(v&&v<=Net.now()-60000&&!TREES[n.type]){Net.prune(id);v=0;}n.srv=v;if(!n.busy)setReady(n,v);};   /* 正在撿的時候先記著，等結果出來再套用 */
  Net.on.member=k=>{const m=mates.get(k);if(m){scene.remove(m);mates.delete(k);}who();if(modalOpen&&$('team'))drawTeam();};Net.on.online=who;Net.start();knockUI();if(fresh){intro();lbStart(Net.mode);}store(true);}
 Net.on.link=c=>{$('link').classList.toggle('show',playing&&Net.mode==='online'&&!c);};
 Net.on.req=()=>knockUI();
@@ -147,7 +147,20 @@ let hintT=0;function hint(t){const n=performance.now();if(n<hintT)return;hintT=n
 
 /* ---------------- 採集 ---------------- */
 const growing=new Set();
-function setReady(n,v){n.ready=v||0;n.span=v?Math.min((NODES[n.type].regrow||60)*1000,Math.max(1000,v-Net.now())):0;if(v>Net.now())growing.add(n);else growing.delete(n);drawNode(n,Net.now());}
+/* 建築物和它附近，砍掉的樹不再長回來。本來就站著的不會消失；每座島每種樹都留幾棵照常生長，木頭不會斷。
+   不另外存資料：砍掉的紀錄留著（過期也不清），配上建築物的位置，每個人算出來都一樣 */
+const TREES={tree:1,coconut:1,camphor:1},covered=new Set();let covDirty=true,covSweep=0;
+const covR=type=>ST[type].r+1.8;
+function treeGone(n){n.raw=0;if(S&&S.ready)delete S.ready[n.id];if(n.srv&&n.srv<=Net.now()){n.srv=0;Net.prune(n.id);}}
+function coverTrees(){covDirty=false;const bs=[...things.values()].filter(o=>o.kind==='st'),now=new Set(),kinds=new Map();
+ for(const n of nodes){if(!TREES[n.type]||n.dead)continue;const k=n.isl+n.type,g=kinds.get(k)||kinds.set(k,{all:0,c:[]}).get(k);g.all++;let m=9;for(const b of bs)m=Math.min(m,Math.hypot(n.x-b.x,n.y-b.y)/covR(b.type));if(m<1)g.c.push([m,n]);}
+ for(const g of kinds.values()){const max=g.all-Math.min(6,Math.ceil(g.all/2));g.c.sort((a,b)=>a[0]-b[0]||a[1].id-b[1].id).slice(0,max).forEach(q=>now.add(q[1]));}
+ const ch=[...now].filter(n=>!covered.has(n)).concat([...covered].filter(n=>!now.has(n)));covered.clear();now.forEach(n=>covered.add(n));ch.forEach(n=>{if(n.raw&&!n.busy)setReady(n,n.raw);});}
+/* 蓋之前先把附近還站著的樹的舊紀錄清掉，之後進來的人才不會誤以為它被砍了 */
+function standTrees(x,y,type){const t=Net.now();for(const n of nodes)if(TREES[n.type]&&n.ready<=t&&Math.hypot(n.x-x,n.y-y)<covR(type))treeGone(n);}
+/* 進來一陣子、建築物都載入以後，清掉已經長回來的樹的舊紀錄 */
+function sweepTrees(t){if(t<covSweep)return;covSweep=Infinity;const now=Net.now();for(const n of nodes)if(TREES[n.type]&&n.raw&&n.raw<=now-60000&&!covered.has(n)){treeGone(n);setReady(n,0);}}
+function setReady(n,v){n.raw=v||0;if(v&&covered.has(n)){n.ready=Infinity;n.span=1;growing.delete(n);return drawNode(n,Net.now());}n.ready=v||0;n.span=v?Math.min((NODES[n.type].regrow||60)*1000,Math.max(1000,v-Net.now())):0;if(v>Net.now())growing.add(n);else growing.delete(n);drawNode(n,Net.now());}
 function nearestNode(r){let b=null,bd=r||1.5;const t=Net.now(),tx=Math.floor(P.x),ty=Math.floor(P.y);for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)for(const n of grid.get((ty+dy)*W+tx+dx)||[]){if(n.ready>t)continue;const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b=n;}}return b;}
 async function use(n){const d=NODES[n.type],t=performance.now();if(n.busy||P.act||n.ready>Net.now())return;P.ang=Math.atan2(n.x-P.x,n.y-P.y);P.act=t+320;n.wob=t+260;growing.add(n);
  const has=d.pick||(d.tool==='flake'?S.inv.flake>0||S.tool.axe:d.tool==='axe'?S.tool.axe:d.tool==='pot'?got('pottery')&&S.inv.ceramic>0:d.tool==='iron'?S.abil.iron_tools:d.tool==='bronze'?S.abil.bronze_tools||S.abil.iron_tools:d.tool==='hammer'&&(S.tool.hammer||S.abil.bronze_tools||S.abil.iron_tools));
@@ -243,7 +256,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,(t
  if(playing){if(chopping&&!P.act&&!modalOpen&&!goTo){const n=chopping;chopping=null;if(Math.hypot(n.x-P.x,n.y-P.y)<1.6)use(n);}update(dt);const gy=B?flying()?myBoat().by||.2:.2:Math.max(0,hAt(P.x,P.y));hero.position.set(P.x,gy,P.y);let da=((P.ang-hero.rotation.y+Math.PI)%6.2832+6.2832)%6.2832-Math.PI;hero.rotation.y+=da*(1-Math.exp(-dt*14));animate(hero,P.act?2:P.mov?1:0,dt);
   syncState(t);Net.tick(syn,syn.m,B?boatV():SPEED.walk);drawMates(dt);chapterTick(t,dt);stormTick(t);ch5Tick(t,dt);placeCam(P.x,gy+1.15,P.y,cam.yaw,cam.pitch,B&&flying()?Math.max(16,cam.dist):cam.dist);if(scopeOn)scopeCam(gy);camera.updateMatrixWorld();eyeHero.value.set(P.x,gy+.9,P.y).applyMatrix4(camera.matrixWorldInverse);sceneTick(t,dt,P.x,P.y);
   if(goTo&&!todo){marker.visible=true;marker.position.set(goTo.x,Math.max(0,hAt(goTo.x,goTo.y))+.06,goTo.y);marker.scale.setScalar(1+Math.sin(t/140)*.12);}else marker.visible=false;
-  if(t>growT){growT=t+90;const n=Net.now();for(const g of growing){drawNode(g,n);if(g.ready<=n&&!(g.wob>t)){g.ready=0;growing.delete(g);if(S.ready)delete S.ready[g.id];drawNode(g,n);}}}
+  if(t>growT){growT=t+90;if(covDirty)coverTrees();sweepTrees(t);const n=Net.now();for(const g of growing){drawNode(g,n);if(g.ready<=n&&!(g.wob>t)){g.ready=0;g.raw=0;growing.delete(g);if(S.ready)delete S.ready[g.id];drawNode(g,n);}}}
   if(t>miniT){miniT=t+120;if(t>fogT){fogT=t+400;fogReveal();}drawMini();document.body.classList.toggle('mo',modalOpen);const nd=$('needle');nd.hidden=!S.abil.compass;nd.firstChild.style.transform='rotate('+(cam.yaw).toFixed(3)+'rad)';progressSoon(t);const g=!modalOpen&&!B&&target(),o=g&&g.kind?g:null,n=g&&!g.kind?g:null,E=matchMedia('(pointer:coarse)').matches?'':'　按空白鍵';$('prompt').textContent=o?(o.kind==='fire'?'營火':o.kind==='st'?(o.type?ST[o.type].n:'')+(o.type==='rod'?rodText(o):o.until>Net.now()&&o.user!==mySlot()?'（有人在用）':''):o.kind==='lib'?['火山灰裡的遺跡','挖出來的遺跡','補好牆的遺跡','圖書館'][libStage()]:o.kind==='home'?'來接你的船':o.kind==='tower'?(towerOn()?'訊號塔（亮著）':'沒有亮過的塔'):BN[o.r]+'（'+seats(o.id).length+'／'+CAP[o.r]+' 人）')+E:n?labelOf(n)+E:!B&&!modalOpen&&canDip()?'用陶罐裝'+(canDip()==='acidlake'?'湖裡的東西':canDip()==='water'?'淡水':'海水')+E:B&&!modalOpen?fuelText():'';let s=0;for(let r=1;r<=6&&!s;r++)for(const q of [[r,0],[-r,0],[0,r],[0,-r]])if(tileAt(P.x+q[0],P.y+q[1])===SEA){s=1-r*.14;break;}audioTick($('ending')?'ending':B?(['raft','raft','sail','sail','fly','motor','fly'][(myBoat()||{}).r]||'raft'):curIsl>=0?curIsl:S.isl,B?flying()?.15:1:s,modalOpen);}
   if(t>saveT){saveT=t+20000;store();}
  }else if(previewOn&&preview){eyeHero.value.set(0,0,-.01);const p=preview.position,m=innerWidth<=760;animate(preview,0,dt);preview.rotation.y=.25+Math.sin(t/1600)*.35;placeCam(p.x-(m?0:1.15),p.y+(m?.35:.95),p.z,0,.12,m?5.2:4.6);sceneTick(t,dt,p.x,p.z);}
