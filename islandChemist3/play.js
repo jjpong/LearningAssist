@@ -355,7 +355,7 @@ const PTS={chem:10,phys:10,tech:15,obs:5},myScore=()=>Object.keys(S.how||{}).red
 
 /* ---------------- 排行：個人（在單一世界裡的最高分）、世界（全隊知識的聯集，同一項只算一次） ---------------- */
 const worldScore=()=>[...shared.k.keys()].reduce((a,id)=>a+(C.RMAP[id]?PTS[C.RMAP[id].kind]:0),0);
-let pubT=0;function publish(){if(Net.mode!=='online'||!Net.connected)return;clearTimeout(pubT);pubT=setTimeout(()=>{if(!playing||Net.mode!=='online')return;const g=shared.c.has('test');if(!S.test&&!g)Net.rank('p',myScore());if(!g)Net.rank('w',worldScore());},1500);}
+let pubT=0;function publish(){if(Net.mode!=='online'||!Net.connected)return;clearTimeout(pubT);pubT=setTimeout(()=>{if(!playing||Net.mode!=='online')return;const g=shared.c.has('test');if(!S.test&&!g&&!lbOn())Net.rank('p',myScore());if(!g)Net.rank('w',worldScore());},1500);}
 function usedTest(){if(!S.test){S.test=1;store();}if(Net.mode==='online'&&!shared.c.has('test'))Net.put('c','test','x:1');}
 
 /* ---------------- 雷鳴島：山頂的訊號塔、天邊的閃電 ---------------- */
