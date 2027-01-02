@@ -10,8 +10,9 @@ const CHAPS={
  6:['top','站在高高的岩壁上，看著整片海','第六章　回音','從這裡往下看，每一座島都變得好小。\n\n你全都認得：在哪裡生起第一堆火，在哪裡煉出第一塊金屬，又在哪裡失敗了好幾次。\n\n有一種波，看不見也摸不著，不怕暗礁，也不怕黑夜。筆記本只剩最後幾頁了。']};
 let chNo=0,chapQ=0,chapT=0;
 /* 進到新的一章：等手邊的事告一段落（沒開視窗、不在船上），才翻到那一頁 */
-function chapSet(ch,first){if(!first&&ch>chNo&&CHAPS[ch]){chapQ=ch;chapT=performance.now()+2200;artPre(CHAPS[ch][0]);}chNo=ch;}
-function chapTick(t){if(!chapQ||t<chapT)return;if(modalOpen||B||scopeOn||tut||!$('talk').hidden){chapT=t+900;return;}const c=CHAPS[chapQ];chapQ=0;SFX.discover();storyCard(c[0],c[1],c[2],c[3],'繼續');}
+function chapSet(ch,first){if(!first&&ch>chNo&&CHAPS[ch]&&ch>(S.chs||0)){chapQ=ch;chapT=performance.now()+2200;artPre(CHAPS[ch][0]);}chNo=ch;}
+function chapTick(t){if(!chapQ||t<chapT)return;if(modalOpen||B||scopeOn||tut||!$('talk').hidden){chapT=t+900;return;}const c=CHAPS[chapQ];S.chs=Math.max(S.chs||0,chapQ);store();chapQ=0;   /* 看過的章節故事記下來，重新進來時不再跳一次 */
+ SFX.discover();storyCard(c[0],c[1],c[2],c[3],'繼續');}
 /* 結局：文字捲到哪裡，背景就換到哪一幕 */
 function endingArt(d){const L=[...new Set([...d.querySelectorAll('[data-sl]')].map(e=>e.dataset.sl))],bg=document.createElement('div');bg.className='bg';bg.innerHTML=L.map((n,i)=>`<img src="${ART+n}.jpg" alt="" data-n="${n}" class="${i?'':'on'}">`).join('');d.prepend(bg);let cur=L[0];
  const id=setInterval(()=>{if(!d.isConnected)return clearInterval(id);let n=L[0];for(const e of d.querySelectorAll('[data-sl]'))if(e.getBoundingClientRect().top<innerHeight*.8)n=e.dataset.sl;if(n!==cur){cur=n;bg.querySelectorAll('img').forEach(m=>m.classList.toggle('on',m.dataset.n===n));}},300);}
