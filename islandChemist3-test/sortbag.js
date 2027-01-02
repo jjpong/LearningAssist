@@ -1,8 +1,8 @@
 /* ================= 背包整理：分類、排序、釘選、搜尋 =================
    背包、倉庫、實驗桌和爐子共用。第二版的兩種分類（用途、化學）都保留，再加上其他排法 */
 const addTo=(src,more,order)=>{const o=src.map(([n,l])=>[n,l.slice()]);for(const [n,l] of more){let g=o.find(x=>x[0]===n);if(!g)o.push(g=[n,[]]);l.forEach(k=>{if(!g[1].includes(k))g[1].push(k);});}return order?o.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])):o;};
-const BYUSE=addTo(C.CATS,[['燃料',['plank','peat','drypeat']],['採集來的材料',['stone','flake']],['礦物',['bauxite','cryolite']],['金屬',['aluminum']],['固體產物',['alumina','aloh3','asphalt']],['溶液與液體',['aluminate','crude','naphtha','kerosene','fueloil']],['氣體',['methane']]]);
-const BYCHEM=addTo(C.CHEM,[['金屬（元素）',['aluminum']],['氧化物',['alumina','bauxite']],['鹼',['aloh3']],['鹽',['aluminate','cryolite']],['有機化合物',['methane']],['石油製品（有機混合物）',['crude','naphtha','kerosene','fueloil','asphalt']],['岩石（混合物）',['stone','flake']],['生物材料',['plank','peat','drypeat']]],
+const BYUSE=addTo(C.CATS,[['燃料',['plank','peat','drypeat']],['採集來的材料',['stone','flake','shell']],['礦物',['bauxite','cryolite']],['金屬',['aluminum']],['固體產物',['chalk','alumina','aloh3','asphalt']],['溶液與液體',['aluminate','crude','naphtha','kerosene','fueloil']],['氣體',['methane']]]);
+const BYCHEM=addTo(C.CHEM,[['金屬（元素）',['aluminum']],['氧化物',['alumina','bauxite']],['鹼',['aloh3']],['鹽',['shell','chalk','aluminate','cryolite']],['有機化合物',['methane']],['石油製品（有機混合物）',['crude','naphtha','kerosene','fueloil','asphalt']],['岩石（混合物）',['stone','flake']],['生物材料',['plank','peat','drypeat']]],
  ['金屬（元素）','非金屬（元素）','氧化物','酸','鹼','鹽','有機化合物','合金（混合物）','溶液（混合物）','石油製品（有機混合物）','岩石（混合物）','矽酸鹽材料','生物材料']);
 const SORTS=[['use','依用途分類'],['chem','依化學分類'],['state','依固體、液體、氣體'],['new','最近拿到的在前'],['often','最常拿來做實驗的在前'],['many','數量多的在前'],['few','數量少的在前'],['stroke','依名稱筆畫']];
 let sortBy={bag:'use',lab:'chem'},findT='',findIme=false;try{const o=JSON.parse(localStorage.getItem('island3_sort')||'{}');for(const k in sortBy)if(SORTS.some(s=>s[0]===o[k]))sortBy[k]=o[k];}catch(e){}
