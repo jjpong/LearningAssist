@@ -183,3 +183,9 @@ body.scope #tut{display:none}
 .art{display:block;width:100%;border:2px solid var(--line);border-radius:10px;background:#e9dcc0;box-sizing:border-box;touch-action:manipulation}
 .gauge{margin-top:0}.art+.gauge{margin-top:8px}
 @keyframes ping{0%,60%{box-shadow:0 0 0 4px #ffcf3a}100%{box-shadow:0 0 0 0 rgba(255,207,58,0)}}.ping{animation:ping 1.2s}
+/* 背包整理 */
+.sortbar{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.sortbar label{display:flex;align-items:center;gap:6px;flex:1 1 190px;font-size:13.5px;font-weight:700}.sortbar span{white-space:nowrap}
+.sortbar select,.sortbar input{flex:1 1 130px;min-width:0;min-height:40px;box-sizing:border-box;border:2px solid #b89a62;border-radius:10px;background:#fffdf6;color:var(--ink);font:inherit;font-size:16px;font-weight:500;padding:4px 9px}
+.sg{margin-bottom:10px}.sg h4{margin:0 0 5px;font-size:13px;color:#7a4b18;border-bottom:1px solid #e0cda4;padding-bottom:2px}.sf[hidden],.sg[hidden]{display:none}
+.items .sf{display:flex}.items .item{flex:1;position:relative;padding-right:42px}.pin{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;background:none;font-size:20px;line-height:1;color:#b08a4a;cursor:pointer;border-radius:8px}.pin[aria-pressed=true]{color:#d9860a}.pin:hover{background:#f6e9c9}
+.picked{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 4px}
