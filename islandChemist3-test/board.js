@@ -14,7 +14,7 @@ function lbSend(force){if(!lbOn()||!S||!playing||S.share!==true||(S.test&&!lbTes
  if(sig===lbSig||!force&&t-lbLast<(p.goal+'|'+p.score===lbSig.split('|').slice(0,2).join('|')?600000:180000))return;lbSig=sig;lbLast=t;lbPost(p);}
 function lbShare(on){if(on){if(!S.pid){const a=new Uint8Array(16);crypto.getRandomValues(a);S.pid=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');}S.share=true;lbSig='';lbLast=0;lbSend(true);}else{if(S.pid)lbPost({id:S.pid,del:true});S.share=false;delete S.pid;lbSig='';}store(true);}
 /* 有了木筏、進到第二章（準備去綠岩島）才問一次 */
-function lbAsk(){const shut=()=>{if(S&&S.share==null){S.share=false;store(true);}};
+function lbAsk(){const shut=()=>{if(S&&S.share==null){S.share=false;store(true);}setTimeout(renameAsk,300);};
  openModal(`<h2 style="margin-top:0">要不要登上英雄榜？</h2><div class="story">你離開了第一座島。其他漂流到這片海的化學家，也在各自的島上努力著。要讓大家在「英雄榜」上看到你的進度嗎？</div><p class="note">${LB_NOTE}</p><div class="row" style="justify-content:flex-end"><button class="btn alt" data-lb="no">不要記錄我</button><button class="btn" data-lb="yes">好，讓我上榜</button></div>`,shut);}
 setInterval(()=>{const t=performance.now(),d=Math.min(15,(t-lbT)/1000);lbT=t;if(!playing||!S)return;if(!document.hidden&&t-lastInput<90000)S.play=(S.play||0)+d;
  if(!lbOn())return;if(S.share==null&&chNo>=2&&!chapQ&&!modalOpen&&!B&&!scopeOn&&!tut&&$('talk').hidden){if(!lbAskT)lbAskT=t+4000;else if(t>lbAskT){lbAskT=0;lbAsk();}}else lbAskT=0;lbSend();},5000);
@@ -26,4 +26,4 @@ async function lbCard(){const sw=()=>`<hr class="sep"><p style="margin:0 0 8px">
  draw('<p>讀取中……</p>');const me=$('lbBox');let h;try{h=lbTable(await lbRead());}catch(e){h='<p>讀不到英雄榜，請等一下再試一次。</p>';}if($('lbBox')===me)me.innerHTML=h;}
 /* 在首頁看 */
 async function lbHome(){const back=Net.mode==='online'?'<button class="btn alt" data-act="reload">回世界清單</button>':'<button class="btn alt" data-act="home">回首頁</button>';card('<h2>英雄榜</h2><p>讀取中……</p>'+back);let h;try{h=lbTable(await lbRead());}catch(e){h='<p>讀不到英雄榜，請等一下再試一次。</p>';}const c=T.querySelector('.card h2');if(c&&c.textContent==='英雄榜')card('<h2>英雄榜</h2>'+h+back);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;const k=b.dataset.lb;if(k==='home')return lbHome();if(!S||!playing)return;if(k==='card')return lbCard();if(k==='yes'||k==='no'){onClose=null;closeModal();lbShare(k==='yes');toast(k==='yes'?'你登上英雄榜了。':'好，不會記錄你的進度。');return;}lbShare(k==='on');lbCard();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;const k=b.dataset.lb;if(k==='home')return lbHome();if(!S||!playing)return;if(k==='card')return lbCard();if(k==='yes'||k==='no'){onClose=null;closeModal();lbShare(k==='yes');toast(k==='yes'?'你登上英雄榜了。':'好，不會記錄你的進度。');setTimeout(renameAsk,300);return;}lbShare(k==='on');lbCard();});
