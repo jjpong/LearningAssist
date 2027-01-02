@@ -126,7 +126,7 @@ function mixArt(){const c=$('mp')&&artCtx('ma',MW,MH);if(!c)return;const ty=124;
  if(!R&&n===1&&ids[0]==='quartz'){shade(c,210,ty+4,62,6);poly2(c,[[148,ty+4],[156,ty-10],[264,ty-10],[272,ty+4]],'#8d8f93','#64666b',1.6);quartz2(c,210,ty-12,1,0);hammer2(c,320,ty+16,.62,S.abil.iron_tools);return;}
  ids.forEach((id,i)=>onTable(c,id,MW/2+(i-(n-1)/2)*92,ty+8,24));}
 /* 動作演完才公布結果；做過的東西只敲一下，不必每次等 */
-function mixPlay(ids,R,then){const known=!R.isNew&&!fxLong;if(!R.r||R.r.id!=='crush'||still2D.matches){then();return;}mixFx={id:'crush',ids,fast:known,t0:performance.now(),ms:known?700:2050,n:0,then};}
+function mixPlay(ids,R,then){const known=!R.isNew&&!fxLong;if(!LABART||!R.r||R.r.id!=='crush'||still2D.matches){then();return;}mixFx={id:'crush',ids,fast:known,t0:performance.now(),ms:known?700:2050,n:0,then};}
 function mixEnd(){const X=mixFx;mixFx=null;if(X)X.then();}
 let artT=0;
 function artTick(t){if(!modalOpen||t<artT)return;artT=t+(still2D.matches?400:32);if($('sa'))stillArt();else if($('ma'))mixArt();else if($('ha')&&homeSt)homeArt();}

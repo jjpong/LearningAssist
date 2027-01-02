@@ -180,8 +180,8 @@ body.scope #tut{display:none}
 .note a{color:#a8502a}
 .old{display:block;font-weight:400;font-size:12.5px;color:var(--soft)}
 /* 屋內與實驗的畫面 */
-.art{display:block;width:100%;border:2px solid var(--line);border-radius:10px;background:#e9dcc0;box-sizing:border-box;touch-action:manipulation}
-.gauge{margin-top:0}.art+.gauge{margin-top:8px}
+canvas.art{max-height:none;object-fit:fill;margin:0;border:2px solid var(--line);background:#e9dcc0;box-sizing:border-box;touch-action:manipulation}
+canvas.art+.gauge{margin-top:8px}
 @keyframes ping{0%,60%{box-shadow:0 0 0 4px #ffcf3a}100%{box-shadow:0 0 0 0 rgba(255,207,58,0)}}.ping{animation:ping 1.2s}
 /* 背包整理 */
 .sortbar{display:flex;gap:8px;margin:0 0 8px;flex-wrap:wrap}.sortbar label{display:flex;align-items:center;gap:6px;flex:1 1 190px;font-size:13.5px;font-weight:700}.sortbar span{white-space:nowrap}

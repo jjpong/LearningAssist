@@ -11,3 +11,5 @@ const CONFIG={
  board:'https://script.google.com/macros/s/AKfycbzM813ZMJEySGmNyYFN1O79NBFPen4MwP-242m7JruY3oZ6x5EIvB1ExnfGjKpoeM54/exec',                /* 英雄榜的 Google 試算表（Apps Script 網址）。留空就不記錄、不顯示 */
  testMode:true            /* 測試工具。上線程式會自動設定：正式版 false、測試版 true */
 };
+/* 室內實驗的新畫面還在測試，先只給測試版看。確定要上線時改成 true */
+const LABART=CONFIG.testMode;

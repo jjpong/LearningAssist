@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='1.4'+(CONFIG.testMode?' 測試版':''),SOLO=CONFIG.testMode?'island3_solo_test':'island3_solo_v1',BAGCAP=99;
+const VERSION=CONFIG.testMode?'1.4 測試版':'1.3.3',SOLO=CONFIG.testMode?'island3_solo_test':'island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
