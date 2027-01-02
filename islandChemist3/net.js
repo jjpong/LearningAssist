@@ -4,6 +4,8 @@
    usage/{年-月}=位元組      這個月估計下載了多少
    users/{uid}={n 暱稱,k 造型,w:{世界:true},p:{申請中的世界:true}}
    worlds/{世界}={n 名稱,c 建立時間,l 上次有人玩,by 建立者,s:{0..5:uid}}
+   worlds/{世界}/rn={n 新名,o 舊名,t 改名時間,h 新名的編號}   改過名才有；編號（世界）永遠是建立時的名字算出來的，不會變
+   names/{新名的編號}=世界   用新名字也查得到，用過的名字別的世界不能再用
    worldPw/{世界}={h 密碼的雜湊,u}   誰都讀不到，只有資料庫規則會拿來比對
    join/{世界}/{uid}={h,i}  輸入密碼時寫這裡，規則比對正確才寫得進去
    members/{世界}/{位置}={n,k}
@@ -90,14 +92,20 @@ const Net={
  Net.setLook=async k=>{Net.look=k;await F().set(R('users/'+Net.uid+'/k'),k);if(Net.wid)await F().update(R('members/'+Net.wid+'/'+Net.slot),{n:Net.nick,k});};
 
  /* --- 世界 --- */
- const info=(wid,w)=>({wid,name:w.n,created:w.c,last:w.l,count:Object.keys(w.s||{}).length,mine:Object.values(w.s||{}).includes(Net.uid),slots:w.s||{}});
+ const info=(wid,w)=>({wid,name:w.rn?w.rn.n:w.n,old:w.rn?w.rn.o:'',created:w.c,last:w.l,count:Object.keys(w.s||{}).length,mine:Object.values(w.s||{}).includes(Net.uid),slots:w.s||{}});
  Net.listWorlds=async()=>{const f=F(),out=new Map();const s=await f.get(f.query(R('worlds'),f.orderByChild('l'),f.limitToLast(60)));const v=s.val()||{};count('worlds',v);for(const k in v)out.set(k,info(k,v[k]));
   for(const k of [...(Net.mine||[]),...(Net.applied||[])])if(!out.has(k)){const w=(await f.get(R('worlds/'+k))).val();count('worlds',w);if(w)out.set(k,info(k,w));}
   return [...out.values()].sort((a,b)=>b.last-a.last);};
  Net.world=async wid=>{const w=await val('worlds/'+wid);return w?info(wid,w):null;};
- Net.findWorld=async name=>{const wid=widOf(cleanName(name,12)),w=(await F().get(R('worlds/'+wid))).val();count('worlds',w);return w?info(wid,w):null;};
+ Net.findWorld=async name=>{let wid=widOf(cleanName(name,12)),w=await val('worlds/'+wid);if(!w){wid=await val('names/'+wid);w=wid&&await val('worlds/'+wid);}return w?info(wid,w):null;};
+ /* 改世界名：建立者和被授權的成員可以改，一天一次，由資料庫規則把關 */
+ const DAY=864e5;Net.renameWait=()=>Net.rn?Math.max(0,Net.rn.t+DAY-Net.now()):0;
+ Net.rename=async name=>{const f=F(),w=Net.wid;name=cleanName(name,12);if(!name)throw new NetError('name','請填新的名字。');if(name===Net.wname)throw new NetError('same','和現在的名字一樣。');
+  if(Net.renameWait()>0)throw new NetError('wait','改名之後要隔一天才能再改。');const h=widOf(name),x=await Net.findWorld(name);if(x&&x.wid!==w)throw new NetError('taken','已經有世界用過這個名字了，換一個。');
+  try{await f.set(R('worlds/'+w+'/rn'),{n:name,o:Net.wname,t:f.serverTimestamp(),h});}catch(e){throw new NetError('other','沒有改成。可能剛剛有人改過名字，或這個名字被用走了。');}
+  if(h!==w)await f.set(R('names/'+h),w).catch(()=>{});return name;};
  Net.createWorld=async(name,pw)=>{const f=F();name=cleanName(name,12);if(!name)throw new NetError('name','請幫世界取個名字。');if(String(pw).length<4)throw new NetError('weak','世界密碼至少要 4 個字。');const wid=widOf(name);
-  if((await f.get(R('worlds/'+wid))).exists())throw new NetError('taken','已經有同名的世界了，換一個名字。');
+  if(await Net.findWorld(name))throw new NetError('taken','已經有同名的世界了，換一個名字。');
   try{await f.set(R('worldPw/'+wid),{h:pwOf(wid,pw),u:Net.uid});await f.set(R('worlds/'+wid),{n:name,c:f.serverTimestamp(),l:f.serverTimestamp(),by:Net.uid});}
   catch(e){throw new NetError('taken','這個名字剛剛被別人用走了，換一個。');}
   return Net.enter(wid,pw);};
@@ -113,7 +121,7 @@ const Net={
    if(slot===undefined)throw new NetError('other','加入世界時出了問題，請再試一次。');}
   await forget(wid);if(fresh)f.remove(R('req/'+wid+'/'+Net.uid)).catch(()=>{});
   await f.set(R('users/'+Net.uid+'/w/'+wid),true);if(!Net.mine.includes(wid))Net.mine.push(wid);
-  Net.wid=wid;Net.slot=+slot;Net.wname=w.n;Net.created=w.c;Net.owner=w.by===Net.uid;
+  Net.wid=wid;Net.slot=+slot;Net.wname=w.rn?w.rn.n:w.n;Net.rn=w.rn||null;Net.created=w.c;Net.owner=w.by===Net.uid;
   await f.set(R('members/'+wid+'/'+slot),{n:Net.nick,k:Net.look||''});f.set(R('worlds/'+wid+'/l'),f.serverTimestamp()).catch(()=>{});
   const sv=(await f.get(R('save/'+wid+'/'+Net.uid))).val();count('save',sv);lastSave=sv||'';return{fresh,save:sv?JSON.parse(sv):null};};
 
@@ -141,9 +149,8 @@ const Net={
  Net.kick=async(slot,uid,nick)=>{const f=F(),w=Net.wid,o={};
   await f.set(R('no/'+w+'/'+uid),String(nick).slice(0,10));
   await f.set(R('worlds/'+w+'/s/'+slot),null);   /* 先收回位置，他就不能再寫東西了，後面清掉的才不會又長回來 */
-  for(const p of ['can/'+w+'/'+uid,'ok/'+w+'/'+uid,'join/'+w+'/'+uid,'live/'+w+'/'+slot,'fast/'+w+'/'+slot,'say/'+w+'/'+slot,'radio/'+w+'/'+slot])await f.remove(R(p)).catch(()=>{});
-  const rs=await val('state/'+w+'/r');for(const b in rs||{})if(rs[b]&&rs[b][slot]!==undefined)await f.remove(R('state/'+w+'/r/'+b+'/'+slot)).catch(()=>{});
-  await f.remove(R('members/'+w+'/'+slot)).catch(()=>{});};
+  await Promise.all(['members/'+w+'/'+slot,'can/'+w+'/'+uid,'ok/'+w+'/'+uid,'join/'+w+'/'+uid,'live/'+w+'/'+slot,'fast/'+w+'/'+slot,'say/'+w+'/'+slot,'radio/'+w+'/'+slot].map(p=>f.remove(R(p)).catch(()=>{})));
+  const rs=await val('state/'+w+'/r');for(const b in rs||{})if(rs[b]&&rs[b][slot]!==undefined)await f.remove(R('state/'+w+'/r/'+b+'/'+slot)).catch(()=>{});};
  Net.team=async()=>{const w=await val('worlds/'+Net.wid),s=(w&&w.s)||{},[mem,can,no]=await Promise.all([val('members/'+Net.wid),val('can/'+Net.wid),Net.owner?val('no/'+Net.wid):null]);
   return{members:Object.keys(s).map(i=>({slot:+i,uid:s[i],n:((mem||{})[i]||{}).n||'？',can:!!(can||{})[s[i]],owner:s[i]===w.by})),blocked:Object.keys(no||{}).map(uid=>({uid,n:no[uid]}))};};
  Net.setCan=(uid,on)=>F().set(R('can/'+Net.wid+'/'+uid),on?true:null);
@@ -161,6 +168,7 @@ const Net={
   const rd=s=>{const v=s.val();count('state/r',v);Net.emit('riders',s.key,v);};subs.push(f.onChildAdded(R('state/'+w+'/r'),rd),f.onChildChanged(R('state/'+w+'/r'),rd),f.onChildRemoved(R('state/'+w+'/r'),s=>Net.emit('riders',s.key,null)));
   const ra=s=>{const v=s.val();count('radio',v);if(v&&Net.now()-v.t<15000)Net.emit('radio',+s.key,v.s,v.t);};subs.push(f.onChildAdded(R('radio/'+w),ra),f.onChildChanged(R('radio/'+w),ra));
   subs.push(f.onChildRemoved(R('members/'+w),s=>{delete Net.members[s.key];Net.emit('member',+s.key);}));
+  subs.push(f.onValue(R('worlds/'+w+'/rn'),s=>{const v=s.val();count('rn',v);if(!v||Net.wid!==w)return;const old=Net.wname;Net.rn=v;Net.wname=v.n;if(old!==v.n)Net.emit('name',old);},()=>{}));
   const me=Net.slot;subs.push(f.onValue(R('worlds/'+w+'/s/'+me),s=>{if(Net.wid===w&&s.val()!==Net.uid){quiet=true;saveStr=null;Net.leave();Net.emit('removed');}}));
   /* 可以同意新人的人（建立者、或被授權的成員）才收申請 */
   let rq=null;const watch=on=>{if(on&&!rq){let q=null,o=null;const both=()=>{if(!q||!o)return;Net.reqs={};Net.oks={};for(const u in q)if(!o[u])Net.reqs[u]=q[u];for(const u in o)Net.oks[u]=(q[u]||{}).n||'？';Net.emit('req');};
@@ -195,7 +203,7 @@ const Net={
   if(!near){if(fastOn){fastOn=false;pred=null;F().remove(R(fp())).catch(()=>{});}return;}
   if(pred&&goes(pred.m)){const dt=Math.min(.1,(t-pred.at)/1000);if(t-pred.t0<1700){pred.x+=Math.sin(pred.a)*speed*dt;pred.y+=Math.cos(pred.a)*speed*dt;}pred.at=t;}
   const off=pred?Math.hypot(pred.x-P.x,pred.y-P.y):9,gap=t-fastT;
-  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(goes(m)&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
+  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(off>.08&&gap>400&&!goes(m))||(goes(m)&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
   if(t>beatT){beatT=t+60000;flushUsage();}};
  /* 切到別的分頁時畫面會停，計時器還會走：補送一次「站住」，同伴才不會看到你一直往前滑 */
  setInterval(()=>{if(Net.mode==='online'&&Net.wid&&Net.connected&&pred&&goes(pred.m)&&performance.now()-pred.at>500)halt();},300);

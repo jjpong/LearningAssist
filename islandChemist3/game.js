@@ -1,5 +1,5 @@
 /* ================= 遊戲：開場畫面、操作、採集、介面 ================= */
-const VERSION='1.2'+(CONFIG.testMode?' 測試版':''),SOLO=CONFIG.testMode?'island3_solo_test':'island3_solo_v1',BAGCAP=99;
+const VERSION='1.3'+(CONFIG.testMode?' 測試版':''),SOLO=CONFIG.testMode?'island3_solo_test':'island3_solo_v1',BAGCAP=99;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S=null;                                   /* 個人進度：島、位置、背包、走過的地圖 */
 const P={x:0,y:0,ang:0,mov:false,act:0};      /* 玩家現在的位置與動作 */
@@ -38,8 +38,8 @@ const ago=t=>{const m=Math.max(0,(Net.now()-t)/60000);return m<2?'剛剛有人�
 async function worldsCard(msg){card('<h2>讀取世界清單……</h2>');try{worldList=await Net.listWorlds();}catch(e){card('<h2>讀不到世界清單</h2><p>請檢查網路後再試一次。</p><div class="row"><button class="btn" data-act="reload">再試一次</button><button class="link" data-act="logout">登出</button></div>');return;}
  if(invite&&!msg)return inviteCard();const applied=await appliedList();
  const mine=worldList.filter(w=>w.mine),oth=worldList.filter(w=>!w.mine&&!applied.some(a=>a.wid===w.wid&&a.st!=='no'));const waits=await Promise.all(mine.map(w=>Net.waiting(w.wid)));
- card(`<h2>${esc(Net.nick)}，要去哪個世界？</h2>${msg?`<p class="err">${esc(msg)}</p>`:''}${appliedHtml(applied)}${mine.length?`<div class="worlds">${mine.map((w,i)=>`<button class="world" data-world="${w.wid}"><b>${esc(w.name)}</b><span>${w.count}／${CONFIG.maxMembers} 人<br>${ago(w.last)}${waits[i]?`<br><strong>🙋 ${waits[i]} 人想加入</strong>`:''}</span></button>`).join('')}</div><hr class="sep">`:''}
- <form id="wf"><label class="field">加入朋友的世界<select id="wsel"><option value="">${oth.length?'選一個世界':'目前沒有其他世界'}</option>${oth.map(w=>`<option value="${w.wid}" ${w.count>=CONFIG.maxMembers?'disabled':''}>${esc(w.name)}（${w.count>=CONFIG.maxMembers?'已滿':w.count+'／'+CONFIG.maxMembers+' 人'}）</option>`).join('')}<option value="?">清單裡找不到，自己輸入名稱</option></select></label>
+ card(`<h2>${esc(Net.nick)}，要去哪個世界？</h2>${msg?`<p class="err">${esc(msg)}</p>`:''}${appliedHtml(applied)}${mine.length?`<div class="worlds">${mine.map((w,i)=>`<button class="world" data-world="${w.wid}"><b>${wn(w)}</b><span>${w.count}／${CONFIG.maxMembers} 人<br>${ago(w.last)}${waits[i]?`<br><strong>🙋 ${waits[i]} 人想加入</strong>`:''}</span></button>`).join('')}</div><hr class="sep">`:''}
+ <form id="wf"><label class="field">加入朋友的世界<select id="wsel"><option value="">${oth.length?'選一個世界':'目前沒有其他世界'}</option>${oth.map(w=>`<option value="${w.wid}" ${w.count>=CONFIG.maxMembers?'disabled':''}>${wt(w)}（${w.count>=CONFIG.maxMembers?'已滿':w.count+'／'+CONFIG.maxMembers+' 人'}）</option>`).join('')}<option value="?">清單裡找不到，自己輸入名稱</option></select></label>
  <label class="field" id="wnw" hidden>世界名稱<input id="wname" maxlength="12"></label><label class="field">世界密碼<input id="wpw" type="password" maxlength="30" autocomplete="off" placeholder="問建立世界的朋友"></label><p class="note">第一次進別人的世界，要等對方按同意。</p><p class="err" id="err"></p>
  <div class="row"><button class="btn">送出申請</button><button type="button" class="btn alt" data-act="new-world">建立新世界</button></div></form>${lbOn()?'<button class="link" data-lb="home">英雄榜</button>':''}<button class="link" data-act="rank">${lbOn()?'世界排行':'排行榜'}</button><button class="link" data-act="logout">登出</button>`);
  $('wsel').onchange=()=>{$('wnw').hidden=$('wsel').value!=='?';};
@@ -71,6 +71,7 @@ function startOnline(st){const fresh=!st;begin(st,parseLook(Net.look));syn.x=P.x
  Net.on.member=k=>{const m=mates.get(k);if(m){scene.remove(m);mates.delete(k);}who();if(modalOpen&&$('team'))drawTeam();};Net.on.online=who;Net.start();knockUI();if(fresh){intro();lbStart(Net.mode);}store(true);}
 Net.on.link=c=>{$('link').classList.toggle('show',playing&&Net.mode==='online'&&!c);};
 Net.on.req=()=>knockUI();
+Net.on.name=old=>{if(!playing)return;progress();publish();toast('世界改名了：'+Net.wname+'（原 '+old+'）');if(modalOpen&&$('team'))drawTeam();};
 Net.on.removed=()=>{const n=Net.wname;stopPlay();closeModal();worldsCard('建立者請你離開「'+n+'」了。');};
 Net.on.kicked=why=>{stopPlay();home();card(`<h2>已經離線</h2><p>${esc(why)}</p><div class="row"><button class="btn" data-act="rejoin">改在這裡玩</button><button class="link" data-act="home">回首頁</button></div>`);};
 Net.beforeHide=()=>store(true);
