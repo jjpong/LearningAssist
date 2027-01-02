@@ -175,3 +175,6 @@ body.scope #tut{display:none}
 .applied b,.team b{flex:1 1 8em}.applied span,.team span{font-size:13px;color:var(--soft)}.team label{font-size:13px;display:flex;align-items:center;gap:5px}
 .applied .btn,.team .btn{padding:6px 14px;flex:0 0 auto}
 #tlink{width:100%;box-sizing:border-box;font-size:12.5px;padding:7px;margin-top:8px}
+@media(max-width:1000px){#knock{bottom:92px}}
+.team .pend b{color:var(--soft)}.world strong{color:#a8502a}
+.note a{color:#a8502a}

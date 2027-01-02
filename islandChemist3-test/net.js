@@ -111,7 +111,7 @@ const Net={
     try{await f.set(R('join/'+wid+'/'+Net.uid),{i:String(i)});}catch(e){throw new NetError('needok','現在還不能進去。請回世界清單看看申請的狀態。');}
     try{await f.set(R('worlds/'+wid+'/s/'+i),Net.uid);slot=String(i);}catch(e){w=await val('worlds/'+wid);}}   /* 剛好有人搶先佔了這一位：換下一位 */
    if(slot===undefined)throw new NetError('other','加入世界時出了問題，請再試一次。');}
-  await forget(wid);
+  await forget(wid);if(fresh)f.remove(R('req/'+wid+'/'+Net.uid)).catch(()=>{});
   await f.set(R('users/'+Net.uid+'/w/'+wid),true);if(!Net.mine.includes(wid))Net.mine.push(wid);
   Net.wid=wid;Net.slot=+slot;Net.wname=w.n;Net.created=w.c;Net.owner=w.by===Net.uid;
   await f.set(R('members/'+wid+'/'+slot),{n:Net.nick,k:Net.look||''});f.set(R('worlds/'+wid+'/l'),f.serverTimestamp()).catch(()=>{});
@@ -133,7 +133,10 @@ const Net={
  Net.watchApply=(wid,cb)=>{const f=F(),u=[f.onValue(R('ok/'+wid+'/'+Net.uid),s=>{if(s.val())cb('ok');},()=>{}),f.onValue(R('no/'+wid+'/'+Net.uid),s=>{if(s.exists())cb('no');},()=>{})];return()=>u.forEach(x=>x());};
  Net.invite=async renew=>{let t=renew?null:await val('inv/'+Net.wid);if(!t){t=sha256(Math.random()+'|'+Date.now()+'|'+Net.uid+'|'+crypto.getRandomValues(new Uint32Array(4)).join()).slice(0,24);await F().set(R('inv/'+Net.wid),t);}return Net.wid+'.'+t;};
  /* 順序有意義：同意或拒絕那一筆要排在刪申請之前 */
- Net.approve=async uid=>{try{await F().set(R('ok/'+Net.wid+'/'+uid),true);}catch(e){throw new NetError('full','沒有成功。可能世界已經滿了，或對方取消了申請。');}await F().remove(R('req/'+Net.wid+'/'+uid)).catch(()=>{});};
+ Net.approve=async uid=>{try{await F().set(R('ok/'+Net.wid+'/'+uid),true);}catch(e){throw new NetError('full','沒有成功。可能世界已經滿了，或對方取消了申請。');}};   /* 申請先留著，名單才知道他的暱稱；本人進來時會刪掉 */
+ Net.unapprove=uid=>F().remove(R('ok/'+Net.wid+'/'+uid));
+ /* 世界清單用：這個世界有幾個人在等同意。沒有權限看的就當 0 */
+ Net.waiting=async wid=>{try{const q=await val('req/'+wid);if(!q)return 0;const o=(await val('ok/'+wid))||{};return Object.keys(q).filter(u=>!o[u]).length;}catch(e){return 0;}};
  Net.reject=async uid=>{const n=((Net.reqs||{})[uid]||{}).n||'？';await F().set(R('no/'+Net.wid+'/'+uid),n);await F().remove(R('req/'+Net.wid+'/'+uid)).catch(()=>{});};
  Net.kick=async(slot,uid,nick)=>{const f=F(),w=Net.wid,o={};
   await f.set(R('no/'+w+'/'+uid),String(nick).slice(0,10));
@@ -160,8 +163,9 @@ const Net={
   subs.push(f.onChildRemoved(R('members/'+w),s=>{delete Net.members[s.key];Net.emit('member',+s.key);}));
   const me=Net.slot;subs.push(f.onValue(R('worlds/'+w+'/s/'+me),s=>{if(Net.wid===w&&s.val()!==Net.uid){quiet=true;saveStr=null;Net.leave();Net.emit('removed');}}));
   /* 可以同意新人的人（建立者、或被授權的成員）才收申請 */
-  let rq=null;const watch=on=>{if(on&&!rq){rq=f.onValue(R('req/'+w),s=>{const v=s.val()||{};count('req',v);Net.reqs=v;Net.emit('req');},()=>{});subs.push(rq);}else if(!on&&rq){rq();subs=subs.filter(x=>x!==rq);rq=null;Net.reqs={};Net.emit('req');}};
-  Net.reqs={};Net.canApprove=Net.owner;if(Net.owner)watch(true);else subs.push(f.onValue(R('can/'+w+'/'+Net.uid),s=>{Net.canApprove=!!s.val();watch(Net.canApprove);}));
+  let rq=null;const watch=on=>{if(on&&!rq){let q=null,o=null;const both=()=>{if(!q||!o)return;Net.reqs={};Net.oks={};for(const u in q)if(!o[u])Net.reqs[u]=q[u];for(const u in o)Net.oks[u]=(q[u]||{}).n||'？';Net.emit('req');};
+   const u1=f.onValue(R('req/'+w),s=>{q=s.val()||{};count('req',q);both();},()=>{}),u2=f.onValue(R('ok/'+w),s=>{o=s.val()||{};count('ok',o);both();},()=>{});rq=()=>{u1();u2();};subs.push(rq);}else if(!on&&rq){rq();subs=subs.filter(x=>x!==rq);rq=null;Net.reqs={};Net.oks={};Net.emit('req');}};
+  Net.reqs={};Net.oks={};Net.canApprove=Net.owner;if(Net.owner)watch(true);else subs.push(f.onValue(R('can/'+w+'/'+Net.uid),s=>{Net.canApprove=!!s.val();watch(Net.canApprove);}));
   beatT=0;slowT=0;lastSlow=null;pred=null;presence(true);};
  function presence(force){if(!Net.wid||!Net.pos)return;const f=F(),p='live/'+Net.wid+'/'+Net.slot;if(force){f.onDisconnect(R(p)).remove();f.onDisconnect(R('fast/'+Net.wid+'/'+Net.slot)).remove();if(Net.riding)ride();}
   lastSlow={x:Net.pos.x,y:Net.pos.y};f.set(R(p),Net.pos.x.toFixed(1)+','+Net.pos.y.toFixed(1)).catch(()=>{});}
