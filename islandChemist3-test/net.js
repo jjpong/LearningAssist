@@ -203,7 +203,7 @@ const Net={
   if(!near){if(fastOn){fastOn=false;pred=null;F().remove(R(fp())).catch(()=>{});}return;}
   if(pred&&goes(pred.m)){const dt=Math.min(.1,(t-pred.at)/1000);if(t-pred.t0<1700){pred.x+=Math.sin(pred.a)*speed*dt;pred.y+=Math.cos(pred.a)*speed*dt;}pred.at=t;}
   const off=pred?Math.hypot(pred.x-P.x,pred.y-P.y):9,gap=t-fastT;
-  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(goes(m)&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
+  if(!pred||(pred.m!==m&&gap>120)||(off>.6&&gap>200)||(off>.08&&gap>400&&!goes(m))||(goes(m)&&t-pred.t0>1400)){const a=((P.ang%6.2832)+6.2832)%6.2832;fastT=t;fastOn=true;pred={x:P.x,y:P.y,a,m,t0:t,at:t};F().set(R(fp()),P.x.toFixed(1)+','+P.y.toFixed(1)+','+a.toFixed(2)+','+m).catch(()=>{});}
   if(t>beatT){beatT=t+60000;flushUsage();}};
  /* 切到別的分頁時畫面會停，計時器還會走：補送一次「站住」，同伴才不會看到你一直往前滑 */
  setInterval(()=>{if(Net.mode==='online'&&Net.wid&&Net.connected&&pred&&goes(pred.m)&&performance.now()-pred.at>500)halt();},300);
