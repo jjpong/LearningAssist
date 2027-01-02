@@ -8,6 +8,6 @@ const CONFIG={
  monthBudgetGB:1,         /* 免費方案每月可下載 10 GB。正式版估計用到 8 GB（測試版 1 GB）就先停止多人登入，單機照常 */
  maxMembers:6,            /* 一個世界最多幾位成員（資料庫規則也鎖 6 位，兩邊要一起改） */
  idleMinutes:10,          /* 沒有任何操作超過幾分鐘就先離線，把連線讓給別人 */
- board:'',                /* 英雄榜的 Google 試算表（Apps Script 網址）。留空就不記錄、不顯示 */
+ board:'https://script.google.com/macros/s/AKfycbzM813ZMJEySGmNyYFN1O79NBFPen4MwP-242m7JruY3oZ6x5EIvB1ExnfGjKpoeM54/exec',                /* 英雄榜的 Google 試算表（Apps Script 網址）。留空就不記錄、不顯示 */
  testMode:true            /* 測試工具。上線程式會自動設定：正式版 false、測試版 true */
 };
