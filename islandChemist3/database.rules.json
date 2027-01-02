@@ -1,484 +1,628 @@
 {
-  "rules": {
-    ".read": false,
-    ".write": false,
-    "online": {
-      ".read": "auth != null",
-      "$sid": {
-        ".write": "auth != null && ((newData.exists() && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && data.val() === auth.uid))"
-      }
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "online": {
+   ".read": "auth != null",
+   "$sid": {
+    ".write": "auth != null && ((newData.exists() && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && data.val() === auth.uid))"
+   }
+  },
+  "usage": {
+   ".read": "auth != null",
+   "$month": {
+    ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() <= 20000000) || (newData.val() >= data.val() && newData.val() <= data.val() + 20000000))"
+   }
+  },
+  "sess": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid",
+    ".validate": "newData.isString() && newData.val().length <= 40"
+   }
+  },
+  "users": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid",
+    "n": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
     },
-    "usage": {
-      ".read": "auth != null",
-      "$month": {
-        ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() <= 20000000) || (newData.val() >= data.val() && newData.val() <= data.val() + 20000000))"
-      }
+    "k": {
+     ".validate": "newData.isString() && newData.val().length <= 16"
     },
-    "sess": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.isString() && newData.val().length <= 40"
-      }
+    "w": {
+     "$wid": {
+      ".validate": "newData.val() === true"
+     }
     },
-    "users": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
-        "n": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
-        },
-        "k": {
-          ".validate": "newData.isString() && newData.val().length <= 16"
-        },
-        "w": {
-          "$wid": {
-            ".validate": "newData.val() === true"
-          }
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
+    "p": {
+     "$wid": {
+      ".validate": "newData.val() === true"
+     }
     },
-    "worldPw": {
-      "$wid": {
-        ".write": "auth != null && !root.child('worlds/' + $wid).exists() && newData.child('u').val() === auth.uid",
-        ".validate": "newData.hasChildren(['h', 'u']) && newData.child('h').isString() && newData.child('h').val().length === 64"
-      }
-    },
-    "worlds": {
-      ".read": "auth != null",
-      ".indexOn": [
-        "l"
-      ],
-      "$wid": {
-        ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid && root.child('worldPw/' + $wid + '/u').val() === auth.uid",
-        ".validate": "newData.hasChildren(['n', 'c', 'l', 'by'])",
-        "n": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
-        },
-        "c": {
-          ".validate": "newData.val() === now || newData.val() === data.val()"
-        },
-        "by": {
-          ".validate": "newData.isString()"
-        },
-        "l": {
-          ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          ".validate": "newData.val() === now || newData.val() === data.val()"
-        },
-        "s": {
-          "$slot": {
-            ".write": "auth != null && data.parent().parent().exists() && !data.exists() && newData.val() === auth.uid && $slot.matches(/^[0-5]$/) && root.child('join/' + $wid + '/' + auth.uid + '/i').val() === $slot",
-            ".validate": "$slot.matches(/^[0-5]$/) && data.parent().parent().exists()"
-          }
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
-    "join": {
-      "$wid": {
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid && newData.exists() && newData.child('h').val() === root.child('worldPw/' + $wid + '/h').val() && root.child('worlds/' + $wid).exists() && (!data.exists() || root.child('worlds/' + $wid + '/s/' + data.child('i').val()).val() !== auth.uid)",
-          ".validate": "newData.hasChildren(['h', 'i']) && newData.child('i').isString() && newData.child('i').val().matches(/^[0-5]$/)"
-        }
-      }
-    },
-    "members": {
-      "$wid": {
-        ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-        "$slot": {
-          ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid && newData.exists()",
-          "n": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
-          },
-          "k": {
-            ".validate": "newData.isString() && newData.val().length <= 16"
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      }
-    },
-    "live": {
-      "$wid": {
-        ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-        "$slot": {
-          ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-          ".validate": "newData.isString() && newData.val().length <= 24"
-        }
-      }
-    },
-    "fast": {
-      "$wid": {
-        "$slot": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-          ".validate": "newData.isString() && newData.val().length <= 32"
-        }
-      }
-    },
-    "state": {
-      "$wid": {
-        "n": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$node": {
-            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && (!data.exists() || data.val() <= now + 1000)",
-            ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 86400000 && $node.matches(/^[0-9]{1,6}$/)"
-          }
-        },
-        "b": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$id": {
-            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".validate": "newData.isString() && newData.val().length <= 90 && $id.matches(/^[a-z0-9]{1,14}$/)"
-          }
-        },
-        "v": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$id": {
-            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".validate": "newData.isString() && newData.val().length <= 50 && $id.matches(/^[a-z0-9]{1,14}$/)"
-          }
-        },
-        "r": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$boat": {
-            "$slot": {
-              ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-              ".validate": "newData.isNumber()"
-            }
-          }
-        },
-        "c": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$id": {
-            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".validate": "newData.isString() && newData.val().length <= 1200 && $id.matches(/^[a-z0-9]{1,16}$/)"
-          }
-        },
-        "k": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$id": {
-            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
-            ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
-          }
-        },
-        "l": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$id": {
-            ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
-            ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
-          }
-        }
-      }
-    },
-    "save": {
-      "$wid": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          ".validate": "newData.isString() && newData.val().length <= 60000"
-        }
-      }
-    },
-    "say": {
-      "$wid": {
-        "$slot": {
-          ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-          ".validate": "newData.hasChildren(['t', 's'])",
-          "t": {
-            ".validate": "newData.val() === now"
-          },
-          "s": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      }
-    },
-    "radio": {
-      "$wid": {
-        ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-        "$slot": {
-          ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-          ".validate": "newData.hasChildren(['t', 's'])",
-          "t": {
-            ".validate": "newData.val() === now"
-          },
-          "s": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      }
-    },
-    "rank": {
-      "p": {
-        ".read": "auth != null",
-        ".indexOn": "s",
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid && newData.exists()",
-          ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('users/' + $uid + '/n').val()"
-        }
-      },
-      "w": {
-        ".read": "auth != null",
-        ".indexOn": "s",
-        "$wid": {
-          ".write": "auth != null && newData.exists() && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('worlds/' + $wid + '/n').val()"
-        }
-      }
-    },
-    "v1": {
-      "online": {
-        ".read": "auth != null",
-        "$sid": {
-          ".write": "auth != null && ((newData.exists() && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && data.val() === auth.uid))"
-        }
-      },
-      "usage": {
-        ".read": "auth != null",
-        "$month": {
-          ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() <= 20000000) || (newData.val() >= data.val() && newData.val() <= data.val() + 20000000))"
-        }
-      },
-      "sess": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isString() && newData.val().length <= 40"
-        }
-      },
-      "users": {
-        "$uid": {
-          ".read": "auth != null && auth.uid === $uid",
-          ".write": "auth != null && auth.uid === $uid",
-          "n": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
-          },
-          "k": {
-            ".validate": "newData.isString() && newData.val().length <= 16"
-          },
-          "w": {
-            "$wid": {
-              ".validate": "newData.val() === true"
-            }
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      },
-      "worldPw": {
-        "$wid": {
-          ".write": "auth != null && !root.child('v1/worlds/' + $wid).exists() && newData.child('u').val() === auth.uid",
-          ".validate": "newData.hasChildren(['h', 'u']) && newData.child('h').isString() && newData.child('h').val().length === 64"
-        }
-      },
-      "worlds": {
-        ".read": "auth != null",
-        ".indexOn": [
-          "l"
-        ],
-        "$wid": {
-          ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid && root.child('v1/worldPw/' + $wid + '/u').val() === auth.uid",
-          ".validate": "newData.hasChildren(['n', 'c', 'l', 'by'])",
-          "n": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
-          },
-          "c": {
-            ".validate": "newData.val() === now || newData.val() === data.val()"
-          },
-          "by": {
-            ".validate": "newData.isString()"
-          },
-          "l": {
-            ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".validate": "newData.val() === now || newData.val() === data.val()"
-          },
-          "s": {
-            "$slot": {
-              ".write": "auth != null && data.parent().parent().exists() && !data.exists() && newData.val() === auth.uid && $slot.matches(/^[0-5]$/) && root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val() === $slot",
-              ".validate": "$slot.matches(/^[0-5]$/) && data.parent().parent().exists()"
-            }
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      },
-      "join": {
-        "$wid": {
-          "$uid": {
-            ".write": "auth != null && auth.uid === $uid && newData.exists() && newData.child('h').val() === root.child('v1/worldPw/' + $wid + '/h').val() && root.child('v1/worlds/' + $wid).exists() && (!data.exists() || root.child('v1/worlds/' + $wid + '/s/' + data.child('i').val()).val() !== auth.uid)",
-            ".validate": "newData.hasChildren(['h', 'i']) && newData.child('i').isString() && newData.child('i').val().matches(/^[0-5]$/)"
-          }
-        }
-      },
-      "members": {
-        "$wid": {
-          ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$slot": {
-            ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid && newData.exists()",
-            "n": {
-              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
-            },
-            "k": {
-              ".validate": "newData.isString() && newData.val().length <= 16"
-            },
-            "$other": {
-              ".validate": false
-            }
-          }
-        }
-      },
-      "live": {
-        "$wid": {
-          ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$slot": {
-            ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-            ".validate": "newData.isString() && newData.val().length <= 24"
-          }
-        }
-      },
-      "fast": {
-        "$wid": {
-          "$slot": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-            ".validate": "newData.isString() && newData.val().length <= 32"
-          }
-        }
-      },
-      "state": {
-        "$wid": {
-          "n": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            "$node": {
-              ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && (!data.exists() || data.val() <= now + 1000)",
-              ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 86400000 && $node.matches(/^[0-9]{1,6}$/)"
-            }
-          },
-          "b": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            "$id": {
-              ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-              ".validate": "newData.isString() && newData.val().length <= 90 && $id.matches(/^[a-z0-9]{1,14}$/)"
-            }
-          },
-          "v": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            "$id": {
-              ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-              ".validate": "newData.isString() && newData.val().length <= 50 && $id.matches(/^[a-z0-9]{1,14}$/)"
-            }
-          },
-          "r": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            "$boat": {
-              "$slot": {
-                ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-                ".validate": "newData.isNumber()"
-              }
-            }
-          },
-          "c": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            "$id": {
-              ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-              ".validate": "newData.isString() && newData.val().length <= 1200 && $id.matches(/^[a-z0-9]{1,16}$/)"
-            }
-          },
-          "k": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            "$id": {
-              ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('v1/worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
-              ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
-            }
-          },
-          "l": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            "$id": {
-              ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('v1/worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
-              ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
-            }
-          }
-        }
-      },
-      "save": {
-        "$wid": {
-          "$uid": {
-            ".read": "auth != null && auth.uid === $uid",
-            ".write": "auth != null && auth.uid === $uid && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".validate": "newData.isString() && newData.val().length <= 60000"
-          }
-        }
-      },
-      "say": {
-        "$wid": {
-          "$slot": {
-            ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-            ".validate": "newData.hasChildren(['t', 's'])",
-            "t": {
-              ".validate": "newData.val() === now"
-            },
-            "s": {
-              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
-            },
-            "$other": {
-              ".validate": false
-            }
-          }
-        }
-      },
-      "radio": {
-        "$wid": {
-          ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-          "$slot": {
-            ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid",
-            ".validate": "newData.hasChildren(['t', 's'])",
-            "t": {
-              ".validate": "newData.val() === now"
-            },
-            "s": {
-              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
-            },
-            "$other": {
-              ".validate": false
-            }
-          }
-        }
-      },
-      "rank": {
-        "p": {
-          ".read": "auth != null",
-          ".indexOn": "s",
-          "$uid": {
-            ".write": "auth != null && auth.uid === $uid && newData.exists()",
-            ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('v1/users/' + $uid + '/n').val()"
-          }
-        },
-        "w": {
-          ".read": "auth != null",
-          ".indexOn": "s",
-          "$wid": {
-            ".write": "auth != null && newData.exists() && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
-            ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('v1/worlds/' + $wid + '/n').val()"
-          }
-        }
-      }
+    "$other": {
+     ".validate": false
     }
+   }
+  },
+  "worldPw": {
+   "$wid": {
+    ".write": "auth != null && !root.child('worlds/' + $wid).exists() && newData.child('u').val() === auth.uid",
+    ".validate": "newData.hasChildren(['h', 'u']) && newData.child('h').isString() && newData.child('h').val().length === 64"
+   }
+  },
+  "worlds": {
+   ".read": "auth != null",
+   ".indexOn": [
+    "l"
+   ],
+   "$wid": {
+    ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid && root.child('worldPw/' + $wid + '/u').val() === auth.uid",
+    ".validate": "newData.hasChildren(['n', 'c', 'l', 'by'])",
+    "n": {
+     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+    },
+    "c": {
+     ".validate": "newData.val() === now || newData.val() === data.val()"
+    },
+    "by": {
+     ".validate": "newData.isString()"
+    },
+    "l": {
+     ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     ".validate": "newData.val() === now || newData.val() === data.val()"
+    },
+    "s": {
+     "$slot": {
+      ".write": "(auth != null && data.parent().parent().exists() && !data.exists() && newData.val() === auth.uid && $slot.matches(/^[0-5]$/) && root.child('join/' + $wid + '/' + auth.uid + '/i').val() === $slot) || (auth != null && !newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && data.val() !== auth.uid)",
+      ".validate": "$slot.matches(/^[0-5]$/) && data.parent().parent().exists()"
+     }
+    },
+    "$other": {
+     ".validate": false
+    }
+   }
+  },
+  "join": {
+   "$wid": {
+    "$uid": {
+     ".write": "auth != null && ((auth.uid === $uid && newData.exists() && root.child('worlds/' + $wid).exists() && (root.child('ok/' + $wid + '/' + $uid).val() === true || root.child('worlds/' + $wid + '/by').val() === auth.uid) && (!data.exists() || root.child('worlds/' + $wid + '/s/' + data.child('i').val()).val() !== auth.uid)) || (!newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && !(auth.uid === $uid)))",
+     "i": {
+      ".validate": "newData.isString() && newData.val().matches(/^[0-5]$/)"
+     },
+     "$other": {
+      ".validate": false
+     },
+     ".validate": "newData.hasChildren(['i'])"
+    }
+   }
+  },
+  "members": {
+   "$wid": {
+    ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+    "$slot": {
+     ".write": "(auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid && newData.exists()) || (auth != null && (!newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && root.child('worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+     "n": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+     },
+     "k": {
+      ".validate": "newData.isString() && newData.val().length <= 16"
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "live": {
+   "$wid": {
+    ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+    "$slot": {
+     ".write": "(auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && root.child('worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+     ".validate": "newData.isString() && newData.val().length <= 24"
+    }
+   }
+  },
+  "fast": {
+   "$wid": {
+    "$slot": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     ".write": "(auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && root.child('worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+     ".validate": "newData.isString() && newData.val().length <= 32"
+    }
+   }
+  },
+  "state": {
+   "$wid": {
+    "n": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$node": {
+      ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && (!data.exists() || data.val() <= now + 1000)",
+      ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 86400000 && $node.matches(/^[0-9]{1,6}$/)"
+     }
+    },
+    "b": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$id": {
+      ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".validate": "newData.isString() && newData.val().length <= 90 && $id.matches(/^[a-z0-9]{1,14}$/)"
+     }
+    },
+    "v": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$id": {
+      ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".validate": "newData.isString() && newData.val().length <= 50 && $id.matches(/^[a-z0-9]{1,14}$/)"
+     }
+    },
+    "r": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$boat": {
+      "$slot": {
+       ".write": "(auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && root.child('worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+       ".validate": "newData.isNumber()"
+      }
+     }
+    },
+    "c": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$id": {
+      ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".validate": "newData.isString() && newData.val().length <= 1200 && $id.matches(/^[a-z0-9]{1,16}$/)"
+     }
+    },
+    "k": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$id": {
+      ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
+      ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
+     }
+    },
+    "l": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$id": {
+      ".write": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
+      ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
+     }
+    }
+   }
+  },
+  "save": {
+   "$wid": {
+    "$uid": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && auth.uid === $uid && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     ".validate": "newData.isString() && newData.val().length <= 60000"
+    }
+   }
+  },
+  "say": {
+   "$wid": {
+    "$slot": {
+     ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     ".write": "(auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && root.child('worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+     ".validate": "newData.hasChildren(['t', 's'])",
+     "t": {
+      ".validate": "newData.val() === now"
+     },
+     "s": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "radio": {
+   "$wid": {
+    ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+    "$slot": {
+     ".write": "(auth != null && root.child('worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('worlds/' + $wid + '/by').val() === auth.uid && root.child('worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+     ".validate": "newData.hasChildren(['t', 's'])",
+     "t": {
+      ".validate": "newData.val() === now"
+     },
+     "s": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "rank": {
+   "p": {
+    ".read": "auth != null",
+    ".indexOn": "s",
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid && newData.exists()",
+     ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('users/' + $uid + '/n').val()"
+    }
+   },
+   "w": {
+    ".read": "auth != null",
+    ".indexOn": "s",
+    "$wid": {
+     ".write": "auth != null && newData.exists() && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('worlds/' + $wid + '/n').val()"
+    }
+   }
+  },
+  "v1": {
+   "online": {
+    ".read": "auth != null",
+    "$sid": {
+     ".write": "auth != null && ((newData.exists() && newData.val() === auth.uid && (!data.exists() || data.val() === auth.uid)) || (!newData.exists() && data.val() === auth.uid))"
+    }
+   },
+   "usage": {
+    ".read": "auth != null",
+    "$month": {
+     ".write": "auth != null && newData.isNumber() && ((!data.exists() && newData.val() <= 20000000) || (newData.val() >= data.val() && newData.val() <= data.val() + 20000000))"
+    }
+   },
+   "sess": {
+    "$uid": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && auth.uid === $uid",
+     ".validate": "newData.isString() && newData.val().length <= 40"
+    }
+   },
+   "users": {
+    "$uid": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && auth.uid === $uid",
+     "n": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+     },
+     "k": {
+      ".validate": "newData.isString() && newData.val().length <= 16"
+     },
+     "w": {
+      "$wid": {
+       ".validate": "newData.val() === true"
+      }
+     },
+     "p": {
+      "$wid": {
+       ".validate": "newData.val() === true"
+      }
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   },
+   "worldPw": {
+    "$wid": {
+     ".write": "auth != null && !root.child('v1/worlds/' + $wid).exists() && newData.child('u').val() === auth.uid",
+     ".validate": "newData.hasChildren(['h', 'u']) && newData.child('h').isString() && newData.child('h').val().length === 64"
+    }
+   },
+   "worlds": {
+    ".read": "auth != null",
+    ".indexOn": [
+     "l"
+    ],
+    "$wid": {
+     ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid && root.child('v1/worldPw/' + $wid + '/u').val() === auth.uid",
+     ".validate": "newData.hasChildren(['n', 'c', 'l', 'by'])",
+     "n": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+     },
+     "c": {
+      ".validate": "newData.val() === now || newData.val() === data.val()"
+     },
+     "by": {
+      ".validate": "newData.isString()"
+     },
+     "l": {
+      ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".validate": "newData.val() === now || newData.val() === data.val()"
+     },
+     "s": {
+      "$slot": {
+       ".write": "(auth != null && data.parent().parent().exists() && !data.exists() && newData.val() === auth.uid && $slot.matches(/^[0-5]$/) && root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val() === $slot) || (auth != null && !newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && data.val() !== auth.uid)",
+       ".validate": "$slot.matches(/^[0-5]$/) && data.parent().parent().exists()"
+      }
+     },
+     "$other": {
+      ".validate": false
+     }
+    }
+   },
+   "join": {
+    "$wid": {
+     "$uid": {
+      ".write": "auth != null && ((auth.uid === $uid && newData.exists() && root.child('v1/worlds/' + $wid).exists() && (root.child('v1/ok/' + $wid + '/' + $uid).val() === true || root.child('v1/worlds/' + $wid + '/by').val() === auth.uid) && (!data.exists() || root.child('v1/worlds/' + $wid + '/s/' + data.child('i').val()).val() !== auth.uid)) || (!newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && !(auth.uid === $uid)))",
+      "i": {
+       ".validate": "newData.isString() && newData.val().matches(/^[0-5]$/)"
+      },
+      "$other": {
+       ".validate": false
+      },
+      ".validate": "newData.hasChildren(['i'])"
+     }
+    }
+   },
+   "members": {
+    "$wid": {
+     ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$slot": {
+      ".write": "(auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid && newData.exists()) || (auth != null && (!newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+      "n": {
+       ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 10"
+      },
+      "k": {
+       ".validate": "newData.isString() && newData.val().length <= 16"
+      },
+      "$other": {
+       ".validate": false
+      }
+     }
+    }
+   },
+   "live": {
+    "$wid": {
+     ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$slot": {
+      ".write": "(auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+      ".validate": "newData.isString() && newData.val().length <= 24"
+     }
+    }
+   },
+   "fast": {
+    "$wid": {
+     "$slot": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".write": "(auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+      ".validate": "newData.isString() && newData.val().length <= 32"
+     }
+    }
+   },
+   "state": {
+    "$wid": {
+     "n": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      "$node": {
+       ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && (!data.exists() || data.val() <= now + 1000)",
+       ".validate": "newData.isNumber() && newData.val() > now && newData.val() <= now + 86400000 && $node.matches(/^[0-9]{1,6}$/)"
+      }
+     },
+     "b": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      "$id": {
+       ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+       ".validate": "newData.isString() && newData.val().length <= 90 && $id.matches(/^[a-z0-9]{1,14}$/)"
+      }
+     },
+     "v": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      "$id": {
+       ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+       ".validate": "newData.isString() && newData.val().length <= 50 && $id.matches(/^[a-z0-9]{1,14}$/)"
+      }
+     },
+     "r": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      "$boat": {
+       "$slot": {
+        ".write": "(auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+        ".validate": "newData.isNumber()"
+       }
+      }
+     },
+     "c": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      "$id": {
+       ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+       ".validate": "newData.isString() && newData.val().length <= 1200 && $id.matches(/^[a-z0-9]{1,16}$/)"
+      }
+     },
+     "k": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      "$id": {
+       ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('v1/worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
+       ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
+      }
+     },
+     "l": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      "$id": {
+       ".write": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && !data.exists() && root.child('v1/worlds/' + $wid + '/s/' + newData.val()).val() === auth.uid",
+       ".validate": "newData.isNumber() && $id.matches(/^[a-z0-9_]{1,30}$/)"
+      }
+     }
+    }
+   },
+   "save": {
+    "$wid": {
+     "$uid": {
+      ".read": "auth != null && auth.uid === $uid",
+      ".write": "auth != null && auth.uid === $uid && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".validate": "newData.isString() && newData.val().length <= 60000"
+     }
+    }
+   },
+   "say": {
+    "$wid": {
+     "$slot": {
+      ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".write": "(auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+      ".validate": "newData.hasChildren(['t', 's'])",
+      "t": {
+       ".validate": "newData.val() === now"
+      },
+      "s": {
+       ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+      },
+      "$other": {
+       ".validate": false
+      }
+     }
+    }
+   },
+   "radio": {
+    "$wid": {
+     ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$slot": {
+      ".write": "(auth != null && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() === auth.uid) || (auth != null && (!newData.exists() && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid && root.child('v1/worlds/' + $wid + '/s/' + $slot).val() !== auth.uid))",
+      ".validate": "newData.hasChildren(['t', 's'])",
+      "t": {
+       ".validate": "newData.val() === now"
+      },
+      "s": {
+       ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+      },
+      "$other": {
+       ".validate": false
+      }
+     }
+    }
+   },
+   "rank": {
+    "p": {
+     ".read": "auth != null",
+     ".indexOn": "s",
+     "$uid": {
+      ".write": "auth != null && auth.uid === $uid && newData.exists()",
+      ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('v1/users/' + $uid + '/n').val()"
+     }
+    },
+    "w": {
+     ".read": "auth != null",
+     ".indexOn": "s",
+     "$wid": {
+      ".write": "auth != null && newData.exists() && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+      ".validate": "newData.hasChildren(['n', 's']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 20000 && (!data.exists() || newData.child('s').val() >= data.child('s').val()) && newData.child('n').val() === root.child('v1/worlds/' + $wid + '/n').val()"
+     }
+    }
+   },
+   "inv": {
+    "$wid": {
+     ".read": "auth != null && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid",
+     ".write": "auth != null && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid",
+     ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 32"
+    }
+   },
+   "can": {
+    "$wid": {
+     ".read": "auth != null && root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+     "$uid": {
+      ".write": "auth != null && root.child('v1/worlds/' + $wid + '/by').val() === auth.uid",
+      ".validate": "newData.val() === true"
+     }
+    }
+   },
+   "req": {
+    "$wid": {
+     ".read": "auth != null && (root.child('v1/worlds/' + $wid + '/by').val() === auth.uid || (root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('v1/can/' + $wid + '/' + auth.uid).val() === true))",
+     "$uid": {
+      ".read": "auth != null && auth.uid === $uid",
+      ".write": "auth != null && ((auth.uid === $uid && newData.exists() && root.child('v1/worlds/' + $wid).exists() && !root.child('v1/no/' + $wid + '/' + $uid).exists() && ((newData.child('h').exists() && newData.child('h').val() === root.child('v1/worldPw/' + $wid + '/h').val()) || (newData.child('t').exists() && newData.child('t').val() === root.child('v1/inv/' + $wid).val()))) || ((auth.uid === $uid || (root.child('v1/worlds/' + $wid + '/by').val() === auth.uid || (root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('v1/can/' + $wid + '/' + auth.uid).val() === true))) && !newData.exists()))",
+      "n": {
+       ".validate": "newData.val() === root.child('v1/users/' + $uid + '/n').val()"
+      },
+      "h": {
+       ".validate": "newData.isString() && newData.val().length === 64"
+      },
+      "t": {
+       ".validate": "newData.isString() && newData.val().length <= 32"
+      },
+      "at": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": false
+      },
+      ".validate": "newData.hasChildren(['n'])"
+     }
+    }
+   },
+   "ok": {
+    "$wid": {
+     ".read": "auth != null && (root.child('v1/worlds/' + $wid + '/by').val() === auth.uid || (root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('v1/can/' + $wid + '/' + auth.uid).val() === true))",
+     "$uid": {
+      ".read": "auth != null && auth.uid === $uid",
+      ".write": "auth != null && (root.child('v1/worlds/' + $wid + '/by').val() === auth.uid || (root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('v1/can/' + $wid + '/' + auth.uid).val() === true)) && (!newData.exists() || (root.child('v1/req/' + $wid + '/' + $uid).exists() && !root.child('v1/no/' + $wid + '/' + $uid).exists() && (!root.child('v1/worlds/' + $wid + '/s/0').exists() || !root.child('v1/worlds/' + $wid + '/s/1').exists() || !root.child('v1/worlds/' + $wid + '/s/2').exists() || !root.child('v1/worlds/' + $wid + '/s/3').exists() || !root.child('v1/worlds/' + $wid + '/s/4').exists() || !root.child('v1/worlds/' + $wid + '/s/5').exists())))",
+      ".validate": "newData.val() === true"
+     }
+    }
+   },
+   "no": {
+    "$wid": {
+     ".read": "auth != null && (root.child('v1/worlds/' + $wid + '/by').val() === auth.uid || (root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('v1/can/' + $wid + '/' + auth.uid).val() === true))",
+     "$uid": {
+      ".read": "auth != null && auth.uid === $uid",
+      ".write": "auth != null && (root.child('v1/worlds/' + $wid + '/by').val() === auth.uid || ((root.child('v1/worlds/' + $wid + '/by').val() === auth.uid || (root.child('v1/worlds/' + $wid + '/s/' + root.child('v1/join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('v1/can/' + $wid + '/' + auth.uid).val() === true)) && newData.exists() && root.child('v1/req/' + $wid + '/' + $uid).exists()))",
+      ".validate": "newData.isString() && newData.val().length <= 10"
+     }
+    }
+   }
+  },
+  "inv": {
+   "$wid": {
+    ".read": "auth != null && root.child('worlds/' + $wid + '/by').val() === auth.uid",
+    ".write": "auth != null && root.child('worlds/' + $wid + '/by').val() === auth.uid",
+    ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 32"
+   }
+  },
+  "can": {
+   "$wid": {
+    ".read": "auth != null && root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid",
+    "$uid": {
+     ".write": "auth != null && root.child('worlds/' + $wid + '/by').val() === auth.uid",
+     ".validate": "newData.val() === true"
+    }
+   }
+  },
+  "req": {
+   "$wid": {
+    ".read": "auth != null && (root.child('worlds/' + $wid + '/by').val() === auth.uid || (root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('can/' + $wid + '/' + auth.uid).val() === true))",
+    "$uid": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && ((auth.uid === $uid && newData.exists() && root.child('worlds/' + $wid).exists() && !root.child('no/' + $wid + '/' + $uid).exists() && ((newData.child('h').exists() && newData.child('h').val() === root.child('worldPw/' + $wid + '/h').val()) || (newData.child('t').exists() && newData.child('t').val() === root.child('inv/' + $wid).val()))) || ((auth.uid === $uid || (root.child('worlds/' + $wid + '/by').val() === auth.uid || (root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('can/' + $wid + '/' + auth.uid).val() === true))) && !newData.exists()))",
+     "n": {
+      ".validate": "newData.val() === root.child('users/' + $uid + '/n').val()"
+     },
+     "h": {
+      ".validate": "newData.isString() && newData.val().length === 64"
+     },
+     "t": {
+      ".validate": "newData.isString() && newData.val().length <= 32"
+     },
+     "at": {
+      ".validate": "newData.isNumber()"
+     },
+     "$other": {
+      ".validate": false
+     },
+     ".validate": "newData.hasChildren(['n'])"
+    }
+   }
+  },
+  "ok": {
+   "$wid": {
+    ".read": "auth != null && (root.child('worlds/' + $wid + '/by').val() === auth.uid || (root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('can/' + $wid + '/' + auth.uid).val() === true))",
+    "$uid": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && (root.child('worlds/' + $wid + '/by').val() === auth.uid || (root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('can/' + $wid + '/' + auth.uid).val() === true)) && (!newData.exists() || (root.child('req/' + $wid + '/' + $uid).exists() && !root.child('no/' + $wid + '/' + $uid).exists() && (!root.child('worlds/' + $wid + '/s/0').exists() || !root.child('worlds/' + $wid + '/s/1').exists() || !root.child('worlds/' + $wid + '/s/2').exists() || !root.child('worlds/' + $wid + '/s/3').exists() || !root.child('worlds/' + $wid + '/s/4').exists() || !root.child('worlds/' + $wid + '/s/5').exists())))",
+     ".validate": "newData.val() === true"
+    }
+   }
+  },
+  "no": {
+   "$wid": {
+    ".read": "auth != null && (root.child('worlds/' + $wid + '/by').val() === auth.uid || (root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('can/' + $wid + '/' + auth.uid).val() === true))",
+    "$uid": {
+     ".read": "auth != null && auth.uid === $uid",
+     ".write": "auth != null && (root.child('worlds/' + $wid + '/by').val() === auth.uid || ((root.child('worlds/' + $wid + '/by').val() === auth.uid || (root.child('worlds/' + $wid + '/s/' + root.child('join/' + $wid + '/' + auth.uid + '/i').val()).val() === auth.uid && root.child('can/' + $wid + '/' + auth.uid).val() === true)) && newData.exists() && root.child('req/' + $wid + '/' + $uid).exists()))",
+     ".validate": "newData.isString() && newData.val().length <= 10"
+    }
+   }
   }
+ }
 }
