@@ -16,10 +16,10 @@ const SEEN_MIX=[   /* 幾樣東西一起：[任選一組…], 溫度, 看到的�
  [[['cuo'],['charcoal','coke','coal']],650,'黑色的粉裡冒出一點一點的紅色。'],[[['cassiterite'],['charcoal','coke','coal']],900,'石頭縫裡滲出銀亮的小珠子。'],[[['hematite','magnetite'],['charcoal','coke','coal']],850,'礦石縫裡竄出藍色的小火苗。'],
  [[['tartar'],['natron','sodawater']],55,'冒出一串小氣泡，粉末慢慢不見了。'],[[['bauxite'],['naoh']],80,'鍋裡變成一片混濁的紅色。'],[[['copper'],['h2so4']],150,'溶液開始變藍，有一股刺鼻的味道。']];
 const LIVE_OBS=['obs_casoap','obs_s_open','obs_camphor_sub','obs_burn_air','obs_zn_air','obs_zn_open','obs_bread_out'];
-function see(txt,id){if(!FS)return false;FS.saw=FS.saw||new Set();if(FS.saw.has(id||txt))return false;FS.saw.add(id||txt);(FS.log=FS.log||[]).push([Math.round(FS.f.T/10)*10,txt]);SFX.bubble();drawSeen();return true;}
+function see(txt,id){if(!FS)return false;if(FS.f.type==='still')txt=txt.replace(/鍋/g,'瓶');FS.saw=FS.saw||new Set();if(FS.saw.has(id||txt))return false;FS.saw.add(id||txt);(FS.log=FS.log||[]).push([Math.round(FS.f.T/10)*10,txt]);SFX.bubble();drawSeen();return true;}
 /* 反應說明裡「冷卻以後、敲開以後」的部分，拿出來才會知道，這裡先不說 */
 const nowOnly=t=>t.replace(/(，|。)(冷卻後|冷了以後|敲起來|敲一下|拿來洗手).*$/,'。');
-function drawSeen(){const e=$('seen');if(!e||!FS)return;const L=FS.log||[];e.innerHTML=L.map((l,i)=>`<div class="${i===L.length-1?'new':''}"><i>${l[0]} °C</i>${l[1]}</div>`).join('')||'<div class="none">火上有變化時，會寫在這裡。</div>';e.scrollTop=9999;}
+function drawSeen(){const e=$('seen');if(!e||!FS)return;const L=FS.log||[];e.innerHTML=L.map((l,i)=>`<div class="${i===L.length-1?'new':''}"><i>${FS.f.type==='still'?'爐火 ':''}${l[0]} °C</i>${l[1]}</div>`).join('')||'<div class="none">火上有變化時，會寫在這裡。</div>';e.scrollTop=9999;}
 function observe(d){FS.saw=FS.saw||new Set();const f=FS.f,q=FS.dw=FS.dw||{},T=f.T,st=C.STN[f.type],still=f.type==='still',ids=Object.keys(f.charge).filter(k=>f.charge[k]>=1);if(!d||!ids.length||!f.lit&&T<60)return;
  const hold=(k,on,s)=>{q[k]=on?(q[k]||0)+d:0;return q[k]>=s;},has=k=>f.charge[k]>=1,liq=ids.filter(k=>C.LIQ.has(k));
  if(liq.length){if(hold('b1',T>=60,.8))see('鍋底冒出小小的氣泡。','b1');if(hold('b2',T>=98,.8))see('滾了，一直冒出白色的水氣。','b2');if(still&&f.cond===false&&hold('b3',T>=100,2))see('瓶口的白煙全散到空氣裡，什麼也沒接到。','b3');}
